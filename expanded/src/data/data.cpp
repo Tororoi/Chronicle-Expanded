@@ -9,6 +9,7 @@
 #include "expanded/data/colossus_pop.hpp"
 #include "expanded/data/data_build.hpp"
 #include "expanded/data/data_version.hpp"
+#include "expanded/data/fish_swims.hpp"
 #include "expanded/data/fishing_poses.hpp"
 #include "expanded/data/fishing_spots.hpp"
 #include "expanded/data/gemron_models.hpp"
@@ -49,6 +50,7 @@ const DataKind kDataKinds[] = {
     {"prop model", PropModelBuilds},
     {"fishing spot", FishingSpotBuilds},
     {"fishing pose", FishingPoseBuilds},
+    {"fish swim", FishSwimBuilds},
     {"queens canal", QueensCanalBuilds},
     {"weapon model", WolfSteveBuilds},
     {"weapon model", TallHammerSilverBuilds},

@@ -57,6 +57,23 @@ constexpr Built kBuilt[] = {
     {"enemies/script_damage.txt",      2475,    0x95ea0a4a8b6351fdULL},
     {"item/gold_bar.img",              17536,   0x2ec77efd2a1cd95dULL},
     {"item/gold_bar.mds",              3248,    0x07cd01aa9a56660eULL},
+    {"fish/f01a.chr",                  209840,  0x4cb421568c7f26fbULL},
+    {"fish/f02a.chr",                  238448,  0x951cbb5771438eeaULL},
+    {"fish/f03a.chr",                  227264,  0x913cb2e2745f492aULL},
+    {"fish/f04a.chr",                  222736,  0xba4ff33d1811e988ULL},
+    {"fish/f05a.chr",                  278336,  0x9f91852168ba63e7ULL},
+    {"fish/f06a.chr",                  389264,  0x9e18197b276560b2ULL},
+    {"fish/f07a.chr",                  212720,  0x01d12b42e34a221eULL},
+    {"fish/f08a.chr",                  223872,  0xfd6e4372fd689455ULL},
+    {"fish/f10a.chr",                  285760,  0x552de3a867d2f0afULL},
+    {"fish/f11a.chr",                  203712,  0xf9ae8c0c5f2f7ce4ULL},
+    {"fish/f12a.chr",                  292320,  0x66fd1ddd652e4581ULL},
+    {"fish/f13a.chr",                  168976,  0xc47ab975ffff1b9fULL},
+    {"fish/f14a.chr",                  218848,  0xbf45c19352a6c226ULL},
+    {"fish/f15a.chr",                  243424,  0x27c3125d3dca356cULL},
+    {"fish/f16a.chr",                  196432,  0x841c066fde70604aULL},
+    {"fish/f17a.chr",                  277680,  0x2dc86f8745895ab7ULL},
+    {"fish/f18a.chr",                  358048,  0x2e65728c82c5d2c4ULL},
     {"fishing/e03.col",                25684,   0x88799f90c4c174bdULL},
     {"fishing/s04.col",                7404,    0xcb314e0a7bd3084eULL},
     {"fishing/s13.col",                2392,    0xe85b3ce26bce2af9ULL},
@@ -180,7 +197,8 @@ TEST(ExpandedData, BuildsWhatTheModsToolsBuild) {
     const fs::path            &scratch = folder.path();
     std::error_code            error;
     for (const fs::directory_entry &entry : fs::directory_iterator(data)) {
-        if (entry.path().filename() != "expanded") {
+        // Not the builders' stamp either: written through a link, it would call the data's own files up to date.
+        if (entry.path().filename() != "expanded" && entry.path().filename() != expanded::kExpandedDataStamp) {
             fs::create_symlink(fs::absolute(entry.path()), scratch / entry.path().filename(), error);
             if (error) {
                 GTEST_SKIP() << "cannot link the data here: " << error.message();
