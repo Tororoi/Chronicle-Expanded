@@ -126,6 +126,34 @@ TEST(FishHover, KeepsASmallFishAtSixAndABigOneClearOfTheFloor) {
     EXPECT_NEAR(expanded::FishHover(fish::kBaronGarayan, 45.0f), 8.1f * 45.0f / 21.0f + expanded::kFishClearance, 0.01f);
 }
 
+// Where a rotation about x, then y, then z takes v.
+std::array<float, 3> Turned(const float *r, std::array<float, 3> v) {
+    const float sx = std::sin(r[0]), cx = std::cos(r[0]), sy = std::sin(r[1]), cy = std::cos(r[1]), sz = std::sin(r[2]), cz = std::cos(r[2]);
+    v = {v[0], v[1] * cx - v[2] * sx, v[1] * sx + v[2] * cx};
+    v = {v[0] * cy + v[2] * sy, v[1], -v[0] * sy + v[2] * cy};
+    return {v[0] * cz - v[1] * sz, v[0] * sz + v[1] * cz, v[2]};
+}
+
+TEST(FishRotation, KeepsTheHeadingHoweverItIsRolled) {
+    constexpr float kQuarter = 1.5707963f;
+    for (const std::array<float, 3> &heading : {
+             std::array{0.0f,   0.0f, 1.0f },
+             std::array{0.6f,   0.0f, -0.8f},
+             std::array{-0.48f, 0.6f, 0.64f}
+    }) {
+        for (float roll : {0.0f, kQuarter}) {
+            float rotation[3];
+            expanded::FishRotation(heading.data(), roll, rotation);
+            const auto nose = Turned(rotation, {0.0f, 0.0f, 1.0f}), back = Turned(rotation, {0.0f, 1.0f, 0.0f});
+            for (int i = 0; i < 3; i++) {
+                EXPECT_NEAR(nose[i], heading[i], 1e-5f) << roll;
+            }
+            // Its back is up as far as the heading lets it, or level once it lies on its side.
+            EXPECT_NEAR(back[1], roll == 0.0f ? std::hypot(heading[0], heading[2]) : 0.0f, 1e-5f);
+        }
+    }
+}
+
 TEST(FishGlow, EachKindHasABrightColour) {
     for (int kind = 0; kind < fish::kKindCount; kind++) {
         if (kind == 8) {

@@ -74,6 +74,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 168, 111}, // Den
     {255, 207, 161}, // Heela
     {255, 235, 223}, // Baron Garayan
+    {219, 234, 255}, // Manbo
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
@@ -101,6 +102,7 @@ constexpr FishBody kBodies[fish::kKindCount] = {
     {0.76f,  4.3f, 2.0f}, // Den
     {-0.37f, 6.4f, 1.8f}, // Heela
     {0.96f,  8.1f, 4.2f}, // Baron Garayan
+    {0.0f,   4.4f, 3.7f}, // Manbo, lying on its side
 };
 
 // One fish called up.
@@ -208,14 +210,14 @@ void Pose(const Summon &summon) {
     if (summon.model == nullptr) {
         return;
     }
-    float yaw = std::atan2(summon.heading[0], summon.heading[2]);
-    float pitch = -std::asin(std::clamp(summon.heading[1], -1.0f, 1.0f));
+    float rotation[3];
+    FishRotation(summon.heading, FishDrifts(summon.kind) ? 90.0f * kDegree : 0.0f, rotation);
     // The model lies along its own +z, its mouth at its root and its tail model_size behind: the root goes half the
     // fish's length ahead of its middle.
     float ahead = summon.size / 2.0f;
     summon.model->SetPosition(summon.at[0] + summon.heading[0] * ahead, summon.at[1] + summon.heading[1] * ahead,
                               summon.at[2] + summon.heading[2] * ahead);
-    summon.model->SetRotation(pitch, yaw, 0.0f);
+    summon.model->SetRotation(rotation[0], rotation[1], rotation[2]);
     summon.model->SetScale(summon.scale, summon.scale, summon.scale);
     summon.model->ambient_offset[3] = 128.0f * std::clamp(summon.alpha, 0.0f, 1.0f);
 }
@@ -335,7 +337,8 @@ void Swim(Summon &summon) {
     float       aim[4];
     const int   after = Aim(summon, aim);
     const float body = aim[1];
-    SwimAs(summon, after >= 0 ? kSwimChase : kSwimCruise);
+    SwimAs(summon, FishDrifts(summon.kind) ? kSwimHover : after >= 0 ? kSwimChase
+                                                                     : kSwimCruise);
     aim[1] = std::max(aim[1], summon.ground + FishLeastHeight(summon.kind, summon.size));
     const float pace = FishSwimPace(summon.kind);
     if (TurnToward(summon.heading, summon.at, aim, kFishTurnDegrees * pace)) {
@@ -479,9 +482,27 @@ float FishSwimPace(int fish_kind) {
         case fish::kPiccoly:
         case fish::kTarton:
             return 0.5f;
+        case fish::kManbo:
+            return 0.1f;
         default:
             return 1.0f;
     }
+}
+
+bool FishDrifts(int fish_kind) {
+    return fish_kind == fish::kManbo;
+}
+
+void FishRotation(const float *heading, float roll, float *rotation) {
+    const float yaw = std::atan2(heading[0], heading[2]), pitch = -std::asin(std::clamp(heading[1], -1.0f, 1.0f));
+    const float sy = std::sin(yaw), cy = std::cos(yaw), sp = std::sin(pitch), cp = std::cos(pitch), sr = std::sin(roll), cr = std::cos(roll);
+    // Rolled first, then pitched and turned: where that takes x, and y and z's heights over it, read back as turns in
+    // the order the frame makes them.
+    const float x[3] = {cy * cr + sy * sp * sr, cp * sr, -sy * cr + cy * sp * sr};
+    const float y2 = sy * sr + cy * sp * cr, z2 = cy * cp;
+    rotation[0] = std::atan2(y2, z2);
+    rotation[1] = -std::asin(std::clamp(x[2], -1.0f, 1.0f));
+    rotation[2] = std::atan2(x[1], x[0]);
 }
 
 float BestCatchSize(std::span<const SV_FISH_DATA> records, int fish_kind) {

@@ -39,6 +39,7 @@
 #include "weaponlevelup.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/town/manbo.hpp"
 #include "expanded/weapons/toan/antique_sword.hpp"
 #endif
 
@@ -5974,6 +5975,12 @@ int FishingExchangeLoop() {
 s8 FishMsg[18] = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0, 1, 2, 3, 4, 5, 6, 7};
 
 int GetFishMsgNo(int fish_no) {
+#ifdef CHRONICLE_EXPANDED
+    if (const int added = expanded::AddedFishMessage(fish_no); added != 0) {
+        return added;
+    }
+#endif
+
     if (fish_no < 0 || fish_no >= 18) {
         return 0;
     }

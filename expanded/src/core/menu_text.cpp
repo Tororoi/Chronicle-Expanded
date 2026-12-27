@@ -37,6 +37,7 @@ struct Registry {
     std::map<int, WeaponTextProvider>                        weapons;
     std::map<int, std::vector<MenuTextProvider>>             messages;
     std::map<int, MenuTextProvider>                          system;
+    std::map<int, MenuTextProvider>                          names;
     std::map<int, std::vector<TalkTextProvider>>             talk;
     std::map<int, std::vector<TalkTextProvider>>             event;
     std::vector<MessagePictureProvider>                      pictures;
@@ -46,6 +47,7 @@ struct Registry {
     std::map<int, WeaponTextProvider>            own_weapons;
     std::map<int, std::vector<MenuTextProvider>> own_messages;
     std::map<int, MenuTextProvider>              own_system;
+    std::map<int, MenuTextProvider>              own_names;
     std::map<int, std::vector<TalkTextProvider>> own_talk;
     std::map<int, std::vector<TalkTextProvider>> own_event;
     std::vector<MessagePictureProvider>          own_pictures;
@@ -129,6 +131,14 @@ void SetSystemMessage(int message_id, MenuTextProvider provider) {
         Text().system[message_id] = provider;
     } else {
         Text().system.erase(message_id);
+    }
+}
+
+void SetInsertedName(int message_id, MenuTextProvider provider) {
+    if (provider != nullptr) {
+        Text().names[message_id] = provider;
+    } else {
+        Text().names.erase(message_id);
     }
 }
 
@@ -258,6 +268,21 @@ short *MenuText(const short *buff, int id) {
     return kept.data();
 }
 
+short *InsertedName(int id) {
+    auto name = Text().names.find(id);
+    if (name == Text().names.end()) {
+        return nullptr;
+    }
+    std::optional<std::string> text = name->second();
+    if (!text) {
+        return nullptr;
+    }
+    std::vector<s16> &kept = Text().built[{nullptr, id}];
+    kept.clear();
+    GameTextEncode(*text, kept);
+    return kept.data();
+}
+
 void MenuTextReset() {
     Registry &text = Text();
     if (!text.kept) {
@@ -265,6 +290,7 @@ void MenuTextReset() {
         text.own_weapons = text.weapons;
         text.own_messages = text.messages;
         text.own_system = text.system;
+        text.own_names = text.names;
         text.own_talk = text.talk;
         text.own_event = text.event;
         text.own_pictures = text.pictures;
@@ -274,6 +300,7 @@ void MenuTextReset() {
     text.weapons = text.own_weapons;
     text.messages = text.own_messages;
     text.system = text.own_system;
+    text.names = text.own_names;
     text.talk = text.own_talk;
     text.event = text.own_event;
     text.pictures = text.own_pictures;

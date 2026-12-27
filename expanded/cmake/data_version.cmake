@@ -17,6 +17,17 @@ foreach(builder IN LISTS expanded_data_builders)
     file(RELATIVE_PATH builder_path ${EXPANDED_DIR} ${builder})
     string(APPEND expanded_data_digest "${builder_path} ${builder_hash}\n")
 endforeach()
+
+# resources/manbo.chr, the Manbo's model (expanded/data/manbo_model.hpp), as a header; it counts in the fingerprint too.
+set(MANBO_PACK ${EXPANDED_DIR}/resources/manbo.chr)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${MANBO_PACK})
+file(READ ${MANBO_PACK} manbo_pack_hex HEX)
+string(REGEX REPLACE "(..)" "0x\\1," manbo_pack_bytes "${manbo_pack_hex}")
+file(CONFIGURE OUTPUT ${EXPANDED_GENERATED_DIR}/expanded/data/manbo_pack.hpp
+    CONTENT "#pragma once\nnamespace expanded {\ninline constexpr unsigned char kManboPack[] = {${manbo_pack_bytes}};\n}\n")
+file(SHA256 ${MANBO_PACK} manbo_pack_hash)
+string(APPEND expanded_data_digest "resources/manbo.chr ${manbo_pack_hash}\n")
+
 string(SHA256 expanded_data_version "${expanded_data_digest}")
 string(SUBSTRING ${expanded_data_version} 0 16 expanded_data_version)
 file(CONFIGURE OUTPUT ${EXPANDED_GENERATED_DIR}/expanded/data/data_version.hpp
