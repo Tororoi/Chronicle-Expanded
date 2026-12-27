@@ -363,7 +363,13 @@ void FishingInitFishStatus();
 void FishingStepFish();
 
 /**
- * Draws the fish being landed on the hook, or the fish swimming when they show.
+ * Draws the fish being landed on the hook, if there is one.
+ */
+void FishingDrawCaughtFish();
+
+/**
+ * Draws the fish being landed on the hook, or the fish swimming when they show. Expanded's town draw
+ * leaves the landed fish until after the player's shadow, which would fall across it.
  */
 void FishingDrawFish();
 

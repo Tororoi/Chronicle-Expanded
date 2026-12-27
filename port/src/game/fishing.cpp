@@ -670,20 +670,30 @@ void FishingStepFish() {
     }
 }
 
+void FishingDrawCaughtFish() {
+    if (Fish == nullptr || AngleFish == nullptr) {
+        return;
+    }
+
+    TexManager.ReloadTexture(GetVif1Packet(), fish_texb + 1);
+    AngleFish->SetReference(HookFrame);
+    sceVu0FVECTOR position = {0.0f, 0.0f, 0.0f, 0.0f};
+    sceVu0FVECTOR rotation = {-1.57f, 1.57f, 0.0f, 0.0f};
+    AngleFish->SetPosition(position);
+    AngleFish->SetRotation(rotation);
+    AngleFish->Draw();
+    AngleFish->DeleteReference();
+}
+
 void FishingDrawFish() {
     if (Fish == nullptr) {
         return;
     }
 
     if (AngleFish != nullptr) {
-        TexManager.ReloadTexture(GetVif1Packet(), fish_texb + 1);
-        AngleFish->SetReference(HookFrame);
-        sceVu0FVECTOR position = {0.0f, 0.0f, 0.0f, 0.0f};
-        sceVu0FVECTOR rotation = {-1.57f, 1.57f, 0.0f, 0.0f};
-        AngleFish->SetPosition(position);
-        AngleFish->SetRotation(rotation);
-        AngleFish->Draw();
-        AngleFish->DeleteReference();
+#ifndef CHRONICLE_EXPANDED
+        FishingDrawCaughtFish();
+#endif
     } else {
         TexManager.ReloadTexture(GetVif1Packet(), fish_texb);
 
