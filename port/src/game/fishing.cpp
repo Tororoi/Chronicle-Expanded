@@ -33,6 +33,7 @@
 #include "expanded/town/baits.hpp"
 #include "expanded/town/fishing.hpp"
 #include "expanded/town/fishing_fight.hpp"
+#include "expanded/town/manbo.hpp"
 #include "expanded/weapons/ruby/fairys_ring.hpp"
 #endif
 
@@ -334,6 +335,7 @@ void FishingLoadFish(int spot, CDataAlloc2<1> *alloc, int slot) {
 
 #ifdef CHRONICLE_EXPANDED
         kind = expanded::PoolFish(spot, kind);
+        kind = expanded::ManboFishKind(spot, kind, EdGetTime(SaveData->GetNowTime()));
         kind = expanded::FishKind(kind, rare_interval);
 #endif
         LoadFish(&Fish[i], kind, slot, alloc, loaded);

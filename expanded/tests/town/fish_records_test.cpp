@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <span>
@@ -21,7 +22,7 @@ namespace {
 using expanded::test::OptionScope;
 using expanded::test::TestSave;
 
-constexpr int kFishKinds = 18;
+constexpr int kFishKinds = expanded::fish::kKindCount;
 constexpr int kCutFish = 8;
 constexpr int kAriseOwnMagic = 120;
 
@@ -76,16 +77,15 @@ TEST_F(FishRecords, ARecordGrantsNothingBelowTheLargestOneAtItAndTheMostAtTheTop
             EXPECT_EQ(expanded::RecordMagic(kind, 1000), 0);
             continue;
         }
-        const int  largest = Largest(kind), top = Top(kind);
-        const bool garayan = kind == expanded::fish::kMardanGarayan || kind == expanded::fish::kBaronGarayan;
-        const int  most = garayan ? expanded::kGarayanRecordMagic : expanded::kRecordMagic;
+        const int largest = Largest(kind), top = Top(kind), most = expanded::RecordMagicMost(kind);
         EXPECT_EQ(expanded::RecordMagic(kind, largest - 1), 0) << kind;
         EXPECT_EQ(expanded::RecordMagic(kind, largest), 1) << kind;
         // Every centimetre of the top tenth of the range counts, the last a fifth of the most; its foot is half the most.
         EXPECT_NEAR(expanded::RecordMagic(kind, top) - expanded::RecordMagic(kind, top - 1), most / 5.0, 1.0) << kind;
         const int foot = top - static_cast<int>(std::lround(expanded::kRecordTopShare * (top - largest)));
         for (int cm = foot + 1; cm <= top; cm++) {
-            EXPECT_GT(expanded::RecordMagic(kind, cm), expanded::RecordMagic(kind, cm - 1)) << kind << " " << cm;
+            // but for the Manbo, whose top tenth has more centimetres than its share there has points.
+            EXPECT_GE(expanded::RecordMagic(kind, cm) - expanded::RecordMagic(kind, cm - 1), kind == expanded::fish::kManbo ? 0 : 1) << kind << " " << cm;
         }
         EXPECT_NEAR(expanded::RecordMagic(kind, foot), most / 2.0, 1.0) << kind;
         EXPECT_EQ(expanded::RecordMagic(kind, top), most) << kind;
@@ -103,6 +103,23 @@ TEST_F(FishRecords, ARecordGrantsNothingBelowTheLargestOneAtItAndTheMostAtTheTop
     EXPECT_EQ(expanded::RecordMagic(kFishKinds, 100), 0);
 }
 
+TEST_F(FishRecords, TheKindsShareTheMagicEvenlyButForTheGarayans) {
+    int total = 0, least = expanded::kRecordsMagic, most = 0;
+    for (int kind = 0; kind < kFishKinds; kind++) {
+        const int share = expanded::RecordMagicMost(kind);
+        total += share;
+        if (kind == expanded::fish::kMardanGarayan || kind == expanded::fish::kBaronGarayan) {
+            EXPECT_EQ(share, expanded::kGarayanRecordMagic);
+        } else if (kind != kCutFish) {
+            least = std::min(least, share);
+            most = std::max(most, share);
+        }
+    }
+    EXPECT_EQ(total, expanded::kRecordsMagic);
+    EXPECT_LE(most - least, 1);
+    EXPECT_EQ(expanded::RecordMagicMost(kCutFish), 0);
+}
+
 TEST_F(FishRecords, TheTopTenthClimbsStraightAndTheRestSpreads) {
     // Baron Garayan, 300 cm at most in the game and 450 with Arise Mardan: from 59 at 435 cm up about 2.5 a centimetre to
     // 94 a centimetre short, then 117; below, 46 at 420, 19 at 375, 4 at 330.
@@ -112,24 +129,24 @@ TEST_F(FishRecords, TheTopTenthClimbsStraightAndTheRestSpreads) {
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kBaronGarayan, 420), 46);
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kBaronGarayan, 375), 19);
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kBaronGarayan, 330), 4);
-    // Bobo (200 cm, 300) and Niler (100, 150) alike over their own ranges: 22 at the top tenth's foot, 7 halfway.
-    EXPECT_EQ(expanded::RecordMagic(0, 299), 34);
-    EXPECT_EQ(expanded::RecordMagic(0, 290), 22);
+    // Bobo (200 cm, 300) and Niler (100, 150) alike over their own ranges: 21 at the top tenth's foot, 7 halfway.
+    EXPECT_EQ(expanded::RecordMagic(0, 299), 33);
+    EXPECT_EQ(expanded::RecordMagic(0, 290), 21);
     EXPECT_EQ(expanded::RecordMagic(0, 250), 7);
-    EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 149), 34);
+    EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 149), 32);
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 125), 7);
 }
 
 TEST_F(FishRecords, EveryRecordAtTheTopTakesAriseMardanTo999) {
     EXPECT_EQ(saved_magic_, kAriseOwnMagic);
     CatchEveryKind(Top);
-    EXPECT_EQ(expanded::RecordsMagic(Records()), 15 * expanded::kRecordMagic + 2 * expanded::kGarayanRecordMagic);
+    EXPECT_EQ(expanded::RecordsMagic(Records()), expanded::kRecordsMagic);
     EXPECT_EQ(Arise().magic_max, expanded::kMagicMost);
 }
 
 TEST_F(FishRecords, EachKindAtTheLargestGivesOne) {
     CatchEveryKind(Largest);
-    EXPECT_EQ(Arise().magic_max, kAriseOwnMagic + 17);
+    EXPECT_EQ(Arise().magic_max, kAriseOwnMagic + 18);
     // Under the largest, nothing.
     expanded::KeepBestRecords(Records());
     for (SV_FISH_DATA &record : Records()) {
@@ -189,7 +206,7 @@ TEST_F(FishRecords, WithoutWeaponAbilitiesAriseKeepsItsOwnMaxMagic) {
     ASSERT_TRUE(options.Set(expanded::kWeaponAbilities, false));
     CatchEveryKind(Top);
     EXPECT_EQ(Arise().magic_max, kAriseOwnMagic);
-    EXPECT_EQ(Listed().size(), 17u);
+    EXPECT_EQ(Listed().size(), 18u);
 
     ASSERT_TRUE(options.Set(expanded::kWeaponAbilities, true));
     expanded::FishRecordsChanged(*SaveData);

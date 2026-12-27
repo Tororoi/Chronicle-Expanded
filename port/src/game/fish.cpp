@@ -17,6 +17,7 @@
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/town/fishing.hpp"
 #include "expanded/town/fishing_fight.hpp"
+#include "expanded/town/manbo.hpp"
 #endif
 
 namespace dc::game {
@@ -548,22 +549,34 @@ void CFish::Initialize() {
 }
 
 void LoadFish(CFish *fish, int fish_kind, int texture_slot, CDataAlloc2<1> *alloc, int loaded_before) {
+#ifdef CHRONICLE_EXPANDED
+    if (GetFishInfo(fish_kind) == nullptr) {
+#else
     if (fish_kind < 0 || std::cmp_greater_equal(fish_kind, fish_info.size())) {
+#endif
         return;
     }
 
     LoadFile("chara/f00s.chr", read_buffer, nullptr);
     fish->Initialize();
     fish->model.LoadPackData3(read_buffer, "info.cfg", alloc, texture_slot, alloc, loaded_before, 0);
-    fish->info = fish_info[fish_kind];
 #ifdef CHRONICLE_EXPANDED
+    fish->info = *GetFishInfo(fish_kind);
     expanded::FishInfoLoaded(fish->info, fish_kind);
+#else
+    fish->info = fish_info[fish_kind];
 #endif
     fish->SetScale();
     fish->fish_kind = fish_kind;
 }
 
 char *GetFishFileName(int fish_kind) {
+#ifdef CHRONICLE_EXPANDED
+    if (char *added = expanded::AddedFishFile(fish_kind); added != nullptr) {
+        return added;
+    }
+#endif
+
     if (fish_kind < 0 || std::cmp_greater_equal(fish_kind, fish_file_names.size())) {
         return nullptr;
     }
@@ -574,7 +587,7 @@ char *GetFishFileName(int fish_kind) {
 #ifdef CHRONICLE_EXPANDED
 const FishInfo *GetFishInfo(int fish_kind) {
     if (fish_kind < 0 || std::cmp_greater_equal(fish_kind, fish_info.size())) {
-        return nullptr;
+        return expanded::AddedFishInfo(fish_kind);
     }
 
     return &fish_info[fish_kind];

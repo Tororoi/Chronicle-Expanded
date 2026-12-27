@@ -1083,6 +1083,12 @@ short *ClsMes::GetTextLineDataTop(int line) {
 }
 
 short *ClsMes::GetTextLineDataTop_system(int line) {
+#ifdef CHRONICLE_EXPANDED
+    if (short *name = expanded::InsertedName(line)) {
+        return name;
+    }
+#endif
+
     const int count = this->buff_system[0];
     short    *body = &this->buff_system[1];
 

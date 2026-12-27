@@ -56,6 +56,13 @@ void AddMessagePicture(MessagePictureProvider provider);
 // it; true when drawn.
 bool MessagePicture(const ClsMes &mes, int code, const CRect_i_ &screen, int alpha);
 
+// Registers or, with nullptr, removes the provider of a name message windows insert by its number (ClsMes::mes_no: an
+// item's, a fish's), for a number the disc's names (ClsMes::buff_system) do not have.
+void SetInsertedName(int message_id, MenuTextProvider provider);
+
+// The names Expanded adds, past the disc's own.
+inline constexpr int kManboNameMessage = 20000; // town/manbo: the fish's
+
 // The system messages Expanded adds, one id each past the bank's own.
 inline constexpr int kAtlaSphereMessage = 1000;     // dungeon/atla_drops: a sphere found in an atla
 inline constexpr int kWiseOwlMessage = 1001;        // weapons/toan/wise_owl_sword
@@ -76,6 +83,10 @@ void MenuTextLoaded(std::string_view name, const void *data);
 // The Expanded text of message id in the bank at buff, as ClsMes::GetTextLineDataTop gives one, or nullptr for
 // the bank's own. Valid until the next call for the same bank and id.
 short *MenuText(const short *buff, int id);
+
+// Hook: ClsMes::GetTextLineDataTop_system: the text of an added name, or nullptr for the disc's. Valid until the next
+// call for the same id.
+short *InsertedName(int id);
 
 // Forgets the banks and the providers registered since the program started, keeping the features' own (for tests).
 void MenuTextReset();
