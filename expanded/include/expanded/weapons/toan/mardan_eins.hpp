@@ -1,0 +1,112 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <span>
+
+namespace dc::game {
+class CCharacter;
+struct SV_FISH_DATA;
+} // namespace dc::game
+
+namespace expanded {
+
+// Mardan Eins's summon: with the Mardan Eins in Toan's hand, holding the guard pose kSummonGuardFrames (the clock runs
+// from the first frame in the pose while R1 stays down; a cyan builds on him over its last kSummonRampFrames, and the
+// game's charge-complete flash comes at the summon) calls up a fish. It rises out of ripples (mardan_eins/ripples.hpp)
+// on the ground at the midpoint between Toan and the monster he is locked on to, or kSummonAhead ahead of him, whichever
+// is nearer him, on the floor there (his own with none found).
+//
+// The fish is one of the kinds the records list holds (fish_records.hpp), picked at random, at the size of its best
+// catch, drawn as the caught fish is (its angling model at that size) with kFishTint added to its light and a glow
+// disc behind it in its kind's colour (FishGlow), as wide as it is long. It swims as its kind does
+// (data/fish_swims.hpp, a pack of its own: the angling's keeps its motions): hovering while it rises, cruising round
+// Toan, chasing a monster. From kFishRiseStart frames into the ripples it rises over kFishRiseFrames out of the
+// ground to its hover over the floor (FishHover), then swims at kFishSwimSpeed for the living monster nearest it
+// within kFishSeekReach, turning kFishTurnDegrees a frame (homing.hpp, as the Crystal Ring's arrows do); with none
+// it circles Toan kFishCircleRadius out, at its hover. Reaching a monster's body (within kFishReach times its length
+// of a hurt sphere), it strikes it once, a hit of the weapon's (its abilities, anti-monster stats and selected
+// element) at the weapon's attack times the fish's multiplier (FishSummonMultiplier), and goes: faded over
+// kFishFadeFrames, its disc shrunk away over kDiscShrinkFrames. Unspent after kFishLifeFrames it goes the same way.
+// No summon while one is up, its disc included. It goes when Toan or the sword is put away, and with the floor.
+// Times are game frames.
+inline constexpr int   kSummonGuardFrames = 60;
+inline constexpr int   kSummonRampFrames = 30;
+inline constexpr float kSummonAhead = 25.0f;
+inline constexpr float kFishTint = 50.0f;
+inline constexpr int   kFishRiseStart = 20, kFishRiseFrames = 60;
+inline constexpr float kFishHover = 6.0f;
+// A big fish keeps higher, as low as it can: its body at its lowest just kFishClearance over the floor.
+inline constexpr float kFishClearance = 0.5f;
+inline constexpr float kFishSwimSpeed = 0.4f;
+inline constexpr float kFishTurnDegrees = 1.5f;
+inline constexpr float kFishSeekReach = 150.0f;
+inline constexpr float kFishCircleRadius = 30.0f;
+inline constexpr float kFishReach = 0.25f;
+inline constexpr int   kFishLifeFrames = 1200;
+inline constexpr int   kFishFadeFrames = 15, kDiscShrinkFrames = 30;
+
+// The multiplier on the weapon's attack: the fishing points a fish of the kind at size is worth (FishPoints), one time
+// for every kFishPointsPerTime of them; kRareFishPointsPerTime for an Umadakara or a Mardan or Baron Garayan.
+inline constexpr float kFishPointsPerTime = 14.0f;
+inline constexpr float kRareFishPointsPerTime = 28.0f;
+
+float FishSummonMultiplier(int fish_kind, float size);
+
+// How fast a kind swims, times kFishSwimSpeed: a Kaiji 2, a Hamahama, a Heela or an Umadakara 1.5, a Bon, a Piccoly or
+// a Tarton 0.5, the rest 1. It turns as much faster or slower, so every kind's turning circle is the same.
+float FishSwimPace(int fish_kind);
+
+// The size of a kind's best catch in records (a record's rank is its size in tenths), or 0 with none.
+float BestCatchSize(std::span<const SV_FISH_DATA> records, int fish_kind);
+
+// Where the fish is called up across the ground (x, z) for Toan at player facing yaw, and the monster he is locked on to
+// at target (null for none).
+void SummonSpot(const float *player, float yaw, const float *target, float *spot);
+
+// The middle of a fish's body as it is seen (its silhouette's), for the glow disc: above at, square to the way it swims
+// (heading, a unit vector), as far as the kind's body stands above its mouth at size.
+void FishBodyMiddle(int fish_kind, float size, const float *at, const float *heading, float *middle);
+
+// How high over the floor a fish's mouth keeps as it swims, for its body to clear the floor; and how high it rises and
+// circles: that, or kFishHover if more.
+float FishLeastHeight(int fish_kind, float size);
+float FishHover(int fish_kind, float size);
+
+// Each kind's glow: the colour most of its texture is (its commonest shade, at full brightness).
+std::array<std::uint8_t, 3> FishGlow(int fish_kind);
+
+// The phase the summon is in, for the tests.
+enum class FishSummonPhase {
+    kIdle,
+    kRising,   // out of the ripples
+    kSwimming, // hovering, after a monster or round Toan
+    kGoing,    // struck or spent: fading, its disc shrinking
+};
+
+FishSummonPhase FishSummonState();
+// The fish's kind (-1 with none), its motion (a FishSwim, -1 with none), size, where it is (its middle) and which way it
+// swims (a unit vector).
+int   SummonedFishKind();
+int   SummonedFishSwim();
+float SummonedFishSize();
+void  SummonedFishAt(float *at);
+void  SummonedFishHeading(float *heading);
+
+// Hooks: a step (once a frame the monsters step unpaused); the draw, after the monsters; the light it adds to a
+// character's draw (Toan's charge, the fish's tint).
+void FishSummonStep();
+void FishSummonDraw();
+void FishSummonLight(const CCharacter &character, float *ambient);
+
+// Taken down (the floor changed), for tests too.
+void FishSummonReset();
+
+// Tests stand in for the controller (whether R1 is held; nullptr: the controller's) and the roll of the kind (an index
+// into the kinds caught, of count; nullptr: ModRoll's).
+using SummonButtonHeld = bool (*)();
+void SetFishSummonGuardButton(SummonButtonHeld held);
+using SummonKindRoll = int (*)(int count);
+void SetFishSummonKindRoll(SummonKindRoll roll);
+
+} // namespace expanded

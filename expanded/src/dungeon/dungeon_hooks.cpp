@@ -86,6 +86,7 @@
 #include "expanded/weapons/toan/lambs_sword.hpp"
 #include "expanded/weapons/toan/macho_sword.hpp"
 #include "expanded/weapons/toan/maneater.hpp"
+#include "expanded/weapons/toan/mardan_eins.hpp"
 #include "expanded/weapons/toan/sand_breaker.hpp"
 #include "expanded/weapons/toan/serpent_sword.hpp"
 #include "expanded/weapons/toan/seventh_heaven.hpp"
@@ -185,6 +186,7 @@ void DungeonShadowsDrawn(const float *player) {
 void DungeonMonstersDrawn() {
     AllyDraw();
     DesertBloomDraw();
+    FishSummonDraw();
     ThornArmletDraw();
     BigRockDraw();
     CurseOfBabelDraw();
@@ -301,6 +303,7 @@ void DungeonMonstersTick() {
     TornadoChargeStep();
     GuardianGraceStep();
     DesertBloomStep();
+    FishSummonStep();
     ThornArmletStep();
     ColossusStep();
     SnakeCharmerStep();
