@@ -201,11 +201,12 @@ bool FakeRipples(CSHOT_EFFECT &effect, CDataAlloc2<1> &, BT_SHOT_EFFECT *descrip
 // a Nonky of 19 in the records; the fish's character and the ripples stood in for.
 class FishSummon : public ::testing::Test {
 protected:
-    FishSummon() : wielding_(ITEM_WEAPON_MARDAN_EINS) {}
+    explicit FishSummon(int chara = CHARA_TOAN, int weapon = ITEM_WEAPON_MARDAN_EINS, int sphere = 0)
+        : wielding_(weapon, sphere), chara_(chara) {}
 
     void SetUp() override {
         BtActStatus = {};
-        floor_.status().cur_chara = CHARA_TOAN;
+        floor_.status().cur_chara = chara_;
         wielding_.weapon().attack = 100;
         wielding_.weapon().best_elem = WEAPON_ELEMENT_FIRE;
         saved_event_ = BtEventMode;
@@ -315,6 +316,7 @@ protected:
     TestSave                        save_;
     TestFloor                       floor_;
     Wielding                        wielding_;
+    int                             chara_;
     std::unique_ptr<CCollisionData> data_ = std::make_unique<CCollisionData>();
     CCollisionData                 *saved_data_ = nullptr;
     CDungeonMap                    *saved_map_ = nullptr;
@@ -621,6 +623,56 @@ TEST_F(FishSummon, PuttingTheSwordAwayTakesItDown) {
     wielding_.weapon().item_no = ITEM_WEAPON_DAGGER;
     Steps(1);
     EXPECT_EQ(expanded::FishSummonState(), FishSummonPhase::kIdle);
+}
+
+// ---- Super Steve ----
+
+// Xiao out with Super Steve carrying a Mardan sword's SynthSphere.
+template <int kSword>
+class FishSummonBySteve : public FishSummon {
+protected:
+    FishSummonBySteve() : FishSummon(CHARA_XIAO, ITEM_WEAPON_SUPER_STEVE, kSword) {}
+};
+
+using FishSummonBySuperSteve = FishSummonBySteve<ITEM_WEAPON_MARDAN_EINS>;
+using FishSummonBySuperSteveArise = FishSummonBySteve<ITEM_WEAPON_ARISE_MARDAN>;
+
+TEST_F(FishSummonBySuperSteve, XiaosGuardCallsAFishThatStrikesAtStevesAttack) {
+    Stand(0, 0.0f, 60.0f);
+    CallAndRise();
+    EXPECT_EQ(expanded::SummonedFishKind(), fish::kNonky);
+    EXPECT_TRUE(ripples::RipplesPlaying());
+    for (int frame = 0; frame < 600 && expanded::FishSummonState() == FishSummonPhase::kSwimming; frame++) {
+        Steps(1);
+    }
+    std::vector<COLLISION_HIT *> hits = Planted();
+    ASSERT_EQ(hits.size(), 1u);
+    EXPECT_EQ(hits[0]->damage, static_cast<int>(std::nearbyint(100.0 * 25.0 / 14.0)));
+}
+
+TEST_F(FishSummonBySuperSteve, OneAtATime) {
+    for (int call = 0; call < 2; call++) {
+        Call();
+        Steps(1);
+    }
+    EXPECT_EQ(expanded::FishSummonCount(), 1);
+}
+
+TEST_F(FishSummonBySuperSteve, TakingTheSphereOffSendsItOff) {
+    Call();
+    for (ATTACH_LIST &attach : wielding_.weapon().attach) {
+        attach.item_no = -1;
+    }
+    Steps(1);
+    EXPECT_EQ(expanded::FishSummonCount(), 0);
+}
+
+TEST_F(FishSummonBySuperSteveArise, ThreeAtOnce) {
+    for (int call = 0; call < 4; call++) {
+        Call();
+        Steps(1);
+    }
+    EXPECT_EQ(expanded::FishSummonCount(), 3);
 }
 
 } // namespace
