@@ -145,11 +145,11 @@ TEST_F(Baits, ABaitAFishTookIsSpent) {
     EXPECT_FALSE(InBag(ITEM_FRUIT_OF_EDEN));
 }
 
-TEST_F(Baits, OnlyTheBaronGarayanLikesTheFruitOfEdenAndNoFishCheese) {
+TEST_F(Baits, OnlyTheBaronGarayanLikesTheFruitOfEdenAndOnlyTheOpahCheese) {
     for (int kind = 0; kind < expanded::fish::kKindCount; kind++) {
         const FishInfo &info = *GetFishInfo(kind);
         EXPECT_FLOAT_EQ(expanded::BaitAffinity(info, kFruitOfEden), kind == expanded::fish::kBaronGarayan ? 1.0f : 0.0f) << kind;
-        EXPECT_FLOAT_EQ(expanded::BaitAffinity(info, kCheese), 0.0f) << kind;
+        EXPECT_FLOAT_EQ(expanded::BaitAffinity(info, kCheese), kind == expanded::fish::kOpah ? 0.5f : 0.0f) << kind;
         // The copy a loaded fish holds.
         CFish &fish = AtTheHook(kind % 6, kind, kFruitOfEden);
         EXPECT_FLOAT_EQ(expanded::BaitAffinity(fish.info, kFruitOfEden), kind == expanded::fish::kBaronGarayan ? 1.0f : 0.0f) << kind;
@@ -169,13 +169,16 @@ TEST_F(Baits, NoBaitPastThemIsLiked) {
     EXPECT_FLOAT_EQ(expanded::BaitAffinity(copy, kFruitOfEden), 0.0f);
 }
 
-TEST_F(Baits, TheBaronGarayanTakesTheFruitOfEdenAndNoFishTheCheese) {
+TEST_F(Baits, TheBaronGarayanTakesTheFruitOfEdenAndTheOpahTheCheese) {
     EXPECT_GT(Takes(AtTheHook(0, expanded::fish::kBaronGarayan, kFruitOfEden)), 0);
+    EXPECT_GT(Takes(AtTheHook(0, expanded::fish::kOpah, kCheese)), 0);
     for (int kind = 0; kind < expanded::fish::kKindCount; kind++) {
         if (kind != expanded::fish::kBaronGarayan) {
             EXPECT_EQ(Takes(AtTheHook(1, kind, kFruitOfEden)), 0) << kind;
         }
-        EXPECT_EQ(Takes(AtTheHook(2, kind, kCheese)), 0) << kind;
+        if (kind != expanded::fish::kOpah) {
+            EXPECT_EQ(Takes(AtTheHook(2, kind, kCheese)), 0) << kind;
+        }
     }
 }
 

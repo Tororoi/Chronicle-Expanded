@@ -18,15 +18,20 @@ foreach(builder IN LISTS expanded_data_builders)
     string(APPEND expanded_data_digest "${builder_path} ${builder_hash}\n")
 endforeach()
 
-# resources/manbo.chr, the Manbo's model (expanded/data/manbo_model.hpp), as a header; it counts in the fingerprint too.
-set(MANBO_PACK ${EXPANDED_DIR}/resources/manbo.chr)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${MANBO_PACK})
-file(READ ${MANBO_PACK} manbo_pack_hex HEX)
-string(REGEX REPLACE "(..)" "0x\\1," manbo_pack_bytes "${manbo_pack_hex}")
-file(CONFIGURE OUTPUT ${EXPANDED_GENERATED_DIR}/expanded/data/manbo_pack.hpp
-    CONTENT "#pragma once\nnamespace expanded {\ninline constexpr unsigned char kManboPack[] = {${manbo_pack_bytes}};\n}\n")
-file(SHA256 ${MANBO_PACK} manbo_pack_hash)
-string(APPEND expanded_data_digest "resources/manbo.chr ${manbo_pack_hash}\n")
+# The models of the fish Expanded adds (expanded/data/added_fish_models.hpp), as one header; they count in the fingerprint too.
+set(added_fish_packs "")
+foreach(fish Manbo Opah)
+    string(TOLOWER ${fish} fish_file)
+    set(FISH_PACK ${EXPANDED_DIR}/resources/${fish_file}.chr)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${FISH_PACK})
+    file(READ ${FISH_PACK} fish_hex HEX)
+    string(REGEX REPLACE "(..)" "0x\\1," fish_bytes "${fish_hex}")
+    string(APPEND added_fish_packs "inline constexpr unsigned char k${fish}Pack[] = {${fish_bytes}};\n")
+    file(SHA256 ${FISH_PACK} fish_hash)
+    string(APPEND expanded_data_digest "resources/${fish_file}.chr ${fish_hash}\n")
+endforeach()
+file(CONFIGURE OUTPUT ${EXPANDED_GENERATED_DIR}/expanded/data/added_fish_packs.hpp
+    CONTENT "#pragma once\nnamespace expanded {\n${added_fish_packs}}\n")
 
 string(SHA256 expanded_data_version "${expanded_data_digest}")
 string(SUBSTRING ${expanded_data_version} 0 16 expanded_data_version)

@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "expanded/data/added_fish_models.hpp"
 #include "expanded/data/boss_model.hpp"
 #include "expanded/data/colossus_pop.hpp"
 #include "expanded/data/data_build.hpp"
@@ -16,7 +17,6 @@
 #include "expanded/data/gold_bar.hpp"
 #include "expanded/data/gold_statue.hpp"
 #include "expanded/data/goro_shirt.hpp"
-#include "expanded/data/manbo_model.hpp"
 #include "expanded/data/monster_scripts.hpp"
 #include "expanded/data/pink_fire.hpp"
 #include "expanded/data/prop_models.hpp"
@@ -52,7 +52,7 @@ const DataKind kDataKinds[] = {
     {"fishing spot", FishingSpotBuilds},
     {"fishing pose", FishingPoseBuilds},
     {"fish swim", FishSwimBuilds},
-    {"fish", ManboBuilds},
+    {"fish", AddedFishBuilds},
     {"queens canal", QueensCanalBuilds},
     {"weapon model", WolfSteveBuilds},
     {"weapon model", TallHammerSilverBuilds},

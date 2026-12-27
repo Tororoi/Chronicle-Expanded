@@ -60,8 +60,9 @@ inline constexpr float kRareFishPointsPerTime = 28.0f;
 
 float FishSummonMultiplier(int fish_kind, float size);
 
-// How fast a kind swims, times kFishSwimSpeed: a Kaiji 2, a Hamahama, a Heela or an Umadakara 1.5, a Bon, a
-// Piccoly or a Tarton 0.5, a Manbo 0.1, the rest 1. It turns as much faster or slower, so every kind's turning circle is the same.
+// How fast a kind swims, times kFishSwimSpeed: a Kaiji 2, a Hamahama, a Heela, an Umadakara or an Opah 1.5,
+// a Bon, a Piccoly or a Tarton 0.5, a Manbo 0.1, the rest 1. It turns as much faster or slower, so every kind's turning
+// circle is the same.
 float FishSwimPace(int fish_kind);
 
 // Whether a kind drifts: lying on its side, hovering all the while (the Manbo, as sunfish bask).

@@ -75,6 +75,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 207, 161}, // Heela
     {255, 235, 223}, // Baron Garayan
     {219, 234, 255}, // Manbo
+    {255, 80,  64 }, // Opah
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
@@ -84,25 +85,26 @@ struct FishBody {
 };
 
 constexpr FishBody kBodies[fish::kKindCount] = {
-    {2.02f,  3.0f, 3.5f}, // Bobo
-    {-0.92f, 5.3f, 2.5f}, // Gobbler
-    {2.62f,  3.9f, 4.1f}, // Nonky
-    {2.04f,  7.2f, 3.9f}, // Kaiji
-    {-1.02f, 8.0f, 4.3f}, // Baku Baku
-    {0.92f,  6.6f, 4.1f}, // Mardan Garayan
-    {-0.48f, 5.0f, 2.2f}, // Gummy
-    {1.49f,  5.7f, 4.6f}, // Niler
-    {0.00f,  0.0f, 0.0f},
-    {1.61f,  2.6f, 2.1f}, // Umadakara
-    {1.50f,  5.8f, 4.1f}, // Tarton
-    {2.28f,  5.9f, 3.0f}, // Piccoly
-    {0.52f,  5.1f, 3.8f}, // Bon
-    {0.83f,  2.8f, 1.7f}, // Hamahama
-    {-0.45f, 9.4f, 1.8f}, // Negie
-    {0.76f,  4.3f, 2.0f}, // Den
-    {-0.37f, 6.4f, 1.8f}, // Heela
-    {0.96f,  8.1f, 4.2f}, // Baron Garayan
-    {0.0f,   4.4f, 3.7f}, // Manbo, lying on its side
+    {2.02f,  3.0f,  3.5f}, // Bobo
+    {-0.92f, 5.3f,  2.5f}, // Gobbler
+    {2.62f,  3.9f,  4.1f}, // Nonky
+    {2.04f,  7.2f,  3.9f}, // Kaiji
+    {-1.02f, 8.0f,  4.3f}, // Baku Baku
+    {0.92f,  6.6f,  4.1f}, // Mardan Garayan
+    {-0.48f, 5.0f,  2.2f}, // Gummy
+    {1.49f,  5.7f,  4.6f}, // Niler
+    {0.00f,  0.0f,  0.0f},
+    {1.61f,  2.6f,  2.1f}, // Umadakara
+    {1.50f,  5.8f,  4.1f}, // Tarton
+    {2.28f,  5.9f,  3.0f}, // Piccoly
+    {0.52f,  5.1f,  3.8f}, // Bon
+    {0.83f,  2.8f,  1.7f}, // Hamahama
+    {-0.45f, 9.4f,  1.8f}, // Negie
+    {0.76f,  4.3f,  2.0f}, // Den
+    {-0.37f, 6.4f,  1.8f}, // Heela
+    {0.96f,  8.1f,  4.2f}, // Baron Garayan
+    {0.0f,   4.4f,  3.7f}, // Manbo, lying on its side
+    {-0.75f, 11.1f, 3.7f}, // Opah
 };
 
 // One fish called up.
@@ -477,6 +479,7 @@ float FishSwimPace(int fish_kind) {
         case fish::kHamahama:
         case fish::kHeela:
         case fish::kUmadakara:
+        case fish::kOpah:
             return 1.5f;
         case fish::kBon:
         case fish::kPiccoly:
