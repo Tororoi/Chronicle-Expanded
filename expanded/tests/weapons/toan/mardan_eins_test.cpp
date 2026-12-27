@@ -527,6 +527,63 @@ TEST_F(FishSummon, AGiantStaysOverTheFloorAndStillStrikesALowMonster) {
     EXPECT_EQ(Planted().size(), 1u);
 }
 
+// A monster's shot of radius 1 flying from from by step a frame, tested against the fish.
+SHOT_COLLISION_RESULT Fly(const float (&from)[3], const float (&step)[3], int target = 1, int phase = 1) {
+    static CSHOT_EFFECT shot;
+    BT_SHOT_EFFECT      data = {};
+    data.target = target;
+    data.radius[1] = 1.0f;
+    shot.effect_data = &data;
+    shot.phase[0] = phase;
+    std::copy(step, step + 3, shot.velocity[0]);
+    float hit[4] = {};
+    auto  result = expanded::FishSummonShot(shot, 0, SHOT_COLLISION_NONE, hit, from);
+    shot.effect_data = nullptr;
+    if (result == SHOT_COLLISION_MAP) {
+        EXPECT_FLOAT_EQ(hit[2], from[2]); // stopped where it was
+    }
+    return result;
+}
+
+TEST_F(FishSummon, AMonstersShotStopsAtTheFishAndSendsItOff) {
+    CallAndRise();
+    float at[3];
+    expanded::SummonedFishAt(at);
+    EXPECT_EQ(Fly({at[0], at[1] + 30.0f, at[2]}, {0.0f, 0.0f, -2.0f}), SHOT_COLLISION_NONE); // over it
+    EXPECT_EQ(Fly({at[0], at[1], at[2] + 40.0f}, {0.0f, 0.0f, -2.0f}), SHOT_COLLISION_NONE); // not there yet
+    EXPECT_EQ(expanded::FishSummonState(), FishSummonPhase::kSwimming);
+    // A fast one, past the fish by the end of its step.
+    EXPECT_EQ(Fly({at[0] + 30.0f, at[1], at[2]}, {-60.0f, 0.0f, 0.0f}), SHOT_COLLISION_MAP);
+    EXPECT_EQ(expanded::FishSummonState(), FishSummonPhase::kGoing);
+    EXPECT_EQ(Fly({at[0] + 2.0f, at[1], at[2]}, {-2.0f, 0.0f, 0.0f}), SHOT_COLLISION_NONE); // it stops one shot
+    EXPECT_TRUE(Planted().empty());
+    Steps(expanded::kDiscShrinkFrames);
+    EXPECT_EQ(expanded::FishSummonCount(), 0);
+}
+
+TEST_F(FishSummon, OnlyAMonstersShotInFlightSendsItOff) {
+    CallAndRise();
+    float at[3];
+    expanded::SummonedFishAt(at);
+    EXPECT_EQ(Fly({at[0], at[1], at[2]}, {0.0f, 0.0f, 2.0f}, 2), SHOT_COLLISION_NONE);    // the player's
+    EXPECT_EQ(Fly({at[0], at[1], at[2]}, {0.0f, 0.0f, 2.0f}, 1, 2), SHOT_COLLISION_NONE); // one bursting
+    EXPECT_EQ(Fly({at[0], at[1], at[2]}, {0.0f, 0.0f, 0.0f}), SHOT_COLLISION_NONE);       // one that stands
+    EXPECT_EQ(expanded::FishSummonState(), FishSummonPhase::kSwimming);
+}
+
+TEST_F(FishSummon, AShotSendsOffOnlyTheFishItMeets) {
+    wielding_.weapon().item_no = ITEM_WEAPON_MARDAN_TWEI;
+    CallAndRise();
+    Steps(60);
+    CallAndRise();
+    ASSERT_EQ(expanded::FishSummonCount(), 2);
+    float at[3];
+    expanded::SummonedFishAt(at, 1);
+    EXPECT_EQ(Fly({at[0], at[1] + 12.0f, at[2]}, {0.0f, -10.0f, 0.0f}), SHOT_COLLISION_MAP);
+    EXPECT_EQ(expanded::FishSummonState(0), FishSummonPhase::kSwimming);
+    EXPECT_EQ(expanded::FishSummonState(1), FishSummonPhase::kGoing);
+}
+
 TEST_F(FishSummon, StruckItFadesAndItsDiscShrinksAway) {
     Stand(0, 0.0f, 60.0f);
     CallAndRise();

@@ -658,7 +658,8 @@ bool HitSwitchSteppedOn(int chara_no, const float *pos, float radius) {
 
 SHOT_COLLISION_RESULT ShotEffectCollision(CSHOT_EFFECT &effect, int slot, float *hit_position, float *position) {
     SHOT_COLLISION_RESULT result = angel_gear::ReflectCollision(effect, slot, hit_position, position);
-    return ColossusShotCollision(effect, slot, SolidColumnShot(effect, slot, result, hit_position, position));
+    result = FishSummonShot(effect, slot, SolidColumnShot(effect, slot, result, hit_position, position), hit_position, position);
+    return ColossusShotCollision(effect, slot, result);
 }
 
 void ShotPlayerPoint(float *point) {

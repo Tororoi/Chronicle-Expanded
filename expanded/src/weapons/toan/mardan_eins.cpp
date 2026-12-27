@@ -8,12 +8,14 @@
 #include <string>
 #include <vector>
 
+#include "bt_shot_effect.hpp"
 #include "character.hpp"
 #include "collisiondata.hpp"
 #include "dun/gameloop.hpp"
 #include "expanded/core/random.hpp"
 #include "expanded/data/fish_swims.hpp"
 #include "expanded/debug/event_log.hpp"
+#include "expanded/dungeon/collision_hits.hpp"
 #include "expanded/dungeon/floor_characters.hpp"
 #include "expanded/dungeon/floor_height.hpp"
 #include "expanded/dungeon/glow_sprite.hpp"
@@ -32,6 +34,7 @@
 #include "itemdata.hpp"
 #include "monstorunit.hpp"
 #include "savedata.hpp"
+#include "shot_effect.hpp"
 #include "userstatus.hpp"
 
 namespace expanded {
@@ -74,30 +77,30 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
-// side silhouette is, and how far below it the body reaches at its lowest.
+// side silhouette is, how far below it the body reaches at its lowest, and half the height of the body along most of its length.
 struct FishBody {
-    float middle, below;
+    float middle, below, half;
 };
 
 constexpr FishBody kBodies[fish::kKindCount] = {
-    {2.02f,  3.0f}, // Bobo
-    {-0.92f, 5.3f}, // Gobbler
-    {2.62f,  3.9f}, // Nonky
-    {2.04f,  7.2f}, // Kaiji
-    {-1.02f, 8.0f}, // Baku Baku
-    {0.92f,  6.6f}, // Mardan Garayan
-    {-0.48f, 5.0f}, // Gummy
-    {1.49f,  5.7f}, // Niler
-    {0.00f,  0.0f},
-    {1.61f,  2.6f}, // Umadakara
-    {1.50f,  5.8f}, // Tarton
-    {2.28f,  5.9f}, // Piccoly
-    {0.52f,  5.1f}, // Bon
-    {0.83f,  2.8f}, // Hamahama
-    {-0.45f, 9.4f}, // Negie
-    {0.76f,  4.3f}, // Den
-    {-0.37f, 6.4f}, // Heela
-    {0.96f,  8.1f}, // Baron Garayan
+    {2.02f,  3.0f, 3.5f}, // Bobo
+    {-0.92f, 5.3f, 2.5f}, // Gobbler
+    {2.62f,  3.9f, 4.1f}, // Nonky
+    {2.04f,  7.2f, 3.9f}, // Kaiji
+    {-1.02f, 8.0f, 4.3f}, // Baku Baku
+    {0.92f,  6.6f, 4.1f}, // Mardan Garayan
+    {-0.48f, 5.0f, 2.2f}, // Gummy
+    {1.49f,  5.7f, 4.6f}, // Niler
+    {0.00f,  0.0f, 0.0f},
+    {1.61f,  2.6f, 2.1f}, // Umadakara
+    {1.50f,  5.8f, 4.1f}, // Tarton
+    {2.28f,  5.9f, 3.0f}, // Piccoly
+    {0.52f,  5.1f, 3.8f}, // Bon
+    {0.83f,  2.8f, 1.7f}, // Hamahama
+    {-0.45f, 9.4f, 1.8f}, // Negie
+    {0.76f,  4.3f, 2.0f}, // Den
+    {-0.37f, 6.4f, 1.8f}, // Heela
+    {0.96f,  8.1f, 4.2f}, // Baron Garayan
 };
 
 // One fish called up.
@@ -402,6 +405,50 @@ int SwordInHand() {
     return sword != std::end(kSwords) ? sword->item : -1;
 }
 
+// How near the ways from a to b and from c to d come to each other.
+float WaysApart(const float *a, const float *b, const float *c, const float *d) {
+    float ab[3], cd[3], ca[3];
+    float along_ab = 0.0f, along_cd = 0.0f, both = 0.0f, ab_ca = 0.0f, cd_ca = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        ab[i] = b[i] - a[i];
+        cd[i] = d[i] - c[i];
+        ca[i] = a[i] - c[i];
+        along_ab += ab[i] * ab[i];
+        along_cd += cd[i] * cd[i];
+        both += ab[i] * cd[i];
+        ab_ca += ab[i] * ca[i];
+        cd_ca += cd[i] * ca[i];
+    }
+    const float skew = along_ab * along_cd - both * both; // 0 when they run the same way, or either is a point
+    float       s = skew > 1e-6f ? std::clamp((both * cd_ca - ab_ca * along_cd) / skew, 0.0f, 1.0f) : 0.0f;
+    const float t = along_cd > 0.0f ? std::clamp((both * s + cd_ca) / along_cd, 0.0f, 1.0f) : 0.0f;
+    s = along_ab > 0.0f ? std::clamp((both * t - ab_ca) / along_ab, 0.0f, 1.0f) : 0.0f;
+    float apart = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        const float gap = ca[i] + ab[i] * s - cd[i] * t;
+        apart += gap * gap;
+    }
+    return std::sqrt(apart);
+}
+
+// Whether a shot of radius going from from to to in this step meets the fish's body: its middle line from nose to tail,
+// as thick as the body.
+bool Meets(const Summon &summon, const float *from, const float *to, float radius) {
+    const FishInfo *info = GetFishInfo(summon.kind);
+    if (info == nullptr) {
+        return false;
+    }
+    const float half = kBodies[summon.kind].half * summon.size / info->model_size;
+    const float reach = std::max(0.0f, summon.size / 2.0f - half);
+    float       middle[3], nose[3], tail[3];
+    FishBodyMiddle(summon.kind, summon.size, summon.at, summon.heading, middle);
+    for (int i = 0; i < 3; i++) {
+        nose[i] = middle[i] + summon.heading[i] * reach;
+        tail[i] = middle[i] - summon.heading[i] * reach;
+    }
+    return WaysApart(from, to, nose, tail) <= half + radius;
+}
+
 // Whether the fish is out of the ground to be seen.
 bool Shown(const Summon &summon) {
     return Up(summon) && summon.model != nullptr && summon.age >= kFishRiseStart && summon.alpha > 0.0f;
@@ -573,6 +620,30 @@ void FishSummonLight(const CCharacter &character, float *ambient) {
             ambient[c] += kFishTint;
         }
     }
+}
+
+SHOT_COLLISION_RESULT FishSummonShot(const CSHOT_EFFECT &effect, int slot, SHOT_COLLISION_RESULT result, float *hit_position,
+                                     const float *position) {
+    constexpr int kFlying = 1; // CSHOT_EFFECT's phase
+    if (result != SHOT_COLLISION_NONE || effect.effect_data == nullptr || effect.effect_data->target == kHitsMonsters ||
+        effect.phase[slot] != kFlying) {
+        return result;
+    }
+    const float *velocity = effect.velocity[slot];
+    if (velocity[0] == 0.0f && velocity[1] == 0.0f && velocity[2] == 0.0f) {
+        return result; // it stands where it is: no projectile
+    }
+    const float next[3] = {position[0] + velocity[0], position[1] + velocity[1], position[2] + velocity[2]};
+    for (Summon &summon : summons) {
+        if (Shown(summon) && summon.phase != FishSummonPhase::kGoing && Meets(summon, position, next, effect.effect_data->radius[kFlying])) {
+            Go(summon);
+            LogEvent("fish_summon_shot", std::format("\"kind\":{}", summon.kind));
+            // A wall: stopped where it is.
+            std::copy(position, position + 3, hit_position);
+            return SHOT_COLLISION_MAP;
+        }
+    }
+    return result;
 }
 
 void FishSummonReset() {

@@ -4,8 +4,11 @@
 #include <cstdint>
 #include <span>
 
+#include "shot_utils.hpp"
+
 namespace dc::game {
 class CCharacter;
+class CSHOT_EFFECT;
 struct SV_FISH_DATA;
 } // namespace dc::game
 
@@ -27,10 +30,10 @@ namespace expanded {
 // it circles Toan kFishCircleRadius out, at its hover. Reaching a monster's body (within kFishReach times its length
 // of a hurt sphere), it strikes it once, a hit of the weapon's (its abilities, anti-monster stats and selected
 // element) at the weapon's attack times the fish's multiplier (FishSummonMultiplier), and goes: faded over
-// kFishFadeFrames, its disc shrunk away over kDiscShrinkFrames. Unspent after kFishLifeFrames it goes the same way.
-// A Mardan Eins has one fish up at a time (its disc included), a Mardan Twei two and an Arise Mardan three
-// (FishSummonLimit), each on its own clock; the guard is let go between one and the next. They go when Toan or the
-// sword is put away, and with the floor. Times are game frames.
+// kFishFadeFrames, its disc shrunk away over kDiscShrinkFrames. Unspent after kFishLifeFrames, or met by a monster's
+// shot (FishSummonShot), it goes the same way. A Mardan Eins has one fish up at a time (its disc included), a Mardan
+// Twei two and an Arise Mardan three (FishSummonLimit), each on its own clock; the guard is let go between one and
+// the next. They go when Toan or the sword is put away, and with the floor. Times are game frames.
 inline constexpr int   kMostFish = 3;
 inline constexpr int   kSummonGuardFrames = 60;
 inline constexpr int   kSummonRampFrames = 30;
@@ -105,6 +108,11 @@ void  SummonedFishHeading(float *heading, int place = 0);
 void FishSummonStep();
 void FishSummonDraw();
 void FishSummonLight(const CCharacter &character, float *ambient);
+// Hook: a shot effect's collision test (CSHOT_EFFECT::Step), result as answered so far. A monster's shot in flight that
+// meets a fish's body (out of the ground, and not going already) stops as at a wall, and the fish goes; the player's
+// shots pass through.
+SHOT_COLLISION_RESULT FishSummonShot(const CSHOT_EFFECT &effect, int slot, SHOT_COLLISION_RESULT result, float *hit_position,
+                                     const float *position);
 
 // Taken down (the floor changed), for tests too.
 void FishSummonReset();
