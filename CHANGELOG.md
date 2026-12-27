@@ -524,12 +524,12 @@ Blessing Gun → Skunk ★
 - At East Harbor, a cast from the sign stays in the water. Before, it landed just past the edge of the fishing area, and Toan reeled it in immediately.
 - New fish: the Manbo, an ocean sunfish with tall fins and a spotted grey back.
   - It lives at East Harbor, and only comes in the afternoon. Each fish there then has a 1 in 20 chance to be a Manbo.
-  - It is 100 cm to 300 cm long, the same as the Baron Garayan, and gives 50 to 100 fishing points.
+  - It is usually near 100 cm long, the same as the Baron Garayan. It can be from 50 cm to 300 cm, and gives 25 to 100 fishing points.
   - Its favourite bait is the Gooey Peach. It also takes the Evy, but not often. It takes no other bait.
   - The Mardan swords can call it with Fish Summon after you catch one. It lies on its side and drifts very slowly.
 - New fish: the Opah, a round, spotted moonfish with red fins.
   - It lives at Yellow Drops, and only comes at night. Each fish there then has a 1 in 10 chance to be an Opah.
-  - It is 100 cm to 200 cm long, and gives 40 to 80 fishing points.
+  - It is usually near 100 cm long. It can be from 50 cm to 200 cm, and gives 20 to 80 fishing points.
   - Its favourite bait is the Throbbing Cherry. It also takes Cheese, but not as often. It takes no other bait.
   - The Mardan swords can call it with Fish Summon after you catch one. It swims at 1.5 times the usual speed.
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
