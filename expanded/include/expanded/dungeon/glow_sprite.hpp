@@ -48,6 +48,11 @@ CTexture *GlowTexture(GlowLook look);
 // cut it).
 void DrawGlowDisc(GlowLook look, const float *at, float diameter, float pull, float nearer = 0.0f);
 
+// A disc in a colour of its own (kWhite's glow drawn in red, green, blue, 0 to 255, in place of white) behind units past
+// at along the line of sight to it, so that it shows centred on at wherever that is on the screen,
+// tested against depth from pull units nearer.
+void DrawGlowDiscBehind(std::array<std::uint8_t, 3> colour, const float *at, float diameter, float behind, float pull = 0.0f);
+
 // Hook: the texture manager decoded a picture, before it creates it.
 void GlowPictureEntered(const char *name, const PortDecodedTexture &decoded);
 

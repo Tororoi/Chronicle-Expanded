@@ -234,6 +234,11 @@ float FishSizeLift(float range);
  */
 float SmoothFishSize(float size, float base_size, float max_size);
 
+/**
+ * Calculates the fishing points a fish of one kind's attributes and size is worth, as CFish::GetFP does.
+ */
+int FishPoints(const FishInfo &info, float size);
+
 #ifdef CHRONICLE_EXPANDED
 /**
  * Returns one fish kind's fixed attributes, or nullptr for a kind out of range.

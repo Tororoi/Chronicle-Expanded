@@ -60,8 +60,11 @@ TEST_F(FloorCharacters, ACopyIsEnteredApartFromTheCharacter) {
     CCharacter *copy = expanded::EnterFloorCopy("dun/mainchara/c10b.chr", "base.cfg");
     ASSERT_NE(copy, nullptr);
     EXPECT_EQ(expanded::EnterFloorCopy("dun/mainchara/c10b.chr", "base.cfg"), copy);
+    CCharacter *second = expanded::EnterFloorCopy("dun/mainchara/c10b.chr", "base.cfg", 2);
+    EXPECT_NE(second, copy);
+    EXPECT_EQ(expanded::EnterFloorCopy("dun/mainchara/c10b.chr", "base.cfg", 2), second);
     CCharacter *own = expanded::EnterFloorCharacter("dun/mainchara/c10b.chr", "base.cfg");
     ASSERT_NE(own, nullptr);
     EXPECT_NE(own, copy);
-    EXPECT_EQ(loads, 2);
+    EXPECT_EQ(loads, 3);
 }

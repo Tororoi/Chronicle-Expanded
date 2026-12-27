@@ -86,6 +86,7 @@
 #include "expanded/weapons/toan/lambs_sword.hpp"
 #include "expanded/weapons/toan/macho_sword.hpp"
 #include "expanded/weapons/toan/maneater.hpp"
+#include "expanded/weapons/toan/mardan_eins.hpp"
 #include "expanded/weapons/toan/sand_breaker.hpp"
 #include "expanded/weapons/toan/serpent_sword.hpp"
 #include "expanded/weapons/toan/seventh_heaven.hpp"
@@ -185,6 +186,7 @@ void DungeonShadowsDrawn(const float *player) {
 void DungeonMonstersDrawn() {
     AllyDraw();
     DesertBloomDraw();
+    FishSummonDraw();
     ThornArmletDraw();
     BigRockDraw();
     CurseOfBabelDraw();
@@ -301,6 +303,7 @@ void DungeonMonstersTick() {
     TornadoChargeStep();
     GuardianGraceStep();
     DesertBloomStep();
+    FishSummonStep();
     ThornArmletStep();
     ColossusStep();
     SnakeCharmerStep();
@@ -655,7 +658,8 @@ bool HitSwitchSteppedOn(int chara_no, const float *pos, float radius) {
 
 SHOT_COLLISION_RESULT ShotEffectCollision(CSHOT_EFFECT &effect, int slot, float *hit_position, float *position) {
     SHOT_COLLISION_RESULT result = angel_gear::ReflectCollision(effect, slot, hit_position, position);
-    return ColossusShotCollision(effect, slot, SolidColumnShot(effect, slot, result, hit_position, position));
+    result = FishSummonShot(effect, slot, SolidColumnShot(effect, slot, result, hit_position, position), hit_position, position);
+    return ColossusShotCollision(effect, slot, result);
 }
 
 void ShotPlayerPoint(float *point) {

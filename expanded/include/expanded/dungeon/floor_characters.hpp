@@ -21,8 +21,9 @@ CCharacter *EnterFloorCharacter(const char *path, const char *cfg);
 
 // A copy of a character the game has loaded, from the same pack: its own model, motions, skins and cloth, but none of the
 // pack's images, its model drawing with the textures of the same names the game loaded for the original. The one entered
-// from path already on this floor, else a new one, or null when the pack cannot be read.
-CCharacter *EnterFloorCopy(const char *path, const char *cfg);
+// from path as that copy (1 on: more than one of a character at once) already on this floor, else a new one, or null when
+// the pack cannot be read.
+CCharacter *EnterFloorCopy(const char *path, const char *cfg, int copy = 1);
 
 // The pack of a weapon's model (commenu/weapon/...), as the weapon menu loads it, and through cfg its cfg's name.
 std::string WeaponPackPath(int weapon_no, std::string &cfg);

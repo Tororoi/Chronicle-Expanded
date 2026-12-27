@@ -9,6 +9,7 @@
 #include "expanded/weapons/kitchen_knife_shot.hpp"
 #include "expanded/weapons/solar_flash.hpp"
 #include "expanded/weapons/toan/big_bang.hpp"
+#include "expanded/weapons/toan/mardan_eins.hpp"
 #include "expanded/weapons/toan/serpent_sword.hpp"
 #include "expanded/weapons/toan/sword_of_zeus.hpp"
 #include "expanded/weapons/ungaga/babels_spear.hpp"
@@ -48,6 +49,7 @@ void CharacterLight(const CCharacter &character, float *ambient) {
         UnderworldLight(character, ambient);
     }
     MidasLight(character, ambient);
+    FishSummonLight(character, ambient);
 }
 
 } // namespace expanded
