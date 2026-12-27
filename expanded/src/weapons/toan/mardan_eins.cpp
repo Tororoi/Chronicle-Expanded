@@ -147,7 +147,9 @@ constexpr FishSword kSwords[] = {
 [[maybe_unused]] const bool kRegistered =
     (std::ranges::for_each(kSwords,
                            [](const FishSword &sword) {
-                               RegisterWeaponShotEffect(sword.item, WeaponShotForm::Weapon, RipplesEffect(), kRipplesShots, kRipplesFile);
+                               for (WeaponShotForm form : {WeaponShotForm::Weapon, WeaponShotForm::Sphere}) {
+                                   RegisterWeaponShotEffect(sword.item, form, RipplesEffect(), kRipplesShots, kRipplesFile);
+                               }
                            }),
      true);
 
@@ -315,7 +317,7 @@ float Below(int kind, float size) {
     return info != nullptr ? kBodies[kind].below * size / info->model_size : 0.0f;
 }
 
-// Where the fish heads: the body of the living monster nearest it within reach, else round Toan.
+// Where the fish heads: the body of the living monster nearest it within reach, else round the caller.
 int Aim(const Summon &summon, float *aim) {
     int monster = NowMonstorUnit != nullptr ? NearestMonster(*NowMonstorUnit, summon.at, kFishSeekReach) : -1;
     if (monster >= 0) {
@@ -396,12 +398,12 @@ void Drive(Summon &summon) {
     }
 }
 
-// The sword in Toan's hand that calls fish, or -1.
+// The sword in play that calls fish: in Toan's hand, or by its SynthSphere on Xiao's Super Steve; else -1.
 int SwordInHand() {
-    if (NowMonstorUnit == nullptr || !Playing(CHARA_TOAN)) {
+    if (NowMonstorUnit == nullptr || !(Playing(CHARA_TOAN) || Playing(CHARA_XIAO))) {
         return -1;
     }
-    auto sword = std::ranges::find_if(kSwords, [](const FishSword &one) { return WeaponWielded(one.item); });
+    auto sword = std::ranges::find_if(kSwords, [](const FishSword &one) { return WeaponActive(one.item); });
     return sword != std::end(kSwords) ? sword->item : -1;
 }
 

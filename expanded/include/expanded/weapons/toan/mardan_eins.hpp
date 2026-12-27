@@ -14,26 +14,28 @@ struct SV_FISH_DATA;
 
 namespace expanded {
 
-// The Mardan swords' summon: with a Mardan Eins, a Mardan Twei or an Arise Mardan in Toan's hand, holding the guard
-// pose kSummonGuardFrames (the clock runs from the first frame in the pose while R1 stays down; a cyan builds on him
-// over its last kSummonRampFrames, and the game's charge-complete flash comes at the summon) calls up a fish. It
-// rises out of ripples (mardan_eins/ripples.hpp) on the ground at the midpoint between Toan and the monster he is
-// locked on to, or kSummonAhead ahead of him, whichever is nearer him, on the floor there (his own with none found).
+// The Mardan swords' summon: with a Mardan Eins, a Mardan Twei or an Arise Mardan in Toan's hand, or its SynthSphere
+// on Xiao's Super Steve (the same in every way, by Super Steve's attack and stats), holding the guard pose
+// kSummonGuardFrames (the clock runs from the first frame in the pose while R1 stays down; a cyan builds on the
+// caller over its last kSummonRampFrames, and the game's charge-complete flash comes at the summon) calls up a fish.
+// It rises out of ripples (mardan_eins/ripples.hpp) on the ground at the midpoint between the caller and the monster
+// locked on to, or kSummonAhead ahead, whichever is nearer, on the floor there (the caller's own with none found).
 //
 // The fish is one of the kinds the records list holds (fish_records.hpp), picked at random, at the size of its best
 // catch, drawn as the caught fish is (its angling model at that size) with kFishTint added to its light and a glow
 // disc behind it in its kind's colour (FishGlow), as wide as it is long. It swims as its kind does
 // (data/fish_swims.hpp, a pack of its own: the angling's keeps its motions): hovering while it rises, cruising round
-// Toan, chasing a monster. From kFishRiseStart frames into the ripples it rises over kFishRiseFrames out of the
-// ground to its hover over the floor (FishHover), then swims at kFishSwimSpeed for the living monster nearest it
+// the caller, chasing a monster. From kFishRiseStart frames into the ripples it rises over kFishRiseFrames out of
+// the ground to its hover over the floor (FishHover), then swims at kFishSwimSpeed for the living monster nearest it
 // within kFishSeekReach, turning kFishTurnDegrees a frame (homing.hpp, as the Crystal Ring's arrows do); with none
-// it circles Toan kFishCircleRadius out, at its hover. Reaching a monster's body (within kFishReach times its length
-// of a hurt sphere), it strikes it once, a hit of the weapon's (its abilities, anti-monster stats and selected
-// element) at the weapon's attack times the fish's multiplier (FishSummonMultiplier), and goes: faded over
+// it circles the caller kFishCircleRadius out, at its hover. Reaching a monster's body (within kFishReach times its
+// length of a hurt sphere), it strikes it once, a hit of the weapon's (its abilities, anti-monster stats and
+// selected element) at the weapon's attack times the fish's multiplier (FishSummonMultiplier), and goes: faded over
 // kFishFadeFrames, its disc shrunk away over kDiscShrinkFrames. Unspent after kFishLifeFrames, or met by a monster's
 // shot (FishSummonShot), it goes the same way. A Mardan Eins has one fish up at a time (its disc included), a Mardan
 // Twei two and an Arise Mardan three (FishSummonLimit), each on its own clock; the guard is let go between one and
-// the next. They go when Toan or the sword is put away, and with the floor. Times are game frames.
+// the next. They go when the caller or the sword (or its sphere) is put away, and with the floor. Times are game
+// frames.
 inline constexpr int   kMostFish = 3;
 inline constexpr int   kSummonGuardFrames = 60;
 inline constexpr int   kSummonRampFrames = 30;
@@ -65,7 +67,7 @@ float FishSwimPace(int fish_kind);
 // The size of a kind's best catch in records (a record's rank is its size in tenths), or 0 with none.
 float BestCatchSize(std::span<const SV_FISH_DATA> records, int fish_kind);
 
-// Where the fish is called up across the ground (x, z) for Toan at player facing yaw, and the monster he is locked on to
+// Where the fish is called up across the ground (x, z) for a caller at player facing yaw, and the monster locked on to
 // at target (null for none).
 void SummonSpot(const float *player, float yaw, const float *target, float *spot);
 
@@ -88,7 +90,7 @@ int FishSummonLimit(int item_no);
 enum class FishSummonPhase {
     kIdle,
     kRising,   // out of the ripples
-    kSwimming, // hovering, after a monster or round Toan
+    kSwimming, // hovering, after a monster or round the caller
     kGoing,    // struck or spent: fading, its disc shrinking
 };
 
@@ -104,7 +106,7 @@ void  SummonedFishAt(float *at, int place = 0);
 void  SummonedFishHeading(float *heading, int place = 0);
 
 // Hooks: a step (once a frame the monsters step unpaused); the draw, after the monsters; the light it adds to a
-// character's draw (Toan's charge, a fish's tint).
+// character's draw (the caller's charge, a fish's tint).
 void FishSummonStep();
 void FishSummonDraw();
 void FishSummonLight(const CCharacter &character, float *ambient);
