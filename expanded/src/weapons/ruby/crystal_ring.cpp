@@ -20,6 +20,7 @@
 #include "expanded/enemies/ice_shots.hpp"
 #include "expanded/enemies/monster_queries.hpp"
 #include "expanded/weapons/curse.hpp"
+#include "expanded/weapons/homing.hpp"
 #include "expanded/weapons/player_state.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "itemdata.hpp"
@@ -127,30 +128,20 @@ bool CrystalAim(const float *from, float *aim) {
     return found;
 }
 
-// Turns a flying arrow kPrismTurnDegrees toward aim, wherever aim lies, at its own speed: its heading swings toward the
-// part of the way to aim that lies across it. Within that angle of aim, or with aim dead ahead or behind, the arrow
-// flies on as it points.
+// Turns a flying arrow kPrismTurnDegrees toward aim (homing.hpp), at its own speed.
 void Turn(CSHOT_EFFECT &arrows, int slot, const float *aim) {
     float      *flight = arrows.velocity[slot];
     const float speed = std::sqrt(flight[0] * flight[0] + flight[1] * flight[1] + flight[2] * flight[2]);
     if (speed == 0.0f) {
         return;
     }
-    const float angle = kPrismTurnDegrees * PI / 180.0f;
-    const float sine = std::sin(angle);
-    const float cosine = std::cos(angle);
-    float       at[4];
+    float at[4];
     arrows.chara[slot].GetPosition(at);
     float heading[4] = {flight[0] / speed, flight[1] / speed, flight[2] / speed, 1.0f};
-    float to[3] = {aim[0] - at[0], aim[1] - at[1], aim[2] - at[2]};
-    float along = heading[0] * to[0] + heading[1] * to[1] + heading[2] * to[2];
-    float across[3] = {to[0] - along * heading[0], to[1] - along * heading[1], to[2] - along * heading[2]};
-    float gap = std::sqrt(across[0] * across[0] + across[1] * across[1] + across[2] * across[2]);
-    if (gap == 0.0f || sine * along - cosine * gap >= 0.0f) {
+    if (!TurnToward(heading, at, aim, kPrismTurnDegrees)) {
         return;
     }
     for (int i = 0; i < 3; i++) {
-        heading[i] = heading[i] * cosine + across[i] / gap * sine;
         flight[i] = heading[i] * speed;
     }
     sceVu0FMATRIX facing;

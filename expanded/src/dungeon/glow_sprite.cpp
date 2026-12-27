@@ -149,8 +149,10 @@ void GlowPictureEntered(const char *name, const PortDecodedTexture &decoded) {
     }
 }
 
-void DrawGlowDisc(GlowLook look, const float *at, float diameter, float pull, float nearer) {
-    CTexture *texture = GlowTexture(look);
+namespace {
+
+// The disc of texture, its corners in colour (0x80 its own colour) when given.
+void DrawDisc(CTexture *texture, const float *at, float diameter, float pull, float nearer, spRGBA *colour) {
     if (texture == nullptr || NowCamera__3 == nullptr || diameter <= 0.0f) {
         return;
     }
@@ -195,11 +197,38 @@ void DrawGlowDisc(GlowLook look, const float *at, float diameter, float pull, fl
     alpha.bits.c = 0;
     alpha.bits.d = 1;
     services.set_alpha(&alpha);
-    set3DSpriteFog(Vif1Packet, texture, CRect_i_(0, 0, texture->width, texture->height), top_left, top_right, bottom_left,
-                   bottom_right, 0x80);
+    if (colour != nullptr) {
+        set3DSpriteFog(Vif1Packet, texture, CRect_i_(0, 0, texture->width, texture->height), top_left, bottom_right, colour);
+    } else {
+        set3DSpriteFog(Vif1Packet, texture, CRect_i_(0, 0, texture->width, texture->height), top_left, top_right, bottom_left,
+                       bottom_right, 0x80);
+    }
     services.set_test(nullptr);
     services.set_zbuf(nullptr);
     services.set_alpha(nullptr);
+}
+
+} // namespace
+
+void DrawGlowDisc(GlowLook look, const float *at, float diameter, float pull, float nearer) {
+    DrawDisc(GlowTexture(look), at, diameter, pull, nearer, nullptr);
+}
+
+void DrawGlowDiscBehind(std::array<std::uint8_t, 3> colour, const float *at, float diameter, float behind, float pull) {
+    if (NowCamera__3 == nullptr) {
+        return;
+    }
+    sceVu0FVECTOR eye;
+    reinterpret_cast<CCamera *>(NowCamera__3)->GetPos(eye);
+    const float sight[3] = {at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]};
+    const float length = std::hypot(sight[0], sight[1], sight[2]);
+    float       past[3] = {at[0], at[1], at[2]};
+    for (int c = 0; c < 3 && length > 0.0f; c++) {
+        past[c] += sight[c] / length * behind;
+    }
+    auto   share = [](std::uint8_t channel) { return static_cast<u8>((static_cast<int>(channel) * 0x80 + 127) / 255); };
+    spRGBA corners = {share(colour[0]), share(colour[1]), share(colour[2]), 0x80};
+    DrawDisc(GlowTexture(GlowLook::kWhite), past, diameter, pull, 0.0f, &corners);
 }
 
 } // namespace expanded

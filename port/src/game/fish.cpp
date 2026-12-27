@@ -471,6 +471,10 @@ void CFish::SetScale() {
 }
 
 int CFish::GetFP() {
+    return FishPoints(info, size);
+}
+
+int FishPoints(const FishInfo &info, float size) {
     if (size >= info.min_size) {
         return static_cast<int>(info.min_fp + (info.max_fp - info.min_fp) * (size - info.min_size) / (info.max_size - info.min_size));
     }
