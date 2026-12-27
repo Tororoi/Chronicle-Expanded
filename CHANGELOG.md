@@ -535,7 +535,9 @@ Blessing Gun → Skunk ★
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
 - Queens is a fishing spot. A sign on the north bank of the canal opens the fishing menu. The fish are 6 Bobos at a time, and the bridges, pipes and walls keep them in the canal.
 - Fish do not go through thin walls when they swim south.
+- The character's shadow does not fall across a fish that they hold up.
 - Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Tartons, Nonkies, Negies and Bons. Walls keep them in the open water.
+  - All fish at Yellow Drops glow, in the water and when you hold them up.
 - Brownboo is a fishing spot. A sign at the pond end of a boardwalk opens the fishing menu.
   - The fish are Piccolys, Negies and Gummies, and sometimes a Garayan.
   - The line and the fish cannot go through the 3 rocks.

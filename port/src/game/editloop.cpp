@@ -2621,6 +2621,13 @@ void EditMainDraw() {
                 break;
         }
 
+#ifdef CHRONICLE_EXPANDED
+        // A fish held up is drawn with the player, once their shadow is down, so it does not fall across the fish.
+        if (EdDrawOffMap == 0 && FishingDrawCheck() != 0) {
+            FishingDrawCaughtFish();
+        }
+#endif
+
         draw_trace.Finish(GameDrawPhase::Character, character_start);
 
         if (EdDrawOffMapShadow == 0 && EdDrawOffMap == 0) {
