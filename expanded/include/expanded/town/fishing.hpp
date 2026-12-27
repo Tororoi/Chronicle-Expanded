@@ -35,7 +35,7 @@ float FishSize(float size, const FishInfo &info);
 // FishingLoadFish having loaded a spot's fish (spot, the script's fish set), and FishingStepFish about to step them.
 void FishSpotLoaded(int spot);
 // The spot fished last (FishSpotLoaded's), -1 before any.
-int FishingSpotNow();
+int  FishingSpotNow();
 void FishStep();
 
 // The distance from which fish notice the bait on the hook (FishingStepFish): radius, the game's for bait item_no, as
@@ -60,6 +60,12 @@ void FishInfoLoaded(FishInfo &info, int kind);
 int   SpotFish(int spot, int roll, int kind, int rare_interval);
 int   SpotFishCount(int spot, int count);
 float SpotLineSegment(int spot);
+
+// Hook: _LOAD_FISHING_DATA: how much farther than its script's the water of FishingLoadFish's spot is fished toward -z.
+// At East Harbor the script stands the player where a cast comes down a unit past that edge, and is reeled in at once.
+inline constexpr float kEastHarborReach = 20.0f;
+
+float FishingRectReach(int spot);
 
 // _LOAD_FISHING_DATA at spot area: the water it sets (a Queens spot's the canal's tide level, water elsewhere). The spot
 // is the one fished until the next load.

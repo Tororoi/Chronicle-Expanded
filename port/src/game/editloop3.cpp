@@ -8029,6 +8029,9 @@ int _LOAD_FISHING_DATA(RS_STACKDATA *stack, int argument_count) {
     bounds.max[0] = GetStackFloat(stack++);
     bounds.max[1] = 1000.0f;
     bounds.max[2] = GetStackFloat(stack++);
+#ifdef CHRONICLE_EXPANDED
+    bounds.min[2] -= expanded::FishingRectReach(fish_set);
+#endif
     FishingSetRect(bounds);
     float water_near = GetStackFloat(stack++);
 #ifdef CHRONICLE_EXPANDED

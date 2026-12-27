@@ -353,6 +353,10 @@ float SpotLineSegment(int spot) {
     return kRetailLineSegment * (fishing->line > 1.0f ? kCastStart : fishing->line);
 }
 
+float FishingRectReach(int spot) {
+    return spot == kEastHarbor ? kEastHarborReach : 0.0f;
+}
+
 float FishingSpotLoad(int area, float water) {
     fished = FishingSpotOfArea(area);
     fished_water = fished != nullptr && fished->map_no == kQueensMapNo ? CanalTideLevel(NowTime) : water;
