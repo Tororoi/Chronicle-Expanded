@@ -129,11 +129,13 @@ TEST_F(FishRecords, TheTopTenthClimbsStraightAndTheRestSpreads) {
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kBaronGarayan, 420), 46);
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kBaronGarayan, 375), 19);
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kBaronGarayan, 330), 4);
-    // Bobo (200 cm, 300) and Niler (100, 150) alike over their own ranges: 21 at the top tenth's foot, 7 halfway.
-    EXPECT_EQ(expanded::RecordMagic(0, 299), 33);
-    EXPECT_EQ(expanded::RecordMagic(0, 290), 21);
+    // Bobo (200 cm, 300) and Niler (100, 150) alike over their own ranges, for the share there is for each kind: four fifths
+    // a centimetre short of the top, half at the top tenth's foot, about a sixth halfway.
+    const double bobo = expanded::RecordMagicMost(0), niler = expanded::RecordMagicMost(expanded::fish::kNiler);
+    EXPECT_NEAR(expanded::RecordMagic(0, 299), 0.8 * bobo, 0.51);
+    EXPECT_NEAR(expanded::RecordMagic(0, 290), 0.5 * bobo, 0.51);
     EXPECT_EQ(expanded::RecordMagic(0, 250), 7);
-    EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 149), 32);
+    EXPECT_NEAR(expanded::RecordMagic(expanded::fish::kNiler, 149), 0.8 * niler, 0.51);
     EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 125), 7);
 }
 
@@ -146,7 +148,7 @@ TEST_F(FishRecords, EveryRecordAtTheTopTakesAriseMardanTo999) {
 
 TEST_F(FishRecords, EachKindAtTheLargestGivesOne) {
     CatchEveryKind(Largest);
-    EXPECT_EQ(Arise().magic_max, kAriseOwnMagic + 18);
+    EXPECT_EQ(Arise().magic_max, kAriseOwnMagic + kFishKinds - 1); // all but the cut one
     // Under the largest, nothing.
     expanded::KeepBestRecords(Records());
     for (SV_FISH_DATA &record : Records()) {
@@ -206,7 +208,7 @@ TEST_F(FishRecords, WithoutWeaponAbilitiesAriseKeepsItsOwnMaxMagic) {
     ASSERT_TRUE(options.Set(expanded::kWeaponAbilities, false));
     CatchEveryKind(Top);
     EXPECT_EQ(Arise().magic_max, kAriseOwnMagic);
-    EXPECT_EQ(Listed().size(), 18u);
+    EXPECT_EQ(Listed().size(), kFishKinds - 1u);
 
     ASSERT_TRUE(options.Set(expanded::kWeaponAbilities, true));
     expanded::FishRecordsChanged(*SaveData);

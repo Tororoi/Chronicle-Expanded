@@ -39,7 +39,7 @@
 #include "weaponlevelup.hpp"
 
 #ifdef CHRONICLE_EXPANDED
-#include "expanded/town/manbo.hpp"
+#include "expanded/town/added_fish.hpp"
 #include "expanded/weapons/toan/antique_sword.hpp"
 #endif
 

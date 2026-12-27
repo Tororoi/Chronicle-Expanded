@@ -15,9 +15,9 @@
 #include "mathutil.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/town/added_fish.hpp"
 #include "expanded/town/fishing.hpp"
 #include "expanded/town/fishing_fight.hpp"
-#include "expanded/town/manbo.hpp"
 #endif
 
 namespace dc::game {

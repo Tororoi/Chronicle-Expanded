@@ -1,0 +1,107 @@
+#include "expanded/town/added_fish.hpp"
+
+#include <algorithm>
+#include <cstddef>
+#include <format>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "editloop3.hpp"
+#include "expanded/core/menu_text.hpp"
+#include "expanded/core/random.hpp"
+#include "expanded/data/added_fish_models.hpp"
+#include "expanded/debug/event_log.hpp"
+#include "localize/localize.hpp"
+
+namespace expanded {
+
+namespace {
+
+constexpr int kEastHarborSpot = 3, kYellowDropsSpot = 7; // FishingLoadFish's
+
+// FishInfo: the length of its model, its smallest and largest size (tens of cm), the points for each, and the baits it
+// likes in esa_info's order.
+constexpr AddedFish kAddedFishes[] = {
+    // A Baron Garayan's sizes; the Gooey Peach, and a little the Evy.
+    {fish::kManbo,
+     kEastHarborSpot,
+     ED_TIME_DAY,
+     20,
+     kManboNameMessage,
+     "expanded.fish.manbo",
+     "Manbo",
+     kManboFile,
+     {16.05f, 10.0f, 30.0f, 50, 100, {0.2f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}},
+    // The Throbbing Cherry; Cheese half as well.
+    {fish::kOpah,
+     kYellowDropsSpot,
+     ED_TIME_NIGHT,
+     10,
+     kOpahNameMessage,
+     "expanded.fish.opah",
+     "Opah",
+     kOpahFile,
+     {17.7f, 10.0f, 20.0f, 40, 80, {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}  },
+};
+
+const AddedFish *Added(int kind) {
+    auto fish = std::ranges::find(kAddedFishes, kind, &AddedFish::kind);
+    return fish == std::end(kAddedFishes) ? nullptr : &*fish;
+}
+
+template <std::size_t I>
+std::optional<std::string> Name() {
+    return LocalizeText(kAddedFishes[I].name_key, kAddedFishes[I].name);
+}
+
+template <std::size_t... I>
+bool SetNames(std::index_sequence<I...>) {
+    (SetInsertedName(kAddedFishes[I].name_message, Name<I>), ...);
+    return true;
+}
+
+[[maybe_unused]] const bool kNamed = SetNames(std::make_index_sequence<std::size(kAddedFishes)>());
+
+} // namespace
+
+std::span<const AddedFish> AddedFishes() {
+    return kAddedFishes;
+}
+
+int AddedFishKind(int spot, int kind, int time) {
+    for (const AddedFish &fish : kAddedFishes) {
+        if (spot == fish.spot && time == fish.time && ModRoll(fish.one_in) == 0) {
+            LogEvent("added_fish", std::format("\"kind\":{},\"instead_of\":{}", fish.kind, kind));
+            return fish.kind;
+        }
+    }
+    return kind;
+}
+
+const FishInfo *AddedFishInfo(int kind) {
+    const AddedFish *fish = Added(kind);
+    return fish != nullptr ? &fish->info : nullptr;
+}
+
+char *AddedFishFile(int kind) {
+    // As the game asks for its files' names.
+    static std::vector<std::string> files = [] {
+        std::vector<std::string> names;
+        for (const AddedFish &fish : kAddedFishes) {
+            names.emplace_back(fish.file);
+        }
+        return names;
+    }();
+    const AddedFish *fish = Added(kind);
+    return fish != nullptr ? files[static_cast<std::size_t>(fish - kAddedFishes)].data() : nullptr;
+}
+
+int AddedFishMessage(int kind) {
+    const AddedFish *fish = Added(kind);
+    return fish != nullptr ? fish->name_message : 0;
+}
+
+} // namespace expanded
