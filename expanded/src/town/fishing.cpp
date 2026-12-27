@@ -7,6 +7,7 @@
 #include <format>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -266,6 +267,18 @@ int FishingSpotNow() {
 
 void FishStep() {
     FishSteeringStep();
+}
+
+void FishSpotLight(const CCharacter &character, float *ambient) {
+    if (spot_now != kYellowDropsSpot || Fish == nullptr) {
+        return;
+    }
+    if (std::ranges::any_of(std::span(Fish, kFishSlots),
+                            [&](const CFish &fish) { return &character == &fish.model || &character == &fish.angle_model; })) {
+        for (int c = 0; c < 3; c++) {
+            ambient[c] += kYellowDropsGlow;
+        }
+    }
 }
 
 float BaitNoticeRadius(int item_no, float radius) {

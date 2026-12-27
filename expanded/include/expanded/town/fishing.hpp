@@ -7,6 +7,7 @@
 namespace dc::game {
 class CCPoly;
 class CCameraFollow;
+class CCharacter;
 struct FishInfo;
 } // namespace dc::game
 
@@ -21,6 +22,7 @@ inline constexpr int kPeanutPond = 1;
 inline constexpr int kMatatakiWaterfall = 2;
 inline constexpr int kEastHarbor = 3;
 inline constexpr int kMuskaLackaOasis = 4;
+inline constexpr int kYellowDropsSpot = 7;
 
 // The bait Expanded names: its index in esa_info (CFish's food_kind).
 inline constexpr int kMellowBanana = 7;
@@ -37,6 +39,12 @@ void FishSpotLoaded(int spot);
 // The spot fished last (FishSpotLoaded's), -1 before any.
 int  FishingSpotNow();
 void FishStep();
+
+// The fish of Yellow Drops glow, the dark shapes in the water and the fish held up: added to each one's ambient (0-255
+// units, red, green and blue alike) as it is drawn (CharacterLight).
+inline constexpr float kYellowDropsGlow = 75.0f;
+
+void FishSpotLight(const dc::game::CCharacter &character, float *ambient);
 
 // The distance from which fish notice the bait on the hook (FishingStepFish): radius, the game's for bait item_no, as
 // the weapons' passives change it.

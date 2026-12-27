@@ -14,20 +14,19 @@
 #include "expanded/core/random.hpp"
 #include "expanded/data/added_fish_models.hpp"
 #include "expanded/debug/event_log.hpp"
+#include "expanded/town/fishing.hpp"
 #include "localize/localize.hpp"
 
 namespace expanded {
 
 namespace {
 
-constexpr int kEastHarborSpot = 3, kYellowDropsSpot = 7; // FishingLoadFish's
-
 // FishInfo: the length of its model, its smallest and largest size (tens of cm), the points for each, and the baits it
 // likes in esa_info's order.
 constexpr AddedFish kAddedFishes[] = {
     // A Baron Garayan's sizes; the Gooey Peach, and a little the Evy.
     {fish::kManbo,
-     kEastHarborSpot,
+     kEastHarbor,
      ED_TIME_DAY,
      20,
      kManboNameMessage,

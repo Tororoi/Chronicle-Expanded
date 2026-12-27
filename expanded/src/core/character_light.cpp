@@ -1,6 +1,7 @@
 #include "expanded/core/character_light.hpp"
 
 #include "expanded/dungeon/scene_light.hpp"
+#include "expanded/town/fishing.hpp"
 #include "expanded/weapons/big_bang_shot.hpp"
 #include "expanded/weapons/goro/inferno.hpp"
 #include "expanded/weapons/goro/inferno/rising_flame.hpp"
@@ -50,6 +51,7 @@ void CharacterLight(const CCharacter &character, float *ambient) {
     }
     MidasLight(character, ambient);
     FishSummonLight(character, ambient);
+    FishSpotLight(character, ambient);
 }
 
 } // namespace expanded
