@@ -11,11 +11,11 @@ struct SV_FISH_DATA;
 
 namespace expanded {
 
-// Mardan Eins's summon: with the Mardan Eins in Toan's hand, holding the guard pose kSummonGuardFrames (the clock runs
-// from the first frame in the pose while R1 stays down; a cyan builds on him over its last kSummonRampFrames, and the
-// game's charge-complete flash comes at the summon) calls up a fish. It rises out of ripples (mardan_eins/ripples.hpp)
-// on the ground at the midpoint between Toan and the monster he is locked on to, or kSummonAhead ahead of him, whichever
-// is nearer him, on the floor there (his own with none found).
+// The Mardan swords' summon: with a Mardan Eins, a Mardan Twei or an Arise Mardan in Toan's hand, holding the guard
+// pose kSummonGuardFrames (the clock runs from the first frame in the pose while R1 stays down; a cyan builds on him
+// over its last kSummonRampFrames, and the game's charge-complete flash comes at the summon) calls up a fish. It
+// rises out of ripples (mardan_eins/ripples.hpp) on the ground at the midpoint between Toan and the monster he is
+// locked on to, or kSummonAhead ahead of him, whichever is nearer him, on the floor there (his own with none found).
 //
 // The fish is one of the kinds the records list holds (fish_records.hpp), picked at random, at the size of its best
 // catch, drawn as the caught fish is (its angling model at that size) with kFishTint added to its light and a glow
@@ -28,8 +28,10 @@ namespace expanded {
 // of a hurt sphere), it strikes it once, a hit of the weapon's (its abilities, anti-monster stats and selected
 // element) at the weapon's attack times the fish's multiplier (FishSummonMultiplier), and goes: faded over
 // kFishFadeFrames, its disc shrunk away over kDiscShrinkFrames. Unspent after kFishLifeFrames it goes the same way.
-// No summon while one is up, its disc included. It goes when Toan or the sword is put away, and with the floor.
-// Times are game frames.
+// A Mardan Eins has one fish up at a time (its disc included), a Mardan Twei two and an Arise Mardan three
+// (FishSummonLimit), each on its own clock; the guard is let go between one and the next. They go when Toan or the
+// sword is put away, and with the floor. Times are game frames.
+inline constexpr int   kMostFish = 3;
 inline constexpr int   kSummonGuardFrames = 60;
 inline constexpr int   kSummonRampFrames = 30;
 inline constexpr float kSummonAhead = 25.0f;
@@ -76,7 +78,10 @@ float FishHover(int fish_kind, float size);
 // Each kind's glow: the colour most of its texture is (its commonest shade, at full brightness).
 std::array<std::uint8_t, 3> FishGlow(int fish_kind);
 
-// The phase the summon is in, for the tests.
+// The fish a sword (its item number) has up at most: 0 for one that calls none.
+int FishSummonLimit(int item_no);
+
+// The phase a summon is in, for the tests.
 enum class FishSummonPhase {
     kIdle,
     kRising,   // out of the ripples
@@ -84,17 +89,19 @@ enum class FishSummonPhase {
     kGoing,    // struck or spent: fading, its disc shrinking
 };
 
-FishSummonPhase FishSummonState();
+// How many are up, and the phase of the one in a place (0 on: a fish takes the first free as it is called).
+int             FishSummonCount();
+FishSummonPhase FishSummonState(int place = 0);
 // The fish's kind (-1 with none), its motion (a FishSwim, -1 with none), size, where it is (its middle) and which way it
 // swims (a unit vector).
-int   SummonedFishKind();
-int   SummonedFishSwim();
-float SummonedFishSize();
-void  SummonedFishAt(float *at);
-void  SummonedFishHeading(float *heading);
+int   SummonedFishKind(int place = 0);
+int   SummonedFishSwim(int place = 0);
+float SummonedFishSize(int place = 0);
+void  SummonedFishAt(float *at, int place = 0);
+void  SummonedFishHeading(float *heading, int place = 0);
 
 // Hooks: a step (once a frame the monsters step unpaused); the draw, after the monsters; the light it adds to a
-// character's draw (Toan's charge, the fish's tint).
+// character's draw (Toan's charge, a fish's tint).
 void FishSummonStep();
 void FishSummonDraw();
 void FishSummonLight(const CCharacter &character, float *ambient);

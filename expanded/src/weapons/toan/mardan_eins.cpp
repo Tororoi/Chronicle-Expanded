@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <format>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -99,9 +100,8 @@ constexpr FishBody kBodies[fish::kKindCount] = {
     {0.96f,  8.1f}, // Baron Garayan
 };
 
+// One fish called up.
 struct Summon {
-    int                         chara = -1; // whose it is (-1: no wielder)
-    GuardHold                   guard;      // latched once it calls one, until R1 is let go
     FishSummonPhase             phase = FishSummonPhase::kIdle;
     CCharacter                 *model = nullptr;
     int                         kind = -1;
@@ -117,12 +117,36 @@ struct Summon {
     std::array<std::uint8_t, 3> glow = {};
 };
 
-Summon summon;
+Summon summons[kMostFish];
+
+// Who calls them, and with which sword.
+struct Caller {
+    int       chara = -1; // -1: no wielder
+    int       sword = -1;
+    GuardHold guard; // latched once it calls one, until R1 is let go
+};
+
+Caller caller;
+
+// The swords that call fish, and how many each has up at once.
+struct FishSword {
+    int item, fish;
+};
+
+constexpr FishSword kSwords[] = {
+    {ITEM_WEAPON_MARDAN_EINS,  1        },
+    {ITEM_WEAPON_MARDAN_TWEI,  2        },
+    {ITEM_WEAPON_ARISE_MARDAN, kMostFish},
+};
 
 [[maybe_unused]] const bool kListening = (AddEnemyFloorListener(FishSummonReset), true);
 
 [[maybe_unused]] const bool kRegistered =
-    (RegisterWeaponShotEffect(ITEM_WEAPON_MARDAN_EINS, WeaponShotForm::Weapon, RipplesEffect(), kRipplesShots, kRipplesFile), true);
+    (std::ranges::for_each(kSwords,
+                           [](const FishSword &sword) {
+                               RegisterWeaponShotEffect(sword.item, WeaponShotForm::Weapon, RipplesEffect(), kRipplesShots, kRipplesFile);
+                           }),
+     true);
 
 bool ControllerGuard() {
     return GamePad.On(PAD_R1) != 0;
@@ -132,8 +156,28 @@ SummonButtonHeld guard_button = ControllerGuard;
 
 SummonKindRoll kind_roll = ModRoll;
 
-bool Up() {
+bool Up(const Summon &summon) {
     return summon.phase != FishSummonPhase::kIdle;
+}
+
+// The first place free for another fish with the sword in hand, or null.
+Summon *Free() {
+    if (std::ranges::count_if(summons, Up) >= FishSummonLimit(caller.sword)) {
+        return nullptr;
+    }
+    auto free = std::ranges::find_if_not(summons, Up);
+    return free != std::end(summons) ? &*free : nullptr;
+}
+
+// The kind's model that no fish up is drawn with: two of a kind need one each.
+CCharacter *FreeModel(const char *pack) {
+    for (int copy = 0; copy < kMostFish; copy++) {
+        CCharacter *model = copy == 0 ? EnterFloorCharacter(pack, kFishCfg) : EnterFloorCopy(pack, kFishCfg, copy);
+        if (model == nullptr || std::ranges::none_of(summons, [&](const Summon &other) { return Up(other) && other.model == model; })) {
+            return model;
+        }
+    }
+    return nullptr;
 }
 
 float Ground(float x, float z, float from, float fallback) {
@@ -155,14 +199,7 @@ std::vector<int> CaughtKinds() {
     return kinds;
 }
 
-void TakeDown() {
-    RipplesEnd();
-    summon.phase = FishSummonPhase::kIdle;
-    summon.model = nullptr;
-    summon.kind = -1;
-}
-
-void Pose() {
+void Pose(const Summon &summon) {
     if (summon.model == nullptr) {
         return;
     }
@@ -179,13 +216,13 @@ void Pose() {
 }
 
 // Swims so from now on, blending from how it swam before.
-void SwimAs(FishSwim swim) {
+void SwimAs(const Summon &summon, FishSwim swim) {
     if (summon.model->motion_no != swim) {
         summon.model->SetMotion(swim, kLoop);
     }
 }
 
-void Call() {
+void Call(Summon &summon) {
     std::vector<int> kinds = CaughtKinds();
     if (kinds.empty()) {
         std::fprintf(stderr, "mardan eins: no fish caught to summon\n");
@@ -194,7 +231,7 @@ void Call() {
     int             kind = kinds[std::clamp(kind_roll(static_cast<int>(kinds.size())), 0, static_cast<int>(kinds.size()) - 1)];
     const FishInfo *info = GetFishInfo(kind);
     std::string     pack = FishSwimFile(GetFishFileName(kind));
-    CCharacter     *model = EnterFloorCharacter(pack.c_str(), kFishCfg);
+    CCharacter     *model = FreeModel(pack.c_str());
     if (info == nullptr || model == nullptr || model->frame == nullptr) {
         std::fprintf(stderr, "mardan eins: %s could not be loaded\n", pack.c_str());
         return;
@@ -209,6 +246,7 @@ void Call() {
     SummonSpot(CharaMain.pos, yaw, target >= 0 && NowMonstorUnit != nullptr ? aim : nullptr, spot);
     spot[1] = Ground(spot[0], spot[2], CharaMain.pos[1], CharaMain.pos[1]);
 
+    summon = Summon{};
     summon.model = model;
     summon.kind = kind;
     summon.size = BestCatchSize(SaveData->GetFishingRanks(), kind);
@@ -222,32 +260,30 @@ void Call() {
     summon.heading[1] = 0.0f;
     summon.heading[2] = std::cos(yaw);
     summon.age = -1; // its first step, this frame, is its frame 0
-    summon.going = 0;
-    summon.alpha = 1.0f;
-    summon.disc = 1.0f;
     summon.phase = FishSummonPhase::kRising;
     model->SetMotion(kSwimHover, kFromStart);
-    Pose();
+    Pose(summon);
     RipplesStart(spot, std::max(1.0f, summon.size / kRipplesFish));
     ChargeCompleteFlash();
     LogEvent("fish_summon", std::format("\"kind\":{},\"size\":{:.1f},\"times\":{:.3f}", kind, summon.size, FishSummonMultiplier(kind, summon.size)));
 }
 
 void Charge() {
-    summon.guard.Step(guard_button());
-    if (!Up() && summon.guard.Reached(kSummonGuardFrames)) {
-        summon.guard.Latch();
-        Call();
+    caller.guard.Step(guard_button());
+    Summon *free = Free();
+    if (free != nullptr && caller.guard.Reached(kSummonGuardFrames)) {
+        caller.guard.Latch();
+        Call(*free);
     }
 }
 
-void Go() {
+void Go(Summon &summon) {
     summon.phase = FishSummonPhase::kGoing;
     summon.going = 0;
 }
 
 // The fish strikes monster: the weapon's hit at its attack times the fish's multiplier, on the body's largest sphere.
-void Strike(int monster) {
+void Strike(const Summon &summon, int monster) {
     if (NowColData == nullptr || NowWeaponHave == nullptr || NowMonstorUnit == nullptr) {
         return;
     }
@@ -260,7 +296,7 @@ void Strike(int monster) {
     LogEvent("fish_summon_strike", std::format("\"monster\":{},\"damage\":{}", monster, damage));
 }
 
-void Rise() {
+void Rise(Summon &summon) {
     float t = std::clamp(static_cast<float>(summon.age - kFishRiseStart) / kFishRiseFrames, 0.0f, 1.0f);
     float eased = 1.0f - (1.0f - t) * (1.0f - t);
     float from = summon.ground - summon.size, to = summon.ground + FishHover(summon.kind, summon.size);
@@ -277,7 +313,7 @@ float Below(int kind, float size) {
 }
 
 // Where the fish heads: the body of the living monster nearest it within reach, else round Toan.
-int Aim(float *aim) {
+int Aim(const Summon &summon, float *aim) {
     int monster = NowMonstorUnit != nullptr ? NearestMonster(*NowMonstorUnit, summon.at, kFishSeekReach) : -1;
     if (monster >= 0) {
         MonsterBodyCentre(*NowMonstorUnit, monster, aim);
@@ -290,11 +326,11 @@ int Aim(float *aim) {
     return -1;
 }
 
-void Swim() {
+void Swim(Summon &summon) {
     float       aim[4];
-    const int   after = Aim(aim);
+    const int   after = Aim(summon, aim);
     const float body = aim[1];
-    SwimAs(after >= 0 ? kSwimChase : kSwimCruise);
+    SwimAs(summon, after >= 0 ? kSwimChase : kSwimCruise);
     aim[1] = std::max(aim[1], summon.ground + FishLeastHeight(summon.kind, summon.size));
     const float pace = FishSwimPace(summon.kind);
     if (TurnToward(summon.heading, summon.at, aim, kFishTurnDegrees * pace)) {
@@ -320,51 +356,55 @@ void Swim() {
     }
     int monster = NowMonstorUnit != nullptr ? MonsterTouching(*NowMonstorUnit, touch, kFishReach * summon.size) : -1;
     if (monster >= 0 && MonsterLiving(NowMonstorUnit->monster[monster])) {
-        Strike(monster);
-        Go();
+        Strike(summon, monster);
+        Go(summon);
     } else if (summon.age >= kFishLifeFrames) {
-        Go();
+        Go(summon);
     }
 }
 
-void Fade() {
+void Fade(Summon &summon) {
     summon.going++;
     summon.alpha = std::max(0.0f, 1.0f - static_cast<float>(summon.going) / kFishFadeFrames);
     summon.disc = std::max(0.0f, 1.0f - static_cast<float>(summon.going) / kDiscShrinkFrames);
     if (summon.going >= kDiscShrinkFrames) {
-        TakeDown();
+        summon = Summon{};
     }
 }
 
-void Drive() {
+void Drive(Summon &summon) {
     summon.age++;
-    RipplesStep();
     switch (summon.phase) {
         case FishSummonPhase::kRising:
-            Rise();
+            Rise(summon);
             break;
         case FishSummonPhase::kSwimming:
-            Swim();
+            Swim(summon);
             break;
         case FishSummonPhase::kGoing:
-            Fade();
+            Fade(summon);
             break;
         case FishSummonPhase::kIdle:
             return;
     }
-    if (Up()) {
-        Pose();
+    if (Up(summon)) {
+        Pose(summon);
         summon.model->Step();
     }
 }
 
-bool Active() {
-    return NowMonstorUnit != nullptr && Playing(CHARA_TOAN) && WeaponWielded(ITEM_WEAPON_MARDAN_EINS);
+// The sword in Toan's hand that calls fish, or -1.
+int SwordInHand() {
+    if (NowMonstorUnit == nullptr || !Playing(CHARA_TOAN)) {
+        return -1;
+    }
+    auto sword = std::ranges::find_if(kSwords, [](const FishSword &one) { return WeaponWielded(one.item); });
+    return sword != std::end(kSwords) ? sword->item : -1;
 }
 
 // Whether the fish is out of the ground to be seen.
-bool Shown() {
-    return Up() && summon.model != nullptr && summon.age >= kFishRiseStart && summon.alpha > 0.0f;
+bool Shown(const Summon &summon) {
+    return Up(summon) && summon.model != nullptr && summon.age >= kFishRiseStart && summon.alpha > 0.0f;
 }
 
 } // namespace
@@ -446,66 +486,89 @@ std::array<std::uint8_t, 3> FishGlow(int fish_kind) {
     return fish_kind >= 0 && fish_kind < fish::kKindCount ? kGlows[fish_kind] : std::array<std::uint8_t, 3>{};
 }
 
-FishSummonPhase FishSummonState() {
-    return summon.phase;
+int FishSummonLimit(int item_no) {
+    auto sword = std::ranges::find(kSwords, item_no, &FishSword::item);
+    return sword != std::end(kSwords) ? sword->fish : 0;
 }
 
-int SummonedFishKind() {
-    return Up() ? summon.kind : -1;
+int FishSummonCount() {
+    return static_cast<int>(std::ranges::count_if(summons, Up));
 }
 
-int SummonedFishSwim() {
-    return Up() && summon.model != nullptr ? summon.model->motion_no : -1;
+FishSummonPhase FishSummonState(int place) {
+    return summons[place].phase;
 }
 
-float SummonedFishSize() {
-    return Up() ? summon.size : 0.0f;
+int SummonedFishKind(int place) {
+    return Up(summons[place]) ? summons[place].kind : -1;
 }
 
-void SummonedFishAt(float *at) {
-    std::copy(summon.at, summon.at + 3, at);
+int SummonedFishSwim(int place) {
+    return Up(summons[place]) && summons[place].model != nullptr ? summons[place].model->motion_no : -1;
 }
 
-void SummonedFishHeading(float *heading) {
-    std::copy(summon.heading, summon.heading + 3, heading);
+float SummonedFishSize(int place) {
+    return Up(summons[place]) ? summons[place].size : 0.0f;
+}
+
+void SummonedFishAt(float *at, int place) {
+    std::copy(summons[place].at, summons[place].at + 3, at);
+}
+
+void SummonedFishHeading(float *heading, int place) {
+    std::copy(summons[place].heading, summons[place].heading + 3, heading);
 }
 
 void FishSummonStep() {
-    bool active = Active();
-    if (summon.chara >= 0 && (!active || UserStatus->cur_chara != summon.chara)) {
-        FishSummonReset(); // the sword put away: the fish goes with it
+    const int sword = SwordInHand();
+    if (caller.chara >= 0 && (sword != caller.sword || UserStatus->cur_chara != caller.chara)) {
+        FishSummonReset(); // the sword put away: its fish go with it
     }
-    if (!active) {
+    if (sword < 0) {
         return;
     }
-    summon.chara = UserStatus->cur_chara;
+    caller.chara = UserStatus->cur_chara;
+    caller.sword = sword;
     Charge();
-    if (Up()) {
-        Drive();
+    RipplesStep();
+    for (Summon &summon : summons) {
+        if (Up(summon)) {
+            Drive(summon);
+        }
     }
 }
 
 void FishSummonDraw() {
-    if (!Shown() || BtEventMode != 0) {
+    if (BtEventMode != 0) {
         return;
     }
-    // The glow first, over the floor it dips into, then the fish over the glow.
-    float middle[3];
-    FishBodyMiddle(summon.kind, summon.size, summon.at, summon.heading, middle);
-    DrawGlowDiscBehind(summon.glow, middle, summon.size * summon.disc, kDiscBehind * summon.size, kDiscPull * summon.size);
-    DrawFloorCharacter(*summon.model);
+    // The glows first, over the floor they dip into, then the fish over them.
+    for (const Summon &summon : summons) {
+        if (Shown(summon)) {
+            float middle[3];
+            FishBodyMiddle(summon.kind, summon.size, summon.at, summon.heading, middle);
+            DrawGlowDiscBehind(summon.glow, middle, summon.size * summon.disc, kDiscBehind * summon.size, kDiscPull * summon.size);
+        }
+    }
+    for (const Summon &summon : summons) {
+        if (Shown(summon)) {
+            DrawFloorCharacter(*summon.model);
+        }
+    }
 }
 
 void FishSummonLight(const CCharacter &character, float *ambient) {
-    if (summon.chara < 0) {
+    if (caller.chara < 0) {
         return;
     }
-    if (&character == &CharaMain && !Up() && !summon.guard.Latched() && summon.guard.Held() >= 0) {
-        float ramp = std::clamp(1.0f - static_cast<float>(kSummonGuardFrames - summon.guard.Held()) / kSummonRampFrames, 0.0f, 1.0f);
-        for (int c = 0; c < 3; c++) {
-            ambient[c] += kChargeColour[c] * kRampPeak * ramp;
+    if (&character == &CharaMain) {
+        if (Free() != nullptr && !caller.guard.Latched() && caller.guard.Held() >= 0) {
+            float ramp = std::clamp(1.0f - static_cast<float>(kSummonGuardFrames - caller.guard.Held()) / kSummonRampFrames, 0.0f, 1.0f);
+            for (int c = 0; c < 3; c++) {
+                ambient[c] += kChargeColour[c] * kRampPeak * ramp;
+            }
         }
-    } else if (Up() && &character == summon.model) {
+    } else if (std::ranges::any_of(summons, [&](const Summon &summon) { return Up(summon) && summon.model == &character; })) {
         for (int c = 0; c < 3; c++) {
             ambient[c] += kFishTint;
         }
@@ -513,8 +576,9 @@ void FishSummonLight(const CCharacter &character, float *ambient) {
 }
 
 void FishSummonReset() {
-    TakeDown();
-    summon = Summon{};
+    RipplesEnd();
+    std::ranges::fill(summons, Summon{});
+    caller = Caller{};
 }
 
 void SetFishSummonGuardButton(SummonButtonHeld held) {

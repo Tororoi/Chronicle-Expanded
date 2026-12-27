@@ -21,7 +21,7 @@ struct Slot {
     CCharacter     chara;
     CDataAlloc2<1> arena{-1};
     std::string    path;
-    bool           images = true; // its pack's images loaded, not the original's textures shared
+    int            copy = 0; // 0 with its pack's images loaded, else a copy sharing the original's textures
 };
 
 FloorSlots<Slot> &State() {
@@ -48,29 +48,29 @@ FloorCharacterLoader &Loader() {
     return loader;
 }
 
-CCharacter *Entered(const char *path, bool images) {
+CCharacter *Entered(const char *path, int copy) {
     for (Slot &slot : State()) {
-        if (slot.path == path && slot.images == images) {
+        if (slot.path == path && slot.copy == copy) {
             return &slot.chara;
         }
     }
     return nullptr;
 }
 
-CCharacter *Enter(const char *path, const char *cfg, bool images) {
-    if (CCharacter *entered = Entered(path, images)) {
+CCharacter *Enter(const char *path, const char *cfg, int copy) {
+    if (CCharacter *entered = Entered(path, copy)) {
         return entered;
     }
     FloorSlots<Slot> &store = State();
     Slot             &slot = store.Next();
-    bool              loaded = Loader() != nullptr ? Loader()(slot.chara, slot.arena, path, cfg) : PackLoad(slot.chara, slot.arena, path, cfg, images);
+    bool              loaded = Loader() != nullptr ? Loader()(slot.chara, slot.arena, path, cfg) : PackLoad(slot.chara, slot.arena, path, cfg, copy == 0);
     if (!loaded) {
         slot.chara.Initialize();
         return nullptr;
     }
     slot.path = path;
-    slot.images = images;
-    std::fprintf(stderr, "floor characters: %s entered%s (%d of %d units)\n", path, images ? "" : " as a copy", slot.arena.used,
+    slot.copy = copy;
+    std::fprintf(stderr, "floor characters: %s entered%s (%d of %d units)\n", path, copy == 0 ? "" : " as a copy", slot.arena.used,
                  slot.arena.limit);
     store.live++;
     return &slot.chara;
@@ -79,11 +79,11 @@ CCharacter *Enter(const char *path, const char *cfg, bool images) {
 } // namespace
 
 CCharacter *EnterFloorCharacter(const char *path, const char *cfg) {
-    return Enter(path, cfg, true);
+    return Enter(path, cfg, 0);
 }
 
-CCharacter *EnterFloorCopy(const char *path, const char *cfg) {
-    return Enter(path, cfg, false);
+CCharacter *EnterFloorCopy(const char *path, const char *cfg, int copy) {
+    return Enter(path, cfg, copy);
 }
 
 std::string WeaponPackPath(int weapon_no, std::string &cfg) {

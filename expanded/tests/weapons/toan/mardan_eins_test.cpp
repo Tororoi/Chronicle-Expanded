@@ -4,6 +4,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "btactstatus.hpp"
@@ -165,7 +166,7 @@ bool FakeFish(CCharacter &chara, CDataAlloc2<1> &, const char *path, const char 
 
 // The ripples, stood in for: one slot with its clip 1-82, a root with a bubble group (its cluster under it) and a
 // ripple under it.
-CFrameVu1   ripple_frames[4];
+CFrameVu1   ripple_frames[4], bare_ripples[ripples::kRipplesShots];
 MOTION_INFO ripple_keys[1] = {
     {1, 82, 0.26f, 0}
 };
@@ -184,9 +185,15 @@ bool FakeRipples(CSHOT_EFFECT &effect, CDataAlloc2<1> &, BT_SHOT_EFFECT *descrip
     ripple_frames[1].SetParent(&ripple_frames[0]);
     ripple_frames[3].SetParent(&ripple_frames[1]);
     ripple_frames[2].SetParent(&ripple_frames[0]);
-    effect.chara[0].Initialize();
-    effect.chara[0].frame = &ripple_frames[0];
-    effect.chara[0].motion_type.motion_info = ripple_keys;
+    for (int shot = 0; shot < shots; shot++) { // the shots past the first with a bare root
+        CFrameVu1 &root = shot == 0 ? ripple_frames[0] : bare_ripples[shot];
+        if (shot > 0) {
+            root.Initialize();
+        }
+        effect.chara[shot].Initialize();
+        effect.chara[shot].frame = &root;
+        effect.chara[shot].motion_type.motion_info = ripple_keys;
+    }
     return true;
 }
 
@@ -337,10 +344,66 @@ TEST_F(FishSummon, NoCatchNoFish) {
     EXPECT_EQ(expanded::FishSummonState(), FishSummonPhase::kIdle);
 }
 
-TEST_F(FishSummon, OnlyTheMardanEinsCallsOne) {
-    wielding_.weapon().item_no = ITEM_WEAPON_MARDAN_TWEI;
+TEST_F(FishSummon, OnlyTheMardanSwordsCallOne) {
+    wielding_.weapon().item_no = ITEM_WEAPON_BASELARD;
     Call();
-    EXPECT_EQ(expanded::FishSummonState(), FishSummonPhase::kIdle);
+    EXPECT_EQ(expanded::FishSummonCount(), 0);
+}
+
+TEST_F(FishSummon, EachMardanSwordHasItsOwnNumberUpAtOnce) {
+    const std::pair<int, int> swords[] = {
+        {ITEM_WEAPON_MARDAN_EINS,  1},
+        {ITEM_WEAPON_MARDAN_TWEI,  2},
+        {ITEM_WEAPON_ARISE_MARDAN, 3},
+    };
+    for (auto [sword, most] : swords) {
+        wielding_.weapon().item_no = static_cast<s16>(sword);
+        Steps(1);
+        EXPECT_EQ(expanded::FishSummonCount(), 0) << sword; // the last sword's went with it
+        for (int call = 1; call <= 4; call++) {
+            Call();
+            Steps(1);
+            EXPECT_EQ(expanded::FishSummonCount(), std::min(call, most)) << sword;
+        }
+    }
+}
+
+TEST_F(FishSummon, HoldingTheGuardOnCallsNoSecond) {
+    wielding_.weapon().item_no = ITEM_WEAPON_ARISE_MARDAN;
+    Guard(true);
+    Steps(3 * expanded::kSummonGuardFrames);
+    EXPECT_EQ(expanded::FishSummonCount(), 1);
+}
+
+TEST_F(FishSummon, TwoOfAKindHaveAModelEach) {
+    wielding_.weapon().item_no = ITEM_WEAPON_ARISE_MARDAN;
+    for (int call = 0; call < 3; call++) {
+        Call();
+        Steps(1);
+    }
+    EXPECT_EQ(loaded.size(), 3u); // the same pack, once a fish
+    // A place freed and filled again takes up the model it left.
+    Steps(expanded::kFishLifeFrames);
+    Call();
+    EXPECT_EQ(loaded.size(), 3u);
+}
+
+TEST_F(FishSummon, EachFishHasItsOwnTwentySeconds) {
+    wielding_.weapon().item_no = ITEM_WEAPON_MARDAN_TWEI;
+    CallAndRise();
+    Steps(300);
+    const int first = expanded::kFishRiseStart + expanded::kFishRiseFrames + 300; // the first's age
+    Call();
+    ASSERT_EQ(expanded::FishSummonCount(), 2);
+    const int call = expanded::kSummonGuardFrames + 1;
+    Steps(expanded::kFishLifeFrames - first - call);
+    EXPECT_EQ(expanded::FishSummonState(0), FishSummonPhase::kGoing);
+    EXPECT_EQ(expanded::FishSummonState(1), FishSummonPhase::kSwimming);
+    Steps(expanded::kDiscShrinkFrames);
+    EXPECT_EQ(expanded::FishSummonCount(), 1);
+    EXPECT_EQ(expanded::FishSummonState(1), FishSummonPhase::kSwimming);
+    Steps(first + call);
+    EXPECT_EQ(expanded::FishSummonCount(), 0);
 }
 
 TEST_F(FishSummon, TheBubblesRiseFromTheRipplesMiddle) {

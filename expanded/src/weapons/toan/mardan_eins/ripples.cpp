@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 
 #include "bt_shot_effect.hpp"
 #include "expanded/dungeon/collision_hits.hpp"
@@ -49,15 +50,15 @@ struct Burst {
     float         spot[3] = {};
 };
 
-Burst burst;
+Burst bursts[kRipplesShots];
 
 void OnFloor() {
-    burst = Burst{};
+    std::ranges::fill(bursts, Burst{});
 }
 
 [[maybe_unused]] const bool kListening = (AddEnemyFloorListener(OnFloor), true);
 
-bool Live() {
+bool Live(const Burst &burst) {
     return burst.effect != nullptr && burst.slot >= 0 && burst.effect->effect_data == &ripples && burst.effect->active[burst.slot] != 0;
 }
 
@@ -112,6 +113,13 @@ float Level(const float *spot, float reach) {
     return level + kRipplesLift;
 }
 
+void PutOut(Burst &burst) {
+    if (Live(burst)) {
+        burst.effect->active[burst.slot] = 0;
+    }
+    burst = Burst{};
+}
+
 } // namespace
 
 BT_SHOT_EFFECT *RipplesEffect() {
@@ -119,12 +127,14 @@ BT_SHOT_EFFECT *RipplesEffect() {
 }
 
 bool RipplesStart(const float *spot, float times) {
-    RipplesEnd();
     int index = ShotEffectIndex(&ripples);
     if (index < 0) {
         std::fprintf(stderr, "mardan eins: the ripples are not loaded on this floor\n");
         return false;
     }
+    auto   free = std::ranges::find_if(bursts, [](const Burst &one) { return !Live(one); });
+    Burst &burst = free != std::end(bursts) ? *free : bursts[0];
+    PutOut(burst);
     CSHOT_EFFECT *effect = ShotEffectAt(index);
     const float   at[3] = {spot[0], Level(spot, kRipplesReach * times), spot[2]};
     int           slot = SpawnStill(*effect, at);
@@ -146,31 +156,23 @@ bool RipplesStart(const float *spot, float times) {
 }
 
 void RipplesStep() {
-    if (burst.slot < 0) {
-        return;
+    for (Burst &burst : bursts) {
+        if (!Live(burst)) {
+            burst = Burst{};
+            continue;
+        }
+        CCharacter &model = burst.effect->chara[burst.slot];
+        model.SetPosition(burst.spot[0], burst.spot[1], burst.spot[2]);
+        model.motion_speed = kRipplesRate;
     }
-    if (!Live()) {
-        burst = Burst{};
-        return;
-    }
-    CCharacter &model = burst.effect->chara[burst.slot];
-    model.SetPosition(burst.spot[0], burst.spot[1], burst.spot[2]);
-    model.motion_speed = kRipplesRate;
 }
 
 void RipplesEnd() {
-    if (Live()) {
-        burst.effect->active[burst.slot] = 0;
-    }
-    burst = Burst{};
+    std::ranges::for_each(bursts, PutOut);
 }
 
 bool RipplesPlaying() {
-    return Live();
-}
-
-float RipplesFrame() {
-    return Live() ? burst.effect->chara[burst.slot].motion_type.state.time : -1.0f;
+    return std::ranges::any_of(bursts, Live);
 }
 
 } // namespace expanded::mardan_eins
