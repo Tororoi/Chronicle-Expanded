@@ -22,6 +22,10 @@ namespace {
 
 constexpr int kCutFish = 8; // f09a: no model, and no spot loads it
 
+bool IsFish(int kind) {
+    return kind != kCutFish && GetFishInfo(kind) != nullptr;
+}
+
 bool Recorded(const SV_FISH_DATA &record) {
     return record.rank > 0.0f && GetFishInfo(record.fish_id) != nullptr;
 }
@@ -45,16 +49,34 @@ std::vector<std::size_t> BestRecords(std::span<const SV_FISH_DATA> records) {
 
 } // namespace
 
-int RecordMagic(int fish_kind, int record_cm) {
-    const FishInfo *info = GetFishInfo(fish_kind);
-    if (info == nullptr || fish_kind == kCutFish) {
+int RecordMagicMost(int fish_kind) {
+    if (!IsFish(fish_kind)) {
         return 0;
     }
-    const int largest = static_cast<int>(std::floor(info->max_size * 10.0f));
+    if (std::ranges::contains(fish::kGarayans, fish_kind)) {
+        return kGarayanRecordMagic;
+    }
+    int others = 0, before = 0;
+    for (int kind = 0; kind < fish::kKindCount; kind++) {
+        if (IsFish(kind) && !std::ranges::contains(fish::kGarayans, kind)) {
+            others++;
+            before += kind < fish_kind;
+        }
+    }
+    const int shared = kRecordsMagic - kGarayanRecordMagic * static_cast<int>(fish::kGarayans.size());
+    return shared / others + (before < shared % others ? 1 : 0);
+}
+
+int RecordMagic(int fish_kind, int record_cm) {
+    if (!IsFish(fish_kind)) {
+        return 0;
+    }
+    const FishInfo *info = GetFishInfo(fish_kind);
+    const int       largest = static_cast<int>(std::floor(info->max_size * 10.0f));
     if (largest <= 0 || record_cm < largest) {
         return 0;
     }
-    const int most = std::ranges::contains(fish::kGarayans, fish_kind) ? kGarayanRecordMagic : kRecordMagic;
+    const int most = RecordMagicMost(fish_kind);
     const int top = static_cast<int>(std::floor(kAriseGrowth * static_cast<float>(largest)));
     if (record_cm >= top) {
         return most;
