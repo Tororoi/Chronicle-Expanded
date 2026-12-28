@@ -55,9 +55,11 @@ float BaitNoticeRadius(int item_no, float radius);
 // weapons' passives change it.
 float BaitAffinity(const FishInfo &info, int bait);
 
-// The kind of a fish FishingLoadFish puts in spot, the game's drawn kind: the Matataki waterfall's Gummy is a Niler,
-// East Harbor's Piccoly a Gobbler, and the oasis's Negie a Den or a Heela, as often.
-int PoolFish(int spot, int kind);
+// The kind of a fish FishingLoadFish puts in spot, the game's drawn kind, at the time of day (EdGetTime's): the Matataki
+// waterfall's Gummy is a Niler and East Harbor's Piccoly a Gobbler. The oasis's normal fish are drawn anew: in every
+// hundred, 30 Gobblers, 10 Pupfish (AddedFishKind) and 30 Dens and Heelas each, but 40 Dens to 20 Heelas at night and the
+// other way round in the afternoon. It has no Negies, which are Yellow Drops' alone.
+int PoolFish(int spot, int kind, int time);
 
 // The info LoadFish copies from fish_info for a fish of kind: a Piccoly likes only the Mellow Banana, fully.
 void FishInfoLoaded(FishInfo &info, int kind);

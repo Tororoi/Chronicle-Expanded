@@ -334,7 +334,7 @@ void FishingLoadFish(int spot, CDataAlloc2<1> *alloc, int slot) {
         }
 
 #ifdef CHRONICLE_EXPANDED
-        kind = expanded::PoolFish(spot, kind);
+        kind = expanded::PoolFish(spot, kind, EdGetTime(SaveData->GetNowTime()));
         kind = expanded::AddedFishKind(spot, kind, EdGetTime(SaveData->GetNowTime()));
         kind = expanded::FishKind(kind, rare_interval);
 #endif
