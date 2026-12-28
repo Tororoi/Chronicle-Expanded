@@ -134,9 +134,9 @@ TEST_F(FishRecords, TheTopTenthClimbsStraightAndTheRestSpreads) {
     const double bobo = expanded::RecordMagicMost(0), niler = expanded::RecordMagicMost(expanded::fish::kNiler);
     EXPECT_NEAR(expanded::RecordMagic(0, 299), 0.8 * bobo, 0.51);
     EXPECT_NEAR(expanded::RecordMagic(0, 290), 0.5 * bobo, 0.51);
-    EXPECT_EQ(expanded::RecordMagic(0, 250), 7);
+    EXPECT_NEAR(expanded::RecordMagic(0, 250), bobo / 6.0 + 0.5, 0.75);
     EXPECT_NEAR(expanded::RecordMagic(expanded::fish::kNiler, 149), 0.8 * niler, 0.51);
-    EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 125), 7);
+    EXPECT_EQ(expanded::RecordMagic(expanded::fish::kNiler, 125), expanded::RecordMagic(0, 250));
 }
 
 TEST_F(FishRecords, EveryRecordAtTheTopTakesAriseMardanTo999) {

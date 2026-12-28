@@ -76,6 +76,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 235, 223}, // Baron Garayan
     {219, 234, 255}, // Manbo
     {255, 80,  64 }, // Opah
+    {255, 175, 123}, // Flap Flap
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
@@ -105,6 +106,7 @@ constexpr FishBody kBodies[fish::kKindCount] = {
     {0.96f,  8.1f,  4.2f}, // Baron Garayan
     {0.0f,   4.4f,  3.7f}, // Manbo, lying on its side
     {-0.75f, 11.1f, 3.7f}, // Opah
+    {0.45f,  4.2f,  1.1f}, // Flap Flap
 };
 
 // One fish called up.

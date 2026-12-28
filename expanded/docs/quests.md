@@ -66,10 +66,10 @@ Monster Slayer's stages. Half the time a count quest, half a size quest:
 |---|---|---|---|---|---|
 | Pike | Norune pond (0) | Niler, Gummy, Nonky, Gobbler | 80–140; 5 | 35–65 | 0 |
 | Pao | Peanut Pond (1) or the waterfall (2) | pond: Baku Baku, Gobbler, Tarton, Umadakara; waterfall: Baku Baku, Nonky, Niler, Mardan and Baron Garayan | 80–140; 5 | 43–73, a Garayan ×2 | 10 |
-| Sam | East Harbor (3) | Bobo, Kaji, Gobbler, Bon, Hamahama | 90–160; 10 | 51–81 | 20 |
+| Sam | East Harbor (3) | Bobo, Kaji, Gobbler, Bon, Hamahama, Flap Flap | 90–160; 10 | 51–81 | 20 |
 | Devia | the oasis (4) | Negie, Den, Heela, Mardan and Baron Garayan | 100–180; 5 | 60–90 | 30 |
 
-- The kinds are the spots' pools as Expanded has them (`PoolFish`: the waterfall's Niler, East Harbor's Gobbler). A
+- The kinds are the spots' pools as Expanded has them (`PoolFish`: the waterfall's Niler, East Harbor's Gobbler and Flap Flap). A
   Garayan is rolled again once and asked for alone; the rest two at a time. Pao's count quests are at one of his two
   waters, half the time each; the Baku Baku, in both, and his size quests are anywhere in Matataki.
 - Vars: `size` (0 a count quest), `fish`, `left`, `total`, `least`, `most`, `place` (`FishPlace`), and Sam's `done`
