@@ -40,6 +40,7 @@
 
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/town/added_fish.hpp"
+#include "expanded/town/fishing_exchange.hpp"
 #include "expanded/weapons/toan/antique_sword.hpp"
 #endif
 
@@ -5243,7 +5244,20 @@ FISH_EXCHANGE_ITEM exitemlst[35] = {
 namespace {
 
 FISH_EXCHANGE_ITEM *GetExchangeItemList(int index) {
+#ifdef CHRONICLE_EXPANDED
+    return &expanded::FishPrizes()[index];
+#else
     return &exitemlst[index];
+#endif
+}
+
+// The places Expanded's prizes move the weapons down the list.
+int AddedPrizes() {
+#ifdef CHRONICLE_EXPANDED
+    return expanded::AddedPrizes();
+#else
+    return 0;
+#endif
 }
 
 } // namespace
@@ -5413,8 +5427,8 @@ int FishingExchangeKey() {
         party = 1;
     }
 
-    int last_prize = party + 0x19;
-    int last_top = party + 0x16;
+    int last_prize = party + 0x19 + AddedPrizes();
+    int last_top = party + 0x16 + AddedPrizes();
 
     if (mardan == 1) {
         last_prize++;
@@ -5519,7 +5533,7 @@ int FishingExchangeKey() {
             FISH_EXCHANGE_ITEM *prize = GetExchangeItemList(FishMenu.cursor);
 
             if (mardan == 1 && FishMenu.cursor == last_prize) {
-                prize = GetExchangeItemList(0x20);
+                prize = GetExchangeItemList(0x20 + AddedPrizes());
             }
 
             if (prize != nullptr) {
@@ -5620,7 +5634,7 @@ int FishingExchangeKey() {
 
                 for (int i = 0; i < 5; i++) {
                     if (mardan == 1 && FishMenu.cursor == FishMenu.top + i && FishMenu.cursor == last_prize) {
-                        entry = GetExchangeItemList(0x20);
+                        entry = GetExchangeItemList(0x20 + AddedPrizes());
                     }
 
                     if (entry == nullptr) {
@@ -5659,7 +5673,7 @@ int FishingExchangeKey() {
                 prize = GetExchangeItemList(FishMenu.cursor);
 
                 if (mardan == 1 && FishMenu.cursor == last_prize) {
-                    prize = GetExchangeItemList(0x20);
+                    prize = GetExchangeItemList(0x20 + AddedPrizes());
                 }
 
                 if (prize == nullptr) {
@@ -5706,7 +5720,7 @@ int FishingExchangeKey() {
             prize = GetExchangeItemList(FishMenu.cursor);
 
             if (mardan == 1 && FishMenu.cursor == last_prize) {
-                prize = GetExchangeItemList(0x20);
+                prize = GetExchangeItemList(0x20 + AddedPrizes());
             }
 
             if (prize != nullptr) {
@@ -5792,7 +5806,7 @@ void FishExchangeItemDraw(int x, int y, int alpha) {
         party = 1;
     }
 
-    last_prize = party + 0x19;
+    last_prize = party + 0x19 + AddedPrizes();
 
     if (mardan == 1) {
         last_prize++;
@@ -5817,7 +5831,7 @@ void FishExchangeItemDraw(int x, int y, int alpha) {
         FISH_EXCHANGE_ITEM *prize = GetExchangeItemList(FishMenu.top + i);
 
         if (mardan == 1 && i == 4 && FishMenu.top + 4 == last_prize) {
-            prize = GetExchangeItemList(0x20);
+            prize = GetExchangeItemList(0x20 + AddedPrizes());
         }
 
         DrawIconParts(prize->item_no, x, pos_y, y, y + 0xCE, alpha, 0);

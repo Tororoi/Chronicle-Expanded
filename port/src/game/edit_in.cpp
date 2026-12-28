@@ -59,6 +59,7 @@
 #include "water.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/quests/givers.hpp"
 #include "expanded/town/ally.hpp"
 #endif
 
@@ -1055,6 +1056,9 @@ void MainDraw() {
         MonsterNameMake(-1);
     }
 
+#ifdef CHRONICLE_EXPANDED
+    expanded::QuestNoticeStep(GameMode == EdInMode::WALK);
+#endif
     EdSystemMesStep();
     EdSystemMesDraw();
     static int debug_flag = 0;

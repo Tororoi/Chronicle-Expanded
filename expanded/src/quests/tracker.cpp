@@ -8,6 +8,7 @@
 #include "expanded/quests/fishing_quests.hpp"
 #include "expanded/quests/item_hunts.hpp"
 #include "expanded/quests/monster_slayer.hpp"
+#include "expanded/quests/sunfish.hpp"
 #include "expanded/quests/yellow_drops.hpp"
 #include "gamepad.hpp"
 #include "gameutil.hpp"
@@ -148,6 +149,13 @@ std::vector<TrackedQuest> TrackedQuests() {
         quest.complete = ChallengeCleared();
         quest.done = quest.complete ? 1 : 0;
         quest.item = ITEM_MAP;
+        quests.push_back(std::move(quest));
+    }
+    if (std::string task = SunfishTask(); !task.empty()) {
+        TrackedQuest quest = Of(Marnia(), std::move(task));
+        quest.complete = SunfishCaught();
+        quest.done = quest.complete ? 1 : 0;
+        quest.item = ITEM_ATTACH_SUN;
         quests.push_back(std::move(quest));
     }
     return quests;

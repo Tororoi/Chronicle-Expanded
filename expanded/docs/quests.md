@@ -40,6 +40,7 @@ them by model (`p01a.chr`, two ASCII digits read from memory); `PEOPLE2 "p01a"` 
 | Zabo | Muska Lacka (3) | 2 | p50a | Item hunt |
 | Ledan | Yellow Drops (23) | 0 | p75a | The puzzle |
 | Samba | Yellow Drops (23) | 1 | p74a | The challenge |
+| Marnia | Yellow Drops (23) | 8 | p71a | The sunfish (with Pike) |
 
 ## Monster Slayer
 
@@ -120,11 +121,29 @@ Monster Slayer's stages. Half the time a count quest, half a size quest:
   `DungeonFloorBuilt`), and each floor's own (its first two small chests) holds another of the floor's items in
   their place (`PresetSmallItemNo_Get`: `CarriedMapChests`).
 
+## The sunfish
+
+`quests/sunfish.cpp`, one quest (`yd_sunfish`) of Marnia's and Pike's:
+
+    hidden  -- the Sun traded -->  offered  -- asked -->  asked  -- Pike asked -->  challenge  -- a Manbo caught -->
+    caught  -- Marnia told -->  done
+
+- `hidden` moves to `offered` by a rule once game flag 45 is set: Yellow Drops' own script (`gedit/s13/event.stb`, label
+  12) sets it as Marnia takes the Clay Doll (252) and gives her Sun (107). A save past that trade has the quest at once.
+- Pike's two lines are choices of their own on his menu, beside his fishing quests' ("Is there a fish like the sun?" at
+  `asked`, "What bait do Manbos like?" at `challenge`, as often as asked).
+- Ruty (Queens, 1), who keeps the fish store, has the first of them too at `asked`: he knows nothing, and it changes nothing.
+- Any Manbo caught at `challenge` counts (`SunfishCatch`); one caught before Pike has told of it does not.
+- Each step's task is shown in the system message window once the conversation or the catch's message has closed
+  (`QuestNoticeLater`, `QuestNoticeStep`), at the top of the screen while fishing, clear of the controls.
+- The reward: from `done` on, the fishing exchange has the Sun for 500 FP, after the Turquoise, as often as wanted
+  (`town/fishing_exchange.cpp`). The members' weapons and the Mardan Eins are a place further down the list then.
+
 ## The quest tracker
 
 `quests/tracker.cpp`: the journal's Quests category (the sixth, after Miracle Chests: `menu_manual.cpp`, mode 101) opens
 a page like the Chest Tracker's. `TrackedQuests` lists the quests under way in the order they are registered (Monster
-Slayer, fishing, item hunts, Yellow Drops), each with its giver, their town (the Chest Tracker's names,
+Slayer, fishing, item hunts, Yellow Drops, the sunfish), each with its giver, their town (the Chest Tracker's names,
 `tracker.town.<n>`), its task, its progress (kills, fish, 0 or 1 for the rest) and the item drawn beside it (the
 reward, or Ledan's and Samba's prizes). A quest complete says to go back to its giver in place of its progress. Up and
 Down choose among them, six shown at a time with a scroll bar past that; the pointer chooses a row. Samba's task names

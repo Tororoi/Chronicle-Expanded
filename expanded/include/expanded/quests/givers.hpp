@@ -37,8 +37,18 @@ std::string QuestText(dc::quest::Text text);
 // Logs a quest moved on in play (the event log's "quest": its id, stage and what it has left).
 void LogQuest(const dc::quest::Context &ctx);
 
-// Shows text at the bottom of the screen, as the dungeon tells of an item found: a quest's progress told in play.
-void QuestNotice(std::string text);
+// Shows text at the bottom of the screen, as the dungeon tells of an item found, or at the top, for so many frames: a
+// quest's progress told in play.
+inline constexpr int kNoticeFrames = 240;
+void                 QuestNotice(std::string text, int frames = kNoticeFrames, bool top = false);
+
+// The same in a town, once the conversation or the catch it comes of has closed: the last one asked for waits for
+// QuestNoticeStep to be told the player is free.
+void QuestNoticeLater(std::string text, int frames = kNoticeFrames);
+
+// Hook: each frame of a town and of its interiors, before their system messages step: whether the player is free, walking
+// or fishing with no catch in hand; fishing, the notice shows at the top, clear of the controls.
+void QuestNoticeStep(bool free, bool fishing = false);
 
 // The text QuestNotice last showed, for tests.
 const std::string &QuestNoticeShown();
