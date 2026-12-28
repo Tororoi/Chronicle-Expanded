@@ -512,6 +512,7 @@ Blessing Gun → Skunk ★
   - This applies between towns (also Yellow Drops and the Moon Factory), into and out of dungeons, and after you load the save.
   - A cutscene changes the character to Toan, and he then stays the one that you play.
   - A dungeon floor that limits who can fight still selects the character there.
+- When you talk as an ally, the people of the towns use the name of that ally, not the name of Toan. Lines about Toan do not change.
 - Each ally uses ladders in a different way. Xiao leaps, Goro hops, Ruby floats and Osmond flies. Ungaga refuses.
 - When Xiao stands still in town, her cat sits. It gets up when she moves.
 - All allies can go into the submarine at East Harbor. Xiao, Goro and Osmond leap in, as they do down ladders. Ruby and Ungaga jump in as Toan does.
