@@ -520,7 +520,11 @@ Blessing Gun → Skunk ★
 ## Fishing
 
 - Matataki waterfall has the Niler, not the Gummy. East Harbor has the Gobbler, not the Piccoly.
-- Negies live only at Yellow Drops. Muska Lacka now has as many Dens as Heelas. If Devia already asked you for Negies there, Dens count for that quest.
+- Negies live only at Yellow Drops. If Devia already asked you for Negies at Muska Lacka, Dens count for that quest.
+- The normal fish at Muska Lacka are Gobblers (30%), Dens, Heelas and Pupfish (10%).
+  - In the afternoon, Heelas are 40% and Dens are 20%.
+  - At night, Dens are 40% and Heelas are 20%.
+  - In the morning and at dusk, Dens and Heelas are 30% each.
 - The fishing prize exchange has the Flamingo for 1000 FP, not the Matador.
 - At East Harbor, a cast from the sign stays in the water. Before, it landed just past the edge of the fishing area, and Toan reeled it in immediately.
 - New fish: the Manbo, an ocean sunfish with tall fins and a spotted grey back.
