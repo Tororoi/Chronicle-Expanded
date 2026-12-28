@@ -10,6 +10,7 @@
 #include "expanded/quests/monster_slayer.hpp"
 #include "expanded/quests/sunfish.hpp"
 #include "expanded/quests/yellow_drops.hpp"
+#include "expanded/town/ally_name.hpp"
 #include "gamepad.hpp"
 #include "gameutil.hpp"
 #include "itemdata.hpp"
@@ -56,7 +57,6 @@ constexpr int kLeftX = 92;
 constexpr int kDividerX = 258;
 constexpr int kRightX = 274;
 constexpr int kRightWidth = 268;
-constexpr int kNameLength = 11; // the most a name holds, as ClsMes reads one
 
 int           selected = 0;
 int           first_row = 0;
@@ -69,20 +69,6 @@ std::string TownOf(const Giver &giver) {
     const int             town = giver.map_no == kYellowDrops ? 4 : giver.map_no;
     constexpr const char *kEnglish[] = {"Norune Village", "Matataki Village", "Queens", "Muska Lacka", "Yellow Drops"};
     return LocalizeText("tracker.town." + std::to_string(town), kEnglish[std::clamp(town, 0, 4)]);
-}
-
-// Toan's name as the player named him: the name entry's codes, each the game's text code it shows as.
-std::string ToanName() {
-    const s16 *name = SaveData != nullptr ? SaveData->GetCharaName(0) : nullptr;
-    if (name == nullptr || name[0] == 0) {
-        return "Toan";
-    }
-    std::vector<s16> codes;
-    for (int i = 0; i < kNameLength && name[i] != 0; ++i) {
-        codes.push_back(static_cast<s16>(NameRegistCodeJtoE(static_cast<u16>(name[i]) - 1)));
-    }
-    codes.push_back(MES_CODE_END);
-    return GameTextDecode(codes.data());
 }
 
 TrackedQuest Of(const Giver &giver, std::string task) {

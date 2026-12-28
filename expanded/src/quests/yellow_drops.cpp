@@ -6,6 +6,7 @@
 #include "dungeonmap.hpp"
 #include "dungeonparts.hpp"
 #include "expanded/enemies/monster_queries.hpp"
+#include "expanded/town/ally_name.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "itemdata.hpp"
 #include "localize/localize.hpp"
@@ -128,13 +129,13 @@ void PuzzleAbout(Scene &scene) {
 }
 
 void ChallengeOffer(Scene &scene) {
-    scene.Say(kChallengeTask);
+    scene.Session().PushRawMessage(NamingToan(QuestText(kChallengeTask)));
     scene.SetStage("taken");
 }
 
 void ChallengeAbout(Scene &scene) {
     if (scene.AtStage("taken")) {
-        scene.Say(kChallengeStill);
+        scene.Session().PushRawMessage(NamingToan(QuestText(kChallengeStill)));
         return;
     }
     if (!scene.Game().GiveItem(ITEM_MAP)) {

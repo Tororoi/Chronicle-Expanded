@@ -17,6 +17,10 @@ only while it is theirs to give or under way (`Offers`, `quests/givers.hpp`):
 
 A villager with neither has no choice, and with nothing else added keeps retail's conversation as it was.
 
+In a quest's text `{name1}` is the player spoken to: the town's windows show the party member who walks the town
+(`NamedInTalk`, `town/ally_name.hpp`), as they do in the game's own lines. A line that means Toan himself, as Samba's
+challenge does, goes through `NamingToan`.
+
 ## Givers
 
 A giver is a villager by town (`MapNo`) and number: the dialog framework's `npc_id`, which is the villager's `PEOPLE2`
