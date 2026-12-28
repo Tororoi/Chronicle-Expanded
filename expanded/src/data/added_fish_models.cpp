@@ -79,7 +79,8 @@ Bytes WithHamahamaEye(std::span<const unsigned char> flap_flap, std::span<const 
 std::vector<DataBuild> AddedFishBuilds() {
     return {AsItIs("manbo", kManboFile, kManboPack), AsItIs("opah", kOpahFile, kOpahPack),
             DataBuild::FromSources("flap flap", kFlapFlapFile, {kHamahamaModel},
-                                   [](const std::vector<Bytes> &disc) { return WithHamahamaEye(kFlapFlapPack, disc[0]); })};
+                                   [](const std::vector<Bytes> &disc) { return WithHamahamaEye(kFlapFlapPack, disc[0]); }),
+            AsItIs("pupfish", kPupfishFile, kPupfishPack)};
 }
 
 } // namespace expanded

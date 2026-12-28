@@ -30,7 +30,7 @@ namespace {
 
 namespace fish = expanded::fish;
 
-constexpr int kEastHarbor = 3, kYellowDrops = 7;
+constexpr int kEastHarbor = 3, kOasis = 4, kYellowDrops = 7;
 constexpr int kTries = 20000;
 constexpr int kEyeSheetColours = 64;
 
@@ -90,6 +90,9 @@ TEST(AddedFish, EachComesAtItsSpotAndTimeAlone) {
     for (int time : {ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
         EXPECT_NEAR(Share(fish::kFlapFlap, kEastHarbor, time), 1.0 / 6.0, 0.01) << time;
     }
+    for (int time : {ED_TIME_DAY, ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
+        EXPECT_NEAR(Share(fish::kPupfish, kOasis, time), 0.10, 0.008) << time;
+    }
     for (const expanded::AddedFish &added : expanded::AddedFishes()) {
         for (int spot = 0; spot <= 8; spot++) {
             for (int time : {ED_TIME_DAY, ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
@@ -97,6 +100,15 @@ TEST(AddedFish, EachComesAtItsSpotAndTimeAlone) {
                     EXPECT_EQ(Loaded(added.kind, spot, time), 0) << added.name << " " << spot << " " << time;
                 }
             }
+        }
+    }
+}
+
+TEST(AddedFish, NoneTakesAGarayansPlace) {
+    expanded::SeedModRandom(1);
+    for (int i = 0; i < 1000; i++) {
+        for (int garayan : fish::kGarayans) {
+            EXPECT_EQ(expanded::AddedFishKind(kOasis, garayan, ED_TIME_DAY), garayan);
         }
     }
 }
@@ -142,6 +154,15 @@ TEST(AddedFish, TheFlapFlapIsEightyToAHundredAndFortyAndPaysTwentyToFifty) {
     EXPECT_EQ(FishPoints(*flap_flap, flap_flap->max_size), 50);
 }
 
+TEST(AddedFish, ThePupfishIsTwentyToFiftyAndPaysFiftyToAHundredAndFifty) {
+    const FishInfo *pupfish = GetFishInfo(fish::kPupfish);
+    ASSERT_NE(pupfish, nullptr);
+    EXPECT_EQ(pupfish->min_size, 2.0f); // tens of cm
+    EXPECT_EQ(pupfish->max_size, 5.0f);
+    EXPECT_EQ(FishPoints(*pupfish, pupfish->min_size), 50);
+    EXPECT_EQ(FishPoints(*pupfish, pupfish->max_size), 150);
+}
+
 TEST(AddedFish, TheBaitsTheyLike) {
     ExpectLikes(fish::kManbo, {
                                   {ITEM_GOOEY_PEACH, 1.0f},
@@ -156,6 +177,15 @@ TEST(AddedFish, TheBaitsTheyLike) {
                                      {ITEM_PETITE_FISH, 0.5f},
                                      {ITEM_BOMB_NUTS,   0.2f}
     });
+    std::map<int, float> pupfish{
+        {ITEM_CHEESE, 0.5f}
+    };
+    for (const EsaInfo &bait : esa_info) {
+        pupfish[bait.item_no] = 0.5f;
+    }
+    pupfish[ITEM_MIMI] = pupfish[ITEM_PRICKLY] = 1.0f;
+    pupfish.erase(ITEM_POISONOUS_APPLE);
+    ExpectLikes(fish::kPupfish, pupfish);
 }
 
 TEST(AddedFish, HaveNamesOfTheirOwnAndNoKindFollowsThem) {
@@ -246,4 +276,9 @@ TEST(AddedFish, TheOpahSwimsAtOneAndAHalfTimesThePaceWhenSummoned) {
 TEST(AddedFish, TheFlapFlapSwimsAtTheUsualPaceWhenSummoned) {
     EXPECT_EQ(expanded::FishSwimPace(fish::kFlapFlap), 1.0f);
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kFlapFlap, 14.0f), 50.0f / expanded::kFishPointsPerTime, 1e-4f);
+}
+
+TEST(AddedFish, ThePupfishSwimsAtHalfThePaceWhenSummoned) {
+    EXPECT_EQ(expanded::FishSwimPace(fish::kPupfish), 0.5f);
+    EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kPupfish, 5.0f), 150.0f / expanded::kFishPointsPerTime, 1e-4f);
 }

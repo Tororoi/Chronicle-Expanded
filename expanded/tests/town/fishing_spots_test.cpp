@@ -49,13 +49,13 @@ std::vector<Triangle> WallAt(double z) {
 
 } // namespace
 
-TEST(FishingSpots, BrownbooFishArePiccolysNegiesAndGummiesAndOneInFiftyAGarayan) {
+TEST(FishingSpots, BrownbooFishArePiccolysAndHalfAsManyGummiesAndOneInFiftyAGarayan) {
     using namespace expanded::fish;
     for (int interval : {kMorningInterval, 50}) { // the game's chance for the time of day leaves it alone
         EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 1, -1, interval), kPiccoly);
-        EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 2, -1, interval), kNegie);
-        EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 3, -1, interval), kGummy);
-        EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 5, -1, interval), kPiccoly);
+        EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 2, -1, interval), kGummy);
+        EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 3, -1, interval), kPiccoly);
+        EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 5, -1, interval), kGummy);
         EXPECT_EQ(expanded::SpotFish(kBrownbooSpot, 25, -1, interval), kPiccoly);
     }
     // One in 50 a Garayan, the game's second roll a Baron one time in 5 and a Mardan otherwise.

@@ -54,6 +54,16 @@ constexpr AddedFish kAddedFishes[] = {
      "Flap Flap",
      kFlapFlapFile,
      {20.95f, 8.0f, 14.0f, 20, 50, {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f}}  },
+    // The Mimi and the Prickly; half as well every other bait but the Poisonous Apple and the Fruit of Eden.
+    {fish::kPupfish,
+     kMuskaLackaOasis,
+     kAnyTime,
+     10,
+     kPupfishNameMessage,
+     "expanded.fish.pupfish",
+     "Pupfish",
+     kPupfishFile,
+     {17.15f, 2.0f, 5.0f, 50, 150, {0.5f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f, 0.0f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f}}  },
 };
 
 const AddedFish *Added(int kind) {
@@ -81,6 +91,9 @@ std::span<const AddedFish> AddedFishes() {
 }
 
 int AddedFishKind(int spot, int kind, int time) {
+    if (std::ranges::contains(fish::kGarayans, kind)) {
+        return kind;
+    }
     for (const AddedFish &fish : kAddedFishes) {
         if (spot == fish.spot && (fish.time == kAnyTime || time == fish.time) && ModRoll(fish.one_in) == 0) {
             LogEvent("added_fish", std::format("\"kind\":{},\"instead_of\":{}", fish.kind, kind));

@@ -61,7 +61,8 @@ bool MessagePicture(const ClsMes &mes, int code, const CRect_i_ &screen, int alp
 void SetInsertedName(int message_id, MenuTextProvider provider);
 
 // The names Expanded adds, past the disc's own.
-inline constexpr int kManboNameMessage = 20000, kOpahNameMessage = 20001, kFlapFlapNameMessage = 20002; // town/added_fish: the fish's
+// town/added_fish: the fish's.
+inline constexpr int kManboNameMessage = 20000, kOpahNameMessage = 20001, kFlapFlapNameMessage = 20002, kPupfishNameMessage = 20003;
 
 // The system messages Expanded adds, one id each past the bank's own.
 inline constexpr int kAtlaSphereMessage = 1000;     // dungeon/atla_drops: a sphere found in an atla

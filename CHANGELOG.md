@@ -520,6 +520,7 @@ Blessing Gun → Skunk ★
 ## Fishing
 
 - Matataki waterfall has the Niler, not the Gummy. East Harbor has the Gobbler, not the Piccoly.
+- Negies live only at Yellow Drops. Muska Lacka now has as many Dens as Heelas. If Devia already asked you for Negies there, Dens count for that quest.
 - The fishing prize exchange has the Flamingo for 1000 FP, not the Matador.
 - At East Harbor, a cast from the sign stays in the water. Before, it landed just past the edge of the fishing area, and Toan reeled it in immediately.
 - New fish: the Manbo, an ocean sunfish with tall fins and a spotted grey back.
@@ -538,6 +539,12 @@ Blessing Gun → Skunk ★
   - Its favourite bait is the Evy. It also takes the Petite Fish, but not as often, and sometimes the Bomb Nuts. It takes no other bait.
   - Sam can ask for it in his fishing quests.
   - The Mardan swords can call it with Fish Summon after you catch one.
+- New fish: the Pupfish, a small blue fish with shiny scales and a thin yellow tail.
+  - It lives at the oasis of Muska Lacka, at all times of day. Each fish there has a 1 in 10 chance to be a Pupfish.
+  - It is usually near 20 cm long. It can be from 10 cm to 50 cm, and gives 25 to 150 fishing points.
+  - Its favourite baits are the Mimi and the Prickly. It also takes all other baits, but not as often. It does not take the Poisonous Apple or the Fruit of Eden.
+  - Devia can ask for it in the fishing quests.
+  - The Mardan swords can call it with Fish Summon after you catch one. It swims at half the usual speed.
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
 - Queens is a fishing spot. A sign on the north bank of the canal opens the fishing menu. The fish are 6 Bobos at a time, and the bridges, pipes and walls keep them in the canal.
 - Fish do not go through thin walls when they swim south.
@@ -545,7 +552,7 @@ Blessing Gun → Skunk ★
 - Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Tartons, Nonkies, Negies and Bons. Walls keep them in the open water.
   - All fish at Yellow Drops glow, in the water and when you hold them up.
 - Brownboo is a fishing spot. A sign at the pond end of a boardwalk opens the fishing menu.
-  - The fish are Piccolys, Negies and Gummies, and sometimes a Garayan.
+  - The fish are Piccolys and Gummies, and sometimes a Garayan.
   - The line and the fish cannot go through the 3 rocks.
   - A float that lands at the top of a ladder falls into the pond.
   - The villager who stood at the sign is now farther along the boardwalk.
@@ -568,7 +575,7 @@ Blessing Gun → Skunk ★
   - The low canal has mist below the waterfalls, and ripples around you.
 - In the morning, at low tide, the Queens canal can have a Baron Garayan (1 fish in 125, as at the Garayan spots). It never has a Mardan Garayan, unless Mardan Twei's second chance gives one.
 - Piccolies bite only the Mellow Banana, and they like it fully. In the original game, they took most baits and liked the Evy best.
-- You can use the Fruit of Eden and Cheese as bait. Only the Baron Garayan takes the Fruit of Eden, and only the Opah takes Cheese.
+- You can use the Fruit of Eden and Cheese as bait. Only the Baron Garayan takes the Fruit of Eden, and only the Opah and the Pupfish take Cheese.
 - Fishing fights: a hooked fish now fights, and you can lose it.
   - For the first second, the fish swims straight away from you. After that, it changes direction at random. Each change is at least 30 degrees and goes to the other side.
   - Point the left stick opposite to the direction of the fish, as the screen shows it. A stick at rest points toward you.

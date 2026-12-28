@@ -1,6 +1,7 @@
 #include "expanded/town/baits.hpp"
 
 #include <array>
+#include <initializer_list>
 #include <iterator>
 #include <tuple>
 
@@ -17,18 +18,20 @@ struct ExtraBait {
     std::array<float, fish::kKindCount> affinity; // by fish kind
 };
 
-// Every kind's affinity 0 but kind's.
-constexpr std::array<float, fish::kKindCount> OnlyLikedBy(int kind, float affinity) {
+// Every kind's affinity 0 but these kinds'.
+constexpr std::array<float, fish::kKindCount> OnlyLikedBy(std::initializer_list<int> kinds, float affinity) {
     std::array<float, fish::kKindCount> liked{};
-    liked[kind] = affinity;
+    for (int kind : kinds) {
+        liked[kind] = affinity;
+    }
     return liked;
 }
 
-// The Fruit of Eden, which only the Baron Garayan goes for, and Cheese, which only the Opah does, and not fully; noticed
-// from 25, as most baits.
+// The Fruit of Eden, which only the Baron Garayan goes for, and Cheese, which only the Opah and the Pupfish do, and not
+// fully; noticed from 25, as most baits.
 constexpr std::array kExtraBaits = {
-    ExtraBait{{ITEM_FRUIT_OF_EDEN, 25.0f}, OnlyLikedBy(fish::kBaronGarayan, 1.0f)},
-    ExtraBait{{ITEM_CHEESE, 25.0f},        OnlyLikedBy(fish::kOpah,         0.5f)},
+    ExtraBait{{ITEM_FRUIT_OF_EDEN, 25.0f}, OnlyLikedBy({fish::kBaronGarayan},         1.0f)},
+    ExtraBait{{ITEM_CHEESE, 25.0f},        OnlyLikedBy({fish::kOpah, fish::kPupfish}, 0.5f)},
 };
 
 static_assert(kFirstExtraBait == std::tuple_size_v<decltype(esa_info)>);

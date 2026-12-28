@@ -19,6 +19,7 @@
 #include "edit.hpp"
 #include "editloop.hpp"
 #include "expanded/core/menu_text.hpp"
+#include "expanded/core/random.hpp"
 #include "expanded/data/fishing_spots.hpp"
 #include "expanded/data/queens_canal.hpp"
 #include "expanded/debug/event_log.hpp"
@@ -299,6 +300,10 @@ int PoolFish(int spot, int kind) {
     }
     if (spot == kEastHarbor && kind == fish::kPiccoly) {
         return fish::kGobbler;
+    }
+    // The Negie is Yellow Drops' alone: the oasis's other two share its place, as evenly as the game rolls them.
+    if (spot == kMuskaLackaOasis && kind == fish::kNegie) {
+        return ModRoll(2) == 0 ? fish::kDen : fish::kHeela;
     }
     return kind;
 }
