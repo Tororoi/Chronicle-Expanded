@@ -138,20 +138,21 @@ constexpr FishName kFishNames[] = {
     {fish::kNegie,         {.key = "expanded.quest.fish.negie", .english = "Negies"}                 },
     {fish::kDen,           {.key = "expanded.quest.fish.den", .english = "Dens"}                     },
     {fish::kHeela,         {.key = "expanded.quest.fish.heela", .english = "Heelas"}                 },
+    {fish::kFlapFlap,      {.key = "expanded.quest.fish.flap_flap", .english = "Flap Flaps"}         },
 };
 
-// The kinds a count quest picks from, waters by waters (the game's pools, with Expanded's changes: PoolFish).
+// The kinds a count quest picks from, waters by waters (the game's pools, with Expanded's changes: PoolFish and the Flap Flap).
 struct Pool {
     FishPlace          place;
-    std::array<int, 5> fish; // kNone past the last
+    std::array<int, 6> fish; // kNone past the last
 };
 
 constexpr Pool kPools[] = {
-    {FishPlace::NORUNE,      {fish::kNiler, fish::kGummy, fish::kNonky, fish::kGobbler, kNone}                       },
-    {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone}               },
-    {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan}},
-    {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama}                },
-    {FishPlace::OASIS,       {fish::kNegie, fish::kDen, fish::kHeela, fish::kMardanGarayan, fish::kBaronGarayan}     },
+    {FishPlace::NORUNE,      {fish::kNiler, fish::kGummy, fish::kNonky, fish::kGobbler, kNone, kNone}                       },
+    {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone, kNone}               },
+    {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan, kNone}},
+    {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama, fish::kFlapFlap}      },
+    {FishPlace::OASIS,       {fish::kNegie, fish::kDen, fish::kHeela, fish::kMardanGarayan, fish::kBaronGarayan, kNone}     },
 };
 
 bool Garayan(int kind) {

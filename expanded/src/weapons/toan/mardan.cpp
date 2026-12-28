@@ -48,7 +48,7 @@ int MardanSword() {
 }
 
 int MardanFishKind(int kind, int rare_interval) {
-    if (kind < 0 || kind >= fish::kFirstAdded || std::ranges::contains(fish::kGarayans, kind) || rare_interval <= 0) {
+    if (kind < 0 || std::ranges::contains(fish::kRareAdded, kind) || std::ranges::contains(fish::kGarayans, kind) || rare_interval <= 0) {
         return kind;
     }
     int sword = MardanSword();

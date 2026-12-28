@@ -198,7 +198,7 @@ false}` in the save copy's `config.json` lands every struck fish as the original
 | `fish_summon` | Mardan Eins's fish called up: its `kind`, its `size` (tens of cm) and the `times` the sword's attack it strikes for |
 | `fish_summon_strike` | that fish strikes: the `monster` and the `damage` before the game's own reckoning |
 | `fish_summon_shot` | a monster's shot meets that fish, which goes: its `kind` |
-| `added_fish` | a spot loads one of Expanded's fish (`kind`: 18 the Manbo, 19 the Opah) `instead_of` this kind |
+| `added_fish` | a spot loads one of Expanded's fish (`kind`: 18 the Manbo, 19 the Opah, 20 the Flap Flap) `instead_of` this kind |
 | `fish_turn` | `fish` (0-5), `kind`, `by`: `spot` (Matataki's waterfall and East Harbor) and `mardan` turn it toward the player, `bait_ward` (the Magical Hammer) away from the hook |
 
 A feature can add its own with `expanded::LogEvent` (`expanded/debug/event_log.hpp`).

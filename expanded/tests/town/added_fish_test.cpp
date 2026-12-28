@@ -1,10 +1,13 @@
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <iterator>
 #include <map>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "editloop3.hpp"
@@ -13,6 +16,7 @@
 #include "expanded/data/added_fish_models.hpp"
 #include "expanded/data/chr_pack.hpp"
 #include "expanded/data/fish_swims.hpp"
+#include "expanded/data/model_parts.hpp"
 #include "expanded/town/added_fish.hpp"
 #include "expanded/town/baits.hpp"
 #include "expanded/town/fishing.hpp"
@@ -28,6 +32,7 @@ namespace fish = expanded::fish;
 
 constexpr int kEastHarbor = 3, kYellowDrops = 7;
 constexpr int kTries = 20000;
+constexpr int kEyeSheetColours = 64;
 
 // How many of kTries fish loaded at the spot at that time are kind.
 int Loaded(int kind, int spot, int time) {
@@ -36,6 +41,28 @@ int Loaded(int kind, int spot, int time) {
         loaded += expanded::AddedFishKind(spot, fish::kBobo, time) == kind;
     }
     return loaded;
+}
+
+// A Hamahama's pack with only its sheet, each texel's colour of so many (few of them in an eye, unless there are 256), and colour n's red n.
+expanded::Bytes HamahamaSheet(int colours = 256) {
+    constexpr int   kSide = 256;
+    expanded::Bytes pixels(kSide * kSide), clut(256 * 4, 0x80), tim(expanded::tim8::kPicture + expanded::tim8::kHeader);
+    for (int i = 0; i < kSide * kSide; i++) {
+        pixels[i] = static_cast<unsigned char>((7 * (i % kSide) + 13 * (i / kSide)) % colours);
+    }
+    for (int i = 0; i < 256; i++) {
+        clut[expanded::tim8::Csm1(i) * 4] = static_cast<unsigned char>(i);
+    }
+    std::ranges::copy(std::string_view("TIM2"), tim.begin());
+    tim[expanded::tim8::kPicture + expanded::tim8::kType] = expanded::tim8::kType8;
+    expanded::Set16(tim, expanded::tim8::kPicture + expanded::tim8::kHeaderSize, expanded::tim8::kHeader);
+    expanded::ImgBank bank{
+        .magic = {'I', 'M', '2', 0}
+    };
+    bank.entries.emplace_back("f14a", expanded::tim8::Build(tim, kSide, kSide, expanded::tim8::Swizzle(pixels, kSide, kSide), clut));
+    std::vector<expanded::ChrRecord> records;
+    records.push_back(expanded::ChrRecord::Make("f14a.img", bank.Build()));
+    return expanded::ChrPack::Build(std::move(records));
 }
 
 double Share(int kind, int spot, int time) {
@@ -60,14 +87,31 @@ TEST(AddedFish, EachComesAtItsSpotAndTimeAlone) {
     expanded::SeedModRandom(1);
     EXPECT_NEAR(Share(fish::kManbo, kEastHarbor, ED_TIME_DAY), 0.05, 0.006);
     EXPECT_NEAR(Share(fish::kOpah, kYellowDrops, ED_TIME_NIGHT), 0.10, 0.008);
+    for (int time : {ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
+        EXPECT_NEAR(Share(fish::kFlapFlap, kEastHarbor, time), 1.0 / 6.0, 0.01) << time;
+    }
     for (const expanded::AddedFish &added : expanded::AddedFishes()) {
         for (int spot = 0; spot <= 8; spot++) {
             for (int time : {ED_TIME_DAY, ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
-                if (spot != added.spot || time != added.time) {
+                if (spot != added.spot || (added.time != expanded::kAnyTime && time != added.time)) {
                     EXPECT_EQ(Loaded(added.kind, spot, time), 0) << added.name << " " << spot << " " << time;
                 }
             }
         }
+    }
+}
+
+// East Harbor's roll is one of five; the Flap Flap takes a sixth of each, so all six come as often.
+TEST(AddedFish, EastHarborsSixEverydayFishComeEquallyOften) {
+    expanded::SeedModRandom(1);
+    std::map<int, int> loaded;
+    for (int i = 0; i < 6 * kTries; i++) {
+        constexpr int kHarbor[] = {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama};
+        loaded[expanded::AddedFishKind(kEastHarbor, kHarbor[i % 5], ED_TIME_NIGHT)]++;
+    }
+    EXPECT_EQ(loaded.size(), 6u);
+    for (const auto &[kind, count] : loaded) {
+        EXPECT_NEAR(count, kTries, kTries * 0.03) << kind;
     }
 }
 
@@ -89,6 +133,15 @@ TEST(AddedFish, TheOpahIsAHundredToTwoHundredAndPaysFortyToEighty) {
     EXPECT_EQ(FishPoints(*opah, opah->max_size), 80);
 }
 
+TEST(AddedFish, TheFlapFlapIsEightyToAHundredAndFortyAndPaysTwentyToFifty) {
+    const FishInfo *flap_flap = GetFishInfo(fish::kFlapFlap);
+    ASSERT_NE(flap_flap, nullptr);
+    EXPECT_EQ(flap_flap->min_size, 8.0f); // tens of cm
+    EXPECT_EQ(flap_flap->max_size, 14.0f);
+    EXPECT_EQ(FishPoints(*flap_flap, flap_flap->min_size), 20);
+    EXPECT_EQ(FishPoints(*flap_flap, flap_flap->max_size), 50);
+}
+
 TEST(AddedFish, TheBaitsTheyLike) {
     ExpectLikes(fish::kManbo, {
                                   {ITEM_GOOEY_PEACH, 1.0f},
@@ -97,6 +150,11 @@ TEST(AddedFish, TheBaitsTheyLike) {
     ExpectLikes(fish::kOpah, {
                                  {ITEM_THROBBING_CHERRY, 1.0f},
                                  {ITEM_CHEESE,           0.5f}
+    });
+    ExpectLikes(fish::kFlapFlap, {
+                                     {ITEM_EVY,         1.0f},
+                                     {ITEM_PETITE_FISH, 0.5f},
+                                     {ITEM_BOMB_NUTS,   0.2f}
     });
 }
 
@@ -126,7 +184,7 @@ TEST(AddedFish, EachPackHasEveryMotion) {
         EXPECT_EQ(expanded::FishSwimFile(GetFishFileName(added.kind)), added.file);
         EXPECT_EQ(builds[i].target, added.file);
 
-        const expanded::ChrPack pack = expanded::ChrPack::Parse(builds[i].build([](std::string_view) { return expanded::Bytes(); }));
+        const expanded::ChrPack pack = expanded::ChrPack::Parse(builds[i].build([](std::string_view) { return HamahamaSheet(kEyeSheetColours); }));
         const std::string       cfg = expanded::ToText(pack.Require("info.cfg").Payload());
         int                     keys = 0;
         for (std::size_t at = cfg.find("KEY\t"); at != std::string::npos; at = cfg.find("KEY\t", at + 1)) {
@@ -138,6 +196,31 @@ TEST(AddedFish, EachPackHasEveryMotion) {
             EXPECT_FALSE(pack.Require(code + part).Payload().empty()) << code << part;
         }
     }
+}
+
+// Our own sheet has a blank ball; the build puts the disc's texels there, half a turn round, and changes nothing else.
+TEST(AddedFish, TheFlapFlapHasTheHamahamasEyes) {
+    const auto sheet = [](const expanded::Bytes &pack, const char *img, const char *name) {
+        return expanded::tim8::Read(expanded::ImgBank::Parse(expanded::ChrPack::Parse(pack).Require(img).Payload()).Block(name), true);
+    };
+    const auto red = [](const expanded::tim8::Picture &picture, int x, int y) {
+        return static_cast<int>(picture.clut[expanded::tim8::Csm1(picture.pixels[y * picture.width + x]) * 4]);
+    };
+    const expanded::Bytes            own = HamahamaSheet(kEyeSheetColours);
+    std::vector<expanded::DataBuild> builds = expanded::AddedFishBuilds();
+    const auto                       build = std::ranges::find(builds, std::string(expanded::kFlapFlapFile), &expanded::DataBuild::target);
+    ASSERT_NE(build, builds.end());
+    EXPECT_EQ(build->sources, std::vector<std::string>{expanded::kHamahamaModel});
+    const expanded::Bytes built = build->build([&](std::string_view) { return own; });
+    const auto            eye = sheet(built, "f21a.img", "f21a"), hamahama = sheet(own, "f14a.img", "f14a");
+    for (int dy : {-16, -7, 0, 13}) {
+        for (int dx : {-18, 0, 5, 19}) {
+            EXPECT_EQ(red(eye, 158 + dx, 201 + dy), red(hamahama, 47 - dx, 48 - dy)) << dx << " " << dy;
+        }
+    }
+    // Built again on what it made, the same comes out; and an eye of too many colours is refused.
+    EXPECT_EQ(expanded::WithHamahamaEye(built, own), built);
+    EXPECT_THROW(expanded::WithHamahamaEye(built, HamahamaSheet()), std::runtime_error);
 }
 
 TEST(AddedFish, EastHarborsWaterReachesWhereACastLands) {
@@ -158,4 +241,9 @@ TEST(AddedFish, TheManboDriftsOnItsSideWhenSummoned) {
 TEST(AddedFish, TheOpahSwimsAtOneAndAHalfTimesThePaceWhenSummoned) {
     EXPECT_EQ(expanded::FishSwimPace(fish::kOpah), 1.5f);
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kOpah, 20.0f), 80.0f / expanded::kFishPointsPerTime, 1e-4f);
+}
+
+TEST(AddedFish, TheFlapFlapSwimsAtTheUsualPaceWhenSummoned) {
+    EXPECT_EQ(expanded::FishSwimPace(fish::kFlapFlap), 1.0f);
+    EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kFlapFlap, 14.0f), 50.0f / expanded::kFishPointsPerTime, 1e-4f);
 }

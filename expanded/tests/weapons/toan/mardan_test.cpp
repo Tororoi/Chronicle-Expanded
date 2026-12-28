@@ -131,6 +131,16 @@ TEST_F(Mardan, TheSecondRollLeavesGarayansAndEmptySlots) {
     EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(3, 1)));
 }
 
+// The Flap Flap is one of East Harbor's everyday fish; the Manbo and the Opah are finds of their own, which a Garayan does not take.
+TEST_F(Mardan, TheSecondRollTakesTheFlapFlapButNotTheRareAddedFish) {
+    Own(ITEM_WEAPON_ARISE_MARDAN);
+    for (int i = 0; i < 200; i++) {
+        EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(expanded::fish::kFlapFlap, 1)));
+        EXPECT_EQ(expanded::FishKind(expanded::fish::kManbo, 1), expanded::fish::kManbo);
+        EXPECT_EQ(expanded::FishKind(expanded::fish::kOpah, 1), expanded::fish::kOpah);
+    }
+}
+
 TEST_F(Mardan, AGarayanFromTheRollIsSizedAsTheGameSizesIt) {
     Own(ITEM_WEAPON_MARDAN_TWEI);
     auto fish = std::make_unique<CFish>();

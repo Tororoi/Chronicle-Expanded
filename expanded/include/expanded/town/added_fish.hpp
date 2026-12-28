@@ -7,13 +7,16 @@
 
 namespace expanded {
 
-// The fish Expanded adds to the game's, each at one spot at one time of day: the Manbo, an ocean sunfish, at East Harbor
-// on an afternoon, and the Opah, a moonfish, at Yellow Drops at night. Each one's model is a pack of its own
+// The fish Expanded adds to the game's, each at one spot: the Manbo, an ocean sunfish, at East Harbor on an afternoon; the
+// Opah, a moonfish, at Yellow Drops at night; and the Flap Flap, a cownose ray, one of East Harbor's everyday fish, as
+// often as each of the other five. Each one's model is a pack of its own
 // (data/added_fish_models.hpp) with the angling's motions and the swims of the Mardan swords' summon.
+inline constexpr int kAnyTime = -1; // of day
+
 struct AddedFish {
     int         kind;         // fish_kinds.hpp's
     int         spot;         // FishingLoadFish's
-    int         time;         // EdGetTime's
+    int         time;         // EdGetTime's, or kAnyTime
     int         one_in;       // each fish the spot loads at that time is one of these one time in this
     int         name_message; // its name's number, which message windows insert
     const char *name_key;     // in the language files

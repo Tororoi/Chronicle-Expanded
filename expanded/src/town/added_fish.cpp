@@ -44,6 +44,16 @@ constexpr AddedFish kAddedFishes[] = {
      "Opah",
      kOpahFile,
      {17.7f, 10.0f, 20.0f, 40, 80, {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}  },
+    // One in six, which leaves the harbor's other five a sixth each; the Evy, half as well the Petite Fish, a little the Bomb Nuts.
+    {fish::kFlapFlap,
+     kEastHarbor,
+     kAnyTime,
+     6,
+     kFlapFlapNameMessage,
+     "expanded.fish.flap_flap",
+     "Flap Flap",
+     kFlapFlapFile,
+     {20.95f, 8.0f, 14.0f, 20, 50, {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f}}  },
 };
 
 const AddedFish *Added(int kind) {
@@ -72,7 +82,7 @@ std::span<const AddedFish> AddedFishes() {
 
 int AddedFishKind(int spot, int kind, int time) {
     for (const AddedFish &fish : kAddedFishes) {
-        if (spot == fish.spot && time == fish.time && ModRoll(fish.one_in) == 0) {
+        if (spot == fish.spot && (fish.time == kAnyTime || time == fish.time) && ModRoll(fish.one_in) == 0) {
             LogEvent("added_fish", std::format("\"kind\":{},\"instead_of\":{}", fish.kind, kind));
             return fish.kind;
         }
