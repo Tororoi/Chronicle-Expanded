@@ -273,13 +273,14 @@ void FishStep() {
 }
 
 void FishSpotLight(const CCharacter &character, float *ambient) {
-    if (spot_now != kYellowDropsSpot || Fish == nullptr) {
+    const bool shapes = spot_now == kYellowDropsSpot;
+    if ((!shapes && spot_now != kBrownbooSpot) || Fish == nullptr) {
         return;
     }
     if (std::ranges::any_of(std::span(Fish, kFishSlots),
-                            [&](const CFish &fish) { return &character == &fish.model || &character == &fish.angle_model; })) {
+                            [&](const CFish &fish) { return &character == &fish.angle_model || (shapes && &character == &fish.model); })) {
         for (int c = 0; c < 3; c++) {
-            ambient[c] += kYellowDropsGlow;
+            ambient[c] += shapes ? kYellowDropsGlow : kBrownbooGlow;
         }
     }
 }
