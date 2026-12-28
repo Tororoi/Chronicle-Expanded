@@ -149,11 +149,11 @@ struct Pool {
 };
 
 constexpr Pool kPools[] = {
-    {FishPlace::NORUNE,      {fish::kNiler, fish::kGummy, fish::kNonky, fish::kGobbler, kNone, kNone}                       },
-    {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone, kNone}               },
-    {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan, kNone}},
-    {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama, fish::kFlapFlap}      },
-    {FishPlace::OASIS,       {fish::kDen, fish::kHeela, fish::kPupfish, fish::kMardanGarayan, fish::kBaronGarayan, kNone}   },
+    {FishPlace::NORUNE,      {fish::kNiler, fish::kGummy, fish::kNonky, fish::kGobbler, kNone, kNone}                             },
+    {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone, kNone}                     },
+    {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan, kNone}      },
+    {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama, fish::kFlapFlap}            },
+    {FishPlace::OASIS,       {fish::kDen, fish::kHeela, fish::kGobbler, fish::kPupfish, fish::kMardanGarayan, fish::kBaronGarayan}},
 };
 
 bool Garayan(int kind) {

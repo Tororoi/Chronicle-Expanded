@@ -2,9 +2,12 @@
 
 #include <array>
 #include <cstdlib>
+#include <map>
 #include <vector>
 
+#include "editloop3.hpp"
 #include "expanded/core/random.hpp"
+#include "expanded/town/added_fish.hpp"
 #include "expanded/town/fish_kinds.hpp"
 #include "expanded/town/fishing.hpp"
 #include "fish.hpp"
@@ -26,7 +29,7 @@ const std::array<std::vector<int>, kSpots> kRetailPools = {
 std::vector<int> Pool(int spot) {
     std::vector<int> pool;
     for (int kind : kRetailPools[spot]) {
-        pool.push_back(expanded::PoolFish(spot, kind));
+        pool.push_back(expanded::PoolFish(spot, kind, ED_TIME_DAY));
     }
     return pool;
 }
@@ -71,20 +74,30 @@ TEST(FishPools, EastHarborHasGobblersForPiccolies) {
     EXPECT_EQ(Pool(expanded::kEastHarbor), (std::vector<int>{0, 3, 1, 12, 13}));
 }
 
-// The game rolls 40 Negies to 30 Dens and 30 Heelas there.
-TEST(FishPools, TheOasisHasNoNegiesAndAsManyDensAsHeelas) {
+// In every hundred, with the Pupfish's ten; whichever normal fish the game drew.
+TEST(FishPools, TheOasisHasGobblersPupfishAndDensAndHeelasByTheTimeOfDay) {
+    namespace fish = expanded::fish;
     expanded::SeedModRandom(1);
-    constexpr int kTries = 20000;
-    int           dens = 0, heelas = 0;
-    for (int i = 0; i < kTries; i++) {
-        const int roll = i % 100, kind = roll < 40 ? expanded::fish::kNegie : roll < 70 ? expanded::fish::kDen
-                                                                                        : expanded::fish::kHeela;
-        const int loaded = expanded::PoolFish(expanded::kMuskaLackaOasis, kind);
-        dens += loaded == expanded::fish::kDen;
-        heelas += loaded == expanded::fish::kHeela;
+    constexpr int                           kTries = 40000;
+    const std::map<int, std::map<int, int>> kShares = {
+        {ED_TIME_MORNING, {{fish::kGobbler, 30}, {fish::kDen, 30}, {fish::kHeela, 30}, {fish::kPupfish, 10}}},
+        {ED_TIME_DAY,     {{fish::kGobbler, 30}, {fish::kDen, 20}, {fish::kHeela, 40}, {fish::kPupfish, 10}}},
+        {ED_TIME_EVENING, {{fish::kGobbler, 30}, {fish::kDen, 30}, {fish::kHeela, 30}, {fish::kPupfish, 10}}},
+        {ED_TIME_NIGHT,   {{fish::kGobbler, 30}, {fish::kDen, 40}, {fish::kHeela, 20}, {fish::kPupfish, 10}}},
+    };
+    for (const auto &[time, shares] : kShares) {
+        for (int drawn : {fish::kNegie, fish::kDen, fish::kHeela}) {
+            std::map<int, int> loaded;
+            for (int i = 0; i < kTries; i++) {
+                const int kind = expanded::PoolFish(expanded::kMuskaLackaOasis, drawn, time);
+                loaded[expanded::AddedFishKind(expanded::kMuskaLackaOasis, kind, time)]++;
+            }
+            EXPECT_EQ(loaded.size(), shares.size());
+            for (const auto &[kind, share] : shares) {
+                EXPECT_NEAR(100.0 * loaded[kind] / kTries, share, 1.0) << time << " " << drawn << " " << kind;
+            }
+        }
     }
-    EXPECT_EQ(dens + heelas, kTries);
-    EXPECT_NEAR(dens, kTries / 2, 300);
 }
 
 TEST(FishPools, EveryOtherFishIsTheGames) {
@@ -92,9 +105,9 @@ TEST(FishPools, EveryOtherFishIsTheGames) {
         for (int kind = -1; kind < kFishKinds; kind++) {
             const bool traded = (spot == expanded::kMatatakiWaterfall && kind == expanded::fish::kGummy) ||
                                 (spot == expanded::kEastHarbor && kind == expanded::fish::kPiccoly) ||
-                                (spot == expanded::kMuskaLackaOasis && kind == expanded::fish::kNegie);
+                                (spot == expanded::kMuskaLackaOasis && kind >= expanded::fish::kNegie && kind <= expanded::fish::kHeela);
             if (!traded) {
-                EXPECT_EQ(expanded::PoolFish(spot, kind), kind) << spot << " " << kind;
+                EXPECT_EQ(expanded::PoolFish(spot, kind, ED_TIME_NIGHT), kind) << spot << " " << kind;
             }
         }
     }

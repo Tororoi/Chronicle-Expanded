@@ -1,6 +1,7 @@
 #include "expanded/town/fishing.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -18,6 +19,7 @@
 #include "ebattle.hpp"
 #include "edit.hpp"
 #include "editloop.hpp"
+#include "editloop3.hpp"
 #include "expanded/core/menu_text.hpp"
 #include "expanded/core/random.hpp"
 #include "expanded/data/fishing_spots.hpp"
@@ -294,16 +296,42 @@ float BaitAffinity(const FishInfo &info, int bait) {
                                                       : ExtraBaitAffinity(FishKindOf(info), bait));
 }
 
-int PoolFish(int spot, int kind) {
+namespace {
+
+// The oasis's normal fish in every hundred, by the time of day, with the Pupfish's ten (added_fish.cpp) left out: this
+// many Gobblers and Dens, and Heelas for the rest.
+constexpr int kOasisFish = 90, kOasisGobblers = 30;
+
+int OasisDens(int time) {
+    switch (time) {
+        case ED_TIME_NIGHT:
+            return 40;
+        case ED_TIME_DAY:
+            return 20;
+        default:
+            return 30;
+    }
+}
+
+int OasisFish(int time) {
+    const int roll = ModRoll(kOasisFish);
+    if (roll < kOasisGobblers) {
+        return fish::kGobbler;
+    }
+    return roll < kOasisGobblers + OasisDens(time) ? fish::kDen : fish::kHeela;
+}
+
+} // namespace
+
+int PoolFish(int spot, int kind, int time) {
     if (spot == kMatatakiWaterfall && kind == fish::kGummy) {
         return fish::kNiler;
     }
     if (spot == kEastHarbor && kind == fish::kPiccoly) {
         return fish::kGobbler;
     }
-    // The Negie is Yellow Drops' alone: the oasis's other two share its place, as evenly as the game rolls them.
-    if (spot == kMuskaLackaOasis && kind == fish::kNegie) {
-        return ModRoll(2) == 0 ? fish::kDen : fish::kHeela;
+    if (spot == kMuskaLackaOasis && std::ranges::contains(std::array{fish::kNegie, fish::kDen, fish::kHeela}, kind)) {
+        return OasisFish(time);
     }
     return kind;
 }
