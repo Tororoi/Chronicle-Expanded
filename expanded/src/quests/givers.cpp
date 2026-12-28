@@ -15,9 +15,9 @@ namespace expanded {
 
 namespace {
 
-constexpr int kNoticeFrames = 240;
-
 std::string notice;
+std::string waiting; // QuestNoticeLater's
+int         waiting_frames = 0;
 
 std::optional<std::string> NoticeLine() {
     return notice.empty() ? std::nullopt : std::optional<std::string>(notice);
@@ -45,11 +45,22 @@ void LogQuest(const dc::quest::Context &ctx) {
     }
 }
 
-void QuestNotice(std::string text) {
+void QuestNotice(std::string text, int frames, bool top) {
     notice = std::move(text);
     // The window needs the system message bank, which a test has not loaded.
     if (SystemMessageWindow().buff != nullptr) {
-        SetSystemMes(kQuestNoticeMessage, kNoticeFrames, MES_POS_BOTTOM, 0, nullptr, nullptr);
+        SetSystemMes(kQuestNoticeMessage, frames, top ? MES_POS_TOP : MES_POS_BOTTOM, 0, nullptr, nullptr);
+    }
+}
+
+void QuestNoticeLater(std::string text, int frames) {
+    waiting = std::move(text);
+    waiting_frames = frames;
+}
+
+void QuestNoticeStep(bool free, bool fishing) {
+    if (free && !waiting.empty()) {
+        QuestNotice(std::exchange(waiting, {}), waiting_frames, fishing);
     }
 }
 

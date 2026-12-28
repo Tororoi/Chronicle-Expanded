@@ -47,6 +47,7 @@
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/core/menu_text.hpp"
 #include "expanded/enemies/steve.hpp"
+#include "expanded/town/ally_name.hpp"
 #endif
 
 namespace dc::game {
@@ -863,6 +864,15 @@ s16 *SetAndGetNameRegistTbl(int chara) {
     return NameRegistTbl[chara];
 }
 
+// The party member whose name message mes_no shows for chara's.
+int Named([[maybe_unused]] const ClsMes &mes, [[maybe_unused]] int mes_no, int chara) {
+#ifdef CHRONICLE_EXPANDED
+    return expanded::NamedInTalk(mes, mes_no, chara);
+#else
+    return chara;
+#endif
+}
+
 } // namespace
 
 void ClsMes::MakeMesWinTbl_value(int *x, int *y) {
@@ -1256,7 +1266,7 @@ int ClsMes::MakeMesWinTbl(int mes_no) {
                 } else if (code >= -0x700 && code < -0x600) {
                     x += code + 0x700;
                 } else if (code >= -0x506 && code < -0x500) {
-                    const s16 *name = SetAndGetNameRegistTbl(code + 0x506);
+                    const s16 *name = SetAndGetNameRegistTbl(Named(*this, mes_no, code + 0x506));
 
                     if (name != nullptr) {
                         int name_code = *name;
@@ -1406,7 +1416,7 @@ void ClsMes::NeedMesWinWH(int mes_no, int *out) {
                 } else if (code == -0x405 || code == -0x404 || code == -0x403 || code == -0x402 || code == -0x411 || code == -0x410 || code == -0x40F || code == -0x40E) {
                     NeedMesWinWH_sub(len, max_len, width, max_width, this->char_width, this->GetMesLen_system(code));
                 } else if (code >= -0x506 && code < -0x500) {
-                    NeedMesWinWH_sub(len, max_len, width, max_width, this->char_width, this->GetNameLen(code + 0x506));
+                    NeedMesWinWH_sub(len, max_len, width, max_width, this->char_width, this->GetNameLen(Named(*this, mes_no, code + 0x506)));
                 } else if (code >= -0x300 && code < -0x251) {
                     // Reads the whole first word of the entry, not just its s16 width.
                     int cells = 0;

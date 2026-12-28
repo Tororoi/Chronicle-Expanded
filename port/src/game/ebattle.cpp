@@ -46,6 +46,7 @@
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/debug/event_log.hpp"
 #include "expanded/quests/fishing_quests.hpp"
+#include "expanded/quests/sunfish.hpp"
 #include "expanded/town/ally.hpp"
 #include "expanded/town/camera.hpp"
 #include "expanded/town/fishing.hpp"
@@ -2461,6 +2462,7 @@ void EdMoveChara() {
 #ifdef CHRONICLE_EXPANDED
                                 expanded::EventLogCaught(fish_kind, size, fish_points);
                                 expanded::FishingQuestCatch(fish_kind, size, expanded::FishingSpotNow());
+                                expanded::SunfishCatch(fish_kind);
 #endif
                                 fishing_mes++;
                                 EditMes1.mes_no[0] = GetFishMsgNo(fish_kind);

@@ -26,6 +26,7 @@
 #include "expanded/data/queens_canal.hpp"
 #include "expanded/debug/event_log.hpp"
 #include "expanded/town/ally.hpp"
+#include "expanded/town/ally_name.hpp"
 #include "expanded/town/baits.hpp"
 #include "expanded/town/fish_kinds.hpp"
 #include "expanded/town/fish_steering.hpp"
@@ -370,7 +371,7 @@ std::optional<std::string> OnlyToanText(std::string_view) {
     if (!AllyKeptFromFishing()) {
         return std::nullopt;
     }
-    return LocalizeText(kOnlyToanKey, "Only {name1} is able to fish here.");
+    return NamingToan(LocalizeText(kOnlyToanKey, "Only {name1} is able to fish here."));
 }
 
 [[maybe_unused]] const bool kOnlyToanRegistered = (SetEventMessage(kNoPoleMessage, OnlyToanText), true);

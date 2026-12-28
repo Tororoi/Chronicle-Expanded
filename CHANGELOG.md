@@ -512,6 +512,7 @@ Blessing Gun → Skunk ★
   - This applies between towns (also Yellow Drops and the Moon Factory), into and out of dungeons, and after you load the save.
   - A cutscene changes the character to Toan, and he then stays the one that you play.
   - A dungeon floor that limits who can fight still selects the character there.
+- When you talk as an ally, the people of the towns use the name of that ally, not the name of Toan. Lines about Toan do not change.
 - Each ally uses ladders in a different way. Xiao leaps, Goro hops, Ruby floats and Osmond flies. Ungaga refuses.
 - When Xiao stands still in town, her cat sits. It gets up when she moves.
 - All allies can go into the submarine at East Harbor. Xiao, Goro and Osmond leap in, as they do down ladders. Ruby and Ungaga jump in as Toan does.
@@ -623,6 +624,10 @@ Blessing Gun → Skunk ★
   - Ledan's puzzle pays a Magical Crystal. Put the 4 items that the people of Blue Terra needed, in order, in the first 4 slots of your bag, and show him.
   - Samba's challenge pays a Map. As Toan, with only the Dagger, clear the back floor of Moon Sea floor 7. Its healing springs are dry. If you use a different member or weapon, or throw an item, the attempt ends.
   - While you carry the Map, each floor shows its map from the start. While you carry the Magical Crystal, each floor shows its monsters. The Maps and Magical Crystals of the floors become other items.
+- After you give Marnia (Yellow Drops) the Clay Doll and get her Sun, she has a quest about a giant fish that looks like the sun.
+  - Ask Pike (Norune) about it. He tells you to catch a Manbo. You can also ask Ruty (Queens), but he does not know.
+  - Catch a Manbo and tell Marnia. After that, the fishing prize exchange has the Sun for 500 FP.
+  - A window shows each new task when the conversation or the catch is over.
 - The journal has a Quests page after Miracle Chests. For each current quest, it shows who gave it and where they are, what it asks and your progress. It also shows when a quest is complete and its giver waits for you.
 
 ## Developer tools

@@ -61,7 +61,9 @@ TEST_F(YellowDropsQuests, TheChallengeIsTakenThenRewardedOnceCleared) {
     EXPECT_NE(said.find("true strength"), std::string::npos) << said;
     EXPECT_TRUE(ChallengeOn());
 
-    Ask(kSamba, "About the quest.");
+    // Toan's name itself, not the player's ({name1}), who may be an ally.
+    const std::string still = Ask(kSamba, "About the quest.");
+    EXPECT_NE(still.find("as Toan"), std::string::npos) << still;
     EXPECT_EQ(game.ItemCount(ITEM_MAP), 0);
 
     dc::quest::Act("yd_map", [](dc::quest::Context &ctx) { ctx.SetStage("cleared"); });

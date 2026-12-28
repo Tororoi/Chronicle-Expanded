@@ -92,6 +92,7 @@
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/debug/event_log.hpp"
 #include "expanded/debug/stage.hpp"
+#include "expanded/quests/givers.hpp"
 #include "expanded/town/ally.hpp"
 #include "expanded/town/camera.hpp"
 #include "expanded/town/fishing.hpp"
@@ -2783,6 +2784,10 @@ void EditMainDraw() {
             MonsterNameMake(-1);
         }
 
+#ifdef CHRONICLE_EXPANDED
+        const bool fishing = GameMode == ED_MODE_FISHING;
+        expanded::QuestNoticeStep(GameMode == ED_MODE_WALK || (fishing && chara_fishing != ED_FISHING_RESULT && chara_fishing != ED_FISHING_FINISH), fishing);
+#endif
         EdSystemMesStep();
         EdSystemMesDraw();
 #ifdef CHRONICLE_EXPANDED
