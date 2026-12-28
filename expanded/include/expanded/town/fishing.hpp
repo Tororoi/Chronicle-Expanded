@@ -55,8 +55,8 @@ float BaitNoticeRadius(int item_no, float radius);
 // weapons' passives change it.
 float BaitAffinity(const FishInfo &info, int bait);
 
-// The kind of a fish FishingLoadFish puts in spot, the game's drawn kind: the Matataki waterfall's Gummy is a Niler and
-// East Harbor's Piccoly a Gobbler.
+// The kind of a fish FishingLoadFish puts in spot, the game's drawn kind: the Matataki waterfall's Gummy is a Niler,
+// East Harbor's Piccoly a Gobbler, and the oasis's Negie a Den or a Heela, as often.
 int PoolFish(int spot, int kind);
 
 // The info LoadFish copies from fish_info for a fish of kind: a Piccoly likes only the Mellow Banana, fully.

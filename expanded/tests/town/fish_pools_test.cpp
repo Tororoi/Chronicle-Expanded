@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <vector>
 
+#include "expanded/core/random.hpp"
 #include "expanded/town/fish_kinds.hpp"
 #include "expanded/town/fishing.hpp"
 #include "fish.hpp"
@@ -70,11 +71,28 @@ TEST(FishPools, EastHarborHasGobblersForPiccolies) {
     EXPECT_EQ(Pool(expanded::kEastHarbor), (std::vector<int>{0, 3, 1, 12, 13}));
 }
 
+// The game rolls 40 Negies to 30 Dens and 30 Heelas there.
+TEST(FishPools, TheOasisHasNoNegiesAndAsManyDensAsHeelas) {
+    expanded::SeedModRandom(1);
+    constexpr int kTries = 20000;
+    int           dens = 0, heelas = 0;
+    for (int i = 0; i < kTries; i++) {
+        const int roll = i % 100, kind = roll < 40 ? expanded::fish::kNegie : roll < 70 ? expanded::fish::kDen
+                                                                                        : expanded::fish::kHeela;
+        const int loaded = expanded::PoolFish(expanded::kMuskaLackaOasis, kind);
+        dens += loaded == expanded::fish::kDen;
+        heelas += loaded == expanded::fish::kHeela;
+    }
+    EXPECT_EQ(dens + heelas, kTries);
+    EXPECT_NEAR(dens, kTries / 2, 300);
+}
+
 TEST(FishPools, EveryOtherFishIsTheGames) {
     for (int spot = 0; spot < kSpots + 3; spot++) {
         for (int kind = -1; kind < kFishKinds; kind++) {
             const bool traded = (spot == expanded::kMatatakiWaterfall && kind == expanded::fish::kGummy) ||
-                                (spot == expanded::kEastHarbor && kind == expanded::fish::kPiccoly);
+                                (spot == expanded::kEastHarbor && kind == expanded::fish::kPiccoly) ||
+                                (spot == expanded::kMuskaLackaOasis && kind == expanded::fish::kNegie);
             if (!traded) {
                 EXPECT_EQ(expanded::PoolFish(spot, kind), kind) << spot << " " << kind;
             }

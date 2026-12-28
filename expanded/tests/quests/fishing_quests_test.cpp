@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <string>
 
 #include "expanded/data/fishing_spots.hpp"
@@ -111,6 +112,21 @@ TEST_F(FishingQuests, PaosMatatakiQuestsTakeEitherWater) {
     Count(Pao(), fish::kNonky, FishPlace::WATERFALL, 2);
     FishingQuestCatch(fish::kNonky, 50, kPeanutPond);
     EXPECT_EQ(Var(Pao().quest, "left"), 2);
+}
+
+// Negies have left the oasis: a quest a save holds for them there wants Dens, everywhere it shows.
+TEST_F(FishingQuests, AnOldQuestForNegiesAtTheOasisTakesDens) {
+    const auto devia = std::ranges::find(FishingGivers(), FishPlace::OASIS, &FishingGiver::waters);
+    ASSERT_NE(devia, FishingGivers().end());
+    Count(*devia, fish::kNegie, FishPlace::OASIS, 2);
+    FishingQuest quest;
+    ASSERT_TRUE(FishingQuestOf(*devia, quest));
+    EXPECT_EQ(quest.fish, fish::kDen);
+    FishingQuestCatch(fish::kHeela, 90, kMuskaLackaOasis);
+    EXPECT_EQ(Var(devia->quest, "left"), 2);
+    FishingQuestCatch(fish::kDen, 90, kMuskaLackaOasis);
+    FishingQuestCatch(fish::kDen, 90, kMuskaLackaOasis);
+    EXPECT_EQ(Stage(devia->quest), "complete");
 }
 
 TEST_F(FishingQuests, AGarayanIsAskedForAlone) {

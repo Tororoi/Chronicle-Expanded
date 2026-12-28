@@ -139,9 +139,10 @@ constexpr FishName kFishNames[] = {
     {fish::kDen,           {.key = "expanded.quest.fish.den", .english = "Dens"}                     },
     {fish::kHeela,         {.key = "expanded.quest.fish.heela", .english = "Heelas"}                 },
     {fish::kFlapFlap,      {.key = "expanded.quest.fish.flap_flap", .english = "Flap Flaps"}         },
+    {fish::kPupfish,       {.key = "expanded.quest.fish.pupfish", .english = "Pupfish"}              },
 };
 
-// The kinds a count quest picks from, waters by waters (the game's pools, with Expanded's changes: PoolFish and the Flap Flap).
+// The kinds a count quest picks from, waters by waters (the game's pools, with Expanded's changes: PoolFish, the Flap Flap and the Pupfish).
 struct Pool {
     FishPlace          place;
     std::array<int, 6> fish; // kNone past the last
@@ -152,7 +153,7 @@ constexpr Pool kPools[] = {
     {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone, kNone}               },
     {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan, kNone}},
     {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama, fish::kFlapFlap}      },
-    {FishPlace::OASIS,       {fish::kNegie, fish::kDen, fish::kHeela, fish::kMardanGarayan, fish::kBaronGarayan, kNone}     },
+    {FishPlace::OASIS,       {fish::kDen, fish::kHeela, fish::kPupfish, fish::kMardanGarayan, fish::kBaronGarayan, kNone}   },
 };
 
 bool Garayan(int kind) {
@@ -208,12 +209,21 @@ void RollCount(const FishingGiver &giver, int &kind, FishPlace &place) {
     }
 }
 
+// The kind a count quest wants. Negies have left the oasis: a quest set there before, for them, takes Dens instead.
+int Wanted(int kind, FishPlace place) {
+    return kind == fish::kNegie && place == FishPlace::OASIS ? fish::kDen : kind;
+}
+
+int Wanted(const Context &ctx) {
+    return Wanted(ctx.Var("fish"), static_cast<FishPlace>(ctx.Var("place")));
+}
+
 std::string Task(const Context &ctx, Text count, Text size) {
     const std::string place = QuestFishPlace(static_cast<FishPlace>(ctx.Var("place")));
     if (ctx.Var("size") != 0) {
         return LocalizeFormat(QuestText(size), {std::to_string(ctx.Var("least")), std::to_string(ctx.Var("most")), place});
     }
-    return LocalizeFormat(QuestText(count), {std::to_string(ctx.Var("left")), QuestFishName(ctx.Var("fish")), place});
+    return LocalizeFormat(QuestText(count), {std::to_string(ctx.Var("left")), QuestFishName(Wanted(ctx)), place});
 }
 
 // Sam's word of the special reward, while it is still to come.
@@ -335,7 +345,7 @@ void FishingQuestCatch(int fish_kind, int size, int spot) {
                     return;
                 }
                 ctx.SetVar("left", 0);
-            } else if (fish_kind == ctx.Var("fish")) {
+            } else if (fish_kind == Wanted(ctx)) {
                 ctx.SetVar("left", std::max(ctx.Var("left") - 1, 0));
             } else {
                 return;
@@ -368,12 +378,12 @@ bool FishingQuestOf(const FishingGiver &giver, FishingQuest &quest) {
         return it == progress->vars.end() ? 0 : it->second;
     };
     quest.size = var("size") != 0;
-    quest.fish = var("fish");
     quest.left = var("left");
     quest.total = var("total");
     quest.least = var("least");
     quest.most = var("most");
     quest.place = static_cast<FishPlace>(var("place"));
+    quest.fish = Wanted(var("fish"), quest.place);
     quest.complete = progress->stage == "complete";
     return true;
 }

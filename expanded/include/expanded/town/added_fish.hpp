@@ -8,8 +8,8 @@
 namespace expanded {
 
 // The fish Expanded adds to the game's, each at one spot: the Manbo, an ocean sunfish, at East Harbor on an afternoon; the
-// Opah, a moonfish, at Yellow Drops at night; and the Flap Flap, a cownose ray, one of East Harbor's everyday fish, as
-// often as each of the other five. Each one's model is a pack of its own
+// Opah, a moonfish, at Yellow Drops at night; the Flap Flap, a cownose ray, one of East Harbor's everyday fish, as
+// often as each of the other five; and the Pupfish, a small desert fish, one in ten at Muska Lacka's oasis. Each one's model is a pack of its own
 // (data/added_fish_models.hpp) with the angling's motions and the swims of the Mardan swords' summon.
 inline constexpr int kAnyTime = -1; // of day
 
@@ -27,7 +27,7 @@ struct AddedFish {
 
 std::span<const AddedFish> AddedFishes();
 
-// The kind of a fish loaded as kind at FishingLoadFish's spot, at the time of day (EdGetTime's).
+// The kind of a fish loaded as kind at FishingLoadFish's spot, at the time of day (EdGetTime's). None takes a Garayan's place.
 int AddedFishKind(int spot, int kind, int time);
 
 // Hooks: a kind's attributes, model and name (a number message windows insert) where the game's tables end: null, null and 0 for a

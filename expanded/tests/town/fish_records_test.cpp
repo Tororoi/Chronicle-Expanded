@@ -83,9 +83,10 @@ TEST_F(FishRecords, ARecordGrantsNothingBelowTheLargestOneAtItAndTheMostAtTheTop
         // Every centimetre of the top tenth of the range counts, the last a fifth of the most; its foot is half the most.
         EXPECT_NEAR(expanded::RecordMagic(kind, top) - expanded::RecordMagic(kind, top - 1), most / 5.0, 1.0) << kind;
         const int foot = top - static_cast<int>(std::lround(expanded::kRecordTopShare * (top - largest)));
+        // but for a long kind, whose top tenth has more centimetres than its share there has points.
+        const bool each = top - foot - 1 <= (1.0 - expanded::kRecordLastShare - expanded::kRecordTopMagicShare) * most;
         for (int cm = foot + 1; cm <= top; cm++) {
-            // but for the Manbo, whose top tenth has more centimetres than its share there has points.
-            EXPECT_GE(expanded::RecordMagic(kind, cm) - expanded::RecordMagic(kind, cm - 1), kind == expanded::fish::kManbo ? 0 : 1) << kind << " " << cm;
+            EXPECT_GE(expanded::RecordMagic(kind, cm) - expanded::RecordMagic(kind, cm - 1), each ? 1 : 0) << kind << " " << cm;
         }
         EXPECT_NEAR(expanded::RecordMagic(kind, foot), most / 2.0, 1.0) << kind;
         EXPECT_EQ(expanded::RecordMagic(kind, top), most) << kind;
