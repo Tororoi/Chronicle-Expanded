@@ -41,7 +41,7 @@ constexpr Text kPikeTells = {.key = "expanded.quest.sunfish.pike",
                                         "Go catch a Manbo and then you can tell your friend all about them from first "
                                         "hand experience!"};
 constexpr Text kRutyShrugs = {.key = "expanded.quest.sunfish.ruty",
-                              .english = "Sorry kid, I've got no idea what you're talking about."};
+                              .english = "Sorry {name1}, I've got no idea what you're talking about."};
 constexpr Text kAskBait = {.key = "expanded.quest.sunfish.ask_bait", .english = "What bait do Manbos like?"};
 constexpr Text kPikeOnBait = {.key = "expanded.quest.sunfish.bait",
                               .english = "What bait do they like? Sorry, I've got no idea. I've never actually caught one "

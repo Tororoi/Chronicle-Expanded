@@ -185,7 +185,7 @@
     "expanded.quest.sunfish.thanks": "¡Vaya! Así que así son los peces de Terra. Nunca me habría imaginado un pez tan raro.{page}He encontrado más gemas de sol, así que en honor del gran pez sol las añadiré a la tienda de pesca.",
     "expanded.quest.sunfish.ask_sun": "¿Hay algún pez como el sol?",
     "expanded.quest.sunfish.pike": "No hay ningún pez que se parezca al sol. ¿No estarás pensando en un Manbo?{page}En realidad no se parecen al sol, pero algunos pueblos los llaman peces sol porque en los días soleados se tumban de lado en la superficie del agua para tomar la luz.{page}Es un buen desafío para alguien a quien le apasiona tanto la pesca.{page}¡Ve a pescar un Manbo y así podrás contarlo todo por experiencia propia!",
-    "expanded.quest.sunfish.ruty": "Lo siento, chico, no tengo ni idea de qué me hablas.",
+    "expanded.quest.sunfish.ruty": "Lo siento, {name1}, no tengo ni idea de qué me hablas.",
     "expanded.quest.sunfish.ask_bait": "¿Qué cebo les gusta a los Manbos?",
     "expanded.quest.sunfish.bait": "¿Que qué cebo les gusta? Lo siento, ni idea. Yo nunca he pescado ninguno.{page}He oído que comen medusas, así que no sé cómo se atrae a un pez que come cosas tan pringosas.",
     "expanded.quest.sunfish.task.find": "Pesca un pez sol gigante, sea lo que sea eso.\nQuizá alguien que pesque sepa qué significa.",

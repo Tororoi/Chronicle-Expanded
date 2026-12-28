@@ -185,7 +185,7 @@
     "expanded.quest.sunfish.thanks": "Ouah ! Alors c'est comme ça, les poissons de Terra. Je n'aurais jamais imaginé un poisson aussi étrange.{page}J'ai trouvé d'autres pierres de soleil. En l'honneur du grand poisson-soleil, je vais les ajouter au stock de la boutique de pêche.",
     "expanded.quest.sunfish.ask_sun": "Y a-t-il un poisson comme le soleil ?",
     "expanded.quest.sunfish.pike": "Aucun poisson ne ressemble au soleil. Tu penses peut-être à un Manbo ?{page}Ils ne ressemblent pas vraiment au soleil, mais certains peuples les appellent poissons-soleil, parce que les jours de beau temps ils se couchent sur le côté à la surface de l'eau pour profiter de la lumière.{page}C'est un beau défi pour quelqu'un d'aussi passionné de pêche que toi.{page}Va pêcher un Manbo, et tu pourras tout raconter par expérience !",
-    "expanded.quest.sunfish.ruty": "Désolé, petit, je n'ai aucune idée de ce dont tu parles.",
+    "expanded.quest.sunfish.ruty": "Désolé, {name1}, je n'ai aucune idée de ce dont tu parles.",
     "expanded.quest.sunfish.ask_bait": "Quel appât les Manbos aiment-ils ?",
     "expanded.quest.sunfish.bait": "Quel appât ils aiment ? Désolé, aucune idée. Je n'en ai jamais pêché moi-même.{page}Il paraît qu'ils mangent des méduses. Je ne sais pas trop comment appâter un poisson qui mange des choses aussi gluantes.",
     "expanded.quest.sunfish.task.find": "Pêche un poisson-soleil géant, quoi que ça veuille dire.\nQuelqu'un qui pêche saurait peut-être ce que c'est.",

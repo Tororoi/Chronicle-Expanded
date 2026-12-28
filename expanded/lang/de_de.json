@@ -185,7 +185,7 @@
     "expanded.quest.sunfish.thanks": "Wow! So sind also die Fische auf Terra. So einen seltsamen Fisch hätte ich mir nie vorgestellt.{page}Ich habe noch mehr Sonnensteine gefunden. Zu Ehren des großen Sonnenfischs nehme ich sie in das Angebot des Angelladens auf.",
     "expanded.quest.sunfish.ask_sun": "Gibt es einen Fisch wie die Sonne?",
     "expanded.quest.sunfish.pike": "Es gibt keinen Fisch, der wie die Sonne aussieht. Meinst du vielleicht einen Manbo?{page}Sie sehen nicht wirklich wie die Sonne aus, aber manche Völker nennen sie Sonnenfische, weil sie an sonnigen Tagen auf der Seite an der Wasseroberfläche liegen und das Sonnenlicht genießen.{page}Das ist eine gute Herausforderung für jemanden, der so leidenschaftlich angelt wie du.{page}Fang einen Manbo, dann kannst du ihn aus erster Hand beschreiben!",
-    "expanded.quest.sunfish.ruty": "Tut mir leid, Kleiner, ich habe keine Ahnung, wovon du redest.",
+    "expanded.quest.sunfish.ruty": "Tut mir leid, {name1}, ich habe keine Ahnung, wovon du redest.",
     "expanded.quest.sunfish.ask_bait": "Welchen Köder mögen Manbos?",
     "expanded.quest.sunfish.bait": "Welchen Köder sie mögen? Tut mir leid, keine Ahnung. Ich habe selbst noch nie einen gefangen.{page}Ich habe gehört, sie fressen Quallen. Keine Ahnung, womit man einen Fisch ködert, der so glibberige Sachen frisst.",
     "expanded.quest.sunfish.task.find": "Fang einen riesigen Sonnenfisch, was auch immer das ist.\nVielleicht weiß jemand, der angelt, was gemeint ist.",
