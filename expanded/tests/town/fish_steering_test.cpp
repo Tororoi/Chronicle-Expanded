@@ -516,19 +516,21 @@ TEST(MardanSteerFrames, TheSwordsPaceOverTheFishsLiking) {
     EXPECT_EQ(expanded::MardanSteerFrames(ITEM_WEAPON_BASELARD, expanded::fish::kMardanGarayan, 1.0f), 0);
 }
 
-TEST_F(FishSteering, TheFishOfYellowDropsGlowInBothTheirForms) {
+TEST_F(FishSteering, FishHeldUpGlowAtBrownbooAndYellowDropsAndTheShapesInTheWaterAtYellowDropsAlone) {
     const auto light = [](const CCharacter &character) {
         float ambient[4] = {10.0f, 20.0f, 30.0f, 128.0f};
         expanded::FishSpotLight(character, ambient);
         return std::vector<float>(ambient, ambient + 4);
     };
-    const std::vector<float> plain = {10.0f, 20.0f, 30.0f, 128.0f}, glowing = {85.0f, 95.0f, 105.0f, 128.0f};
+    const std::vector<float> plain = {10.0f, 20.0f, 30.0f, 128.0f}, glowing = {85.0f, 95.0f, 105.0f, 128.0f},
+                             fainter = {50.0f, 60.0f, 70.0f, 128.0f};
     for (int spot = 0; spot <= expanded::kYellowDropsSpot; spot++) {
         expanded::FishSpotLoaded(spot);
-        const auto &lit = spot == expanded::kYellowDropsSpot ? glowing : plain;
+        const auto &shape = spot == expanded::kYellowDropsSpot ? glowing : plain;
+        const auto &held = spot == expanded::kBrownbooSpot ? fainter : shape;
         for (int i = 0; i < kSlots; i++) {
-            EXPECT_EQ(light(fish_[i].model), lit) << spot << " " << i;
-            EXPECT_EQ(light(fish_[i].angle_model), lit) << spot << " " << i;
+            EXPECT_EQ(light(fish_[i].model), shape) << spot << " " << i;
+            EXPECT_EQ(light(fish_[i].angle_model), held) << spot << " " << i;
         }
         EXPECT_EQ(light(player_), plain) << spot;
     }
