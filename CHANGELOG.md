@@ -550,11 +550,16 @@ Blessing Gun → Skunk ★
   - Its favourite baits are the Mimi and the Prickly. It also takes all other baits, but not as often. It does not take the Poisonous Apple or the Fruit of Eden.
   - Devia can ask for it in the fishing quests.
   - The Mardan swords can call it with Fish Summon after you catch one. It swims at half the usual speed.
+- New fish: the Ika, an orange firefly squid with large yellow eyes. At night, it lights up with rows of small blue lights. At other times of day, you cannot see the lights.
+  - It lives at Yellow Drops, at all times of day. It is one of the 4 normal fish there. Nonkies no longer live there.
+  - It is usually near 80 cm long. It can be from 40 cm to 140 cm, and gives 15 to 60 fishing points.
+  - Its favourite bait is the Petite Fish. It also takes the Evy, the Gooey Peach, the Bomb Nuts and Cheese, but not as often. It takes no other bait.
+  - The Mardan swords can call it with Fish Summon after you catch one. At night, its lights are on there too.
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
 - Queens is a fishing spot. A sign on the north bank of the canal opens the fishing menu. The fish are 6 Bobos at a time, and the bridges, pipes and walls keep them in the canal.
 - Fish do not go through thin walls when they swim south.
 - The character's shadow does not fall across a fish that they hold up.
-- Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Tartons, Nonkies, Negies and Bons. Walls keep them in the open water.
+- Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Tartons, Ikas, Negies and Bons. Walls keep them in the open water.
   - All fish at Yellow Drops glow, in the water and when you hold them up.
 - Brownboo is a fishing spot. A sign at the pond end of a boardwalk opens the fishing menu.
   - The fish are Piccolys and Gummies, and sometimes a Garayan. They glow when you hold them up.

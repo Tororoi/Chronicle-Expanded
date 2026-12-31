@@ -23,6 +23,7 @@
 #include "expanded/enemies/enemy_events.hpp"
 #include "expanded/enemies/monster_queries.hpp"
 #include "expanded/town/fish_kinds.hpp"
+#include "expanded/town/ika_lights.hpp"
 #include "expanded/weapons/charge.hpp"
 #include "expanded/weapons/homing.hpp"
 #include "expanded/weapons/player_state.hpp"
@@ -78,6 +79,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 80,  64 }, // Opah
     {255, 175, 123}, // Flap Flap
     {106, 169, 255}, // Pupfish
+    {255, 212, 189}, // Ika
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
@@ -109,6 +111,7 @@ constexpr FishBody kBodies[fish::kKindCount] = {
     {-0.75f, 11.1f, 3.7f}, // Opah
     {0.45f,  4.2f,  1.1f}, // Flap Flap
     {0.48f,  4.3f,  2.4f}, // Pupfish
+    {0.03f,  2.5f,  1.3f}, // Ika
 };
 
 // One fish called up.
@@ -404,6 +407,9 @@ void Drive(Summon &summon) {
     if (Up(summon)) {
         Pose(summon);
         summon.model->Step();
+        if (summon.kind == fish::kIka) {
+            IkaLightsStep(*summon.model);
+        }
     }
 }
 
@@ -648,7 +654,7 @@ void FishSummonLight(const CCharacter &character, float *ambient) {
         }
     } else if (std::ranges::any_of(summons, [&](const Summon &summon) { return Up(summon) && summon.model == &character; })) {
         for (int c = 0; c < 3; c++) {
-            ambient[c] += kFishTint;
+            ambient[c] += kFishTint * character.fade[0];
         }
     }
 }

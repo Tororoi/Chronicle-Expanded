@@ -206,11 +206,11 @@ TEST(FishingSpots, AFishSwimmingPlusZMeetsAThinWall) {
     }
 }
 
-TEST(FishingSpots, YellowDropsFishAreTartonsNonkiesNegiesAndBons) {
+TEST(FishingSpots, YellowDropsFishAreTartonsIkasNegiesAndBons) {
     using namespace expanded::fish;
     constexpr int kYellowDropsSpot = 7;
     EXPECT_EQ(expanded::SpotFish(kYellowDropsSpot, 0, -1, kMorningInterval), kTarton); // no Garayans here
-    EXPECT_EQ(expanded::SpotFish(kYellowDropsSpot, 1, -1, kMorningInterval), kNonky);
+    EXPECT_EQ(expanded::SpotFish(kYellowDropsSpot, 1, -1, kMorningInterval), kIka);
     EXPECT_EQ(expanded::SpotFish(kYellowDropsSpot, 2, -1, kMorningInterval), kNegie);
     EXPECT_EQ(expanded::SpotFish(kYellowDropsSpot, 3, -1, kMorningInterval), kBon);
     EXPECT_EQ(expanded::SpotFish(kYellowDropsSpot, 50, -1, kMorningInterval), kNegie);

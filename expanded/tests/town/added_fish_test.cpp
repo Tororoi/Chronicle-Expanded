@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <iterator>
 #include <map>
 #include <set>
@@ -10,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "character.hpp"
 #include "editloop3.hpp"
 #include "expanded/core/menu_text.hpp"
 #include "expanded/core/random.hpp"
@@ -20,11 +22,15 @@
 #include "expanded/town/added_fish.hpp"
 #include "expanded/town/baits.hpp"
 #include "expanded/town/fishing.hpp"
+#include "expanded/town/ika_lights.hpp"
 #include "expanded/weapons/toan/mardan_eins.hpp"
 #include "fish.hpp"
 #include "fishing.hpp"
+#include "framevu1.hpp"
 #include "itemdata.hpp"
+#include "savedata.hpp"
 #include "shop.hpp"
+#include "test_support.hpp"
 
 namespace {
 
@@ -93,6 +99,7 @@ TEST(AddedFish, EachComesAtItsSpotAndTimeAlone) {
     for (int time : {ED_TIME_DAY, ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
         EXPECT_NEAR(Share(fish::kPupfish, kOasis, time), 0.10, 0.008) << time;
     }
+    EXPECT_EQ(Loaded(fish::kIka, kYellowDrops, ED_TIME_DAY), 0); // in the spot's own list
     for (const expanded::AddedFish &added : expanded::AddedFishes()) {
         for (int spot = 0; spot <= 8; spot++) {
             for (int time : {ED_TIME_DAY, ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
@@ -163,6 +170,46 @@ TEST(AddedFish, ThePupfishIsTwentyToFiftyAndPaysFiftyToAHundredAndFifty) {
     EXPECT_EQ(FishPoints(*pupfish, pupfish->max_size), 150);
 }
 
+TEST(AddedFish, TheIkaIsEightyToAHundredAndFortyAndPaysThirtyToSixty) {
+    const FishInfo *ika = GetFishInfo(fish::kIka);
+    ASSERT_NE(ika, nullptr);
+    EXPECT_EQ(ika->min_size, 8.0f); // tens of cm
+    EXPECT_EQ(ika->max_size, 14.0f);
+    EXPECT_EQ(FishPoints(*ika, ika->min_size), 30);
+    EXPECT_EQ(FishPoints(*ika, ika->max_size), 60);
+}
+
+// Its lights are a part of their own, hidden as the pack loads (the name's v), added over the skin with a picture of their own.
+TEST(AddedFish, TheIkasPackHasItsLightsHidden) {
+    std::vector<expanded::DataBuild> builds = expanded::AddedFishBuilds();
+    const auto                       build = std::ranges::find(builds, std::string(expanded::kIkaFile), &expanded::DataBuild::target);
+    ASSERT_NE(build, builds.end());
+    const expanded::ChrPack pack = expanded::ChrPack::Parse(build->build([](std::string_view) { return expanded::Bytes{}; }));
+    EXPECT_NE(expanded::ToText(pack.Require("f25a.mds").Payload()).find("lights__cappzv"), std::string::npos);
+    EXPECT_FALSE(expanded::ImgBank::Parse(pack.Require("f25a.img").Payload()).Block("f25a_l").empty());
+    EXPECT_NE(expanded::ToText(pack.Require("info.cfg").Payload()).find("ALLOC_DBUFF \"lights\""), std::string::npos);
+}
+
+TEST(AddedFish, TheIkasLightsShowAtNightAlone) {
+    expanded::test::TestSave save;
+    CCharacter               ika;
+    CFrameVu1                root, lights;
+    root.Initialize();
+    lights.Initialize();
+    std::snprintf(lights.name, sizeof(lights.name), "lights__cappzv");
+    lights.SetParent(&root);
+    ika.Initialize();
+    ika.frame = &root;
+    for (float hour = 0.0f; hour < 24.0f; hour += 0.5f) {
+        SaveData->SetNowTime(hour);
+        expanded::IkaLightsStep(ika);
+        EXPECT_EQ((lights.attr.draw_on & 1) != 0, EdGetTime(hour) == ED_TIME_NIGHT) << hour;
+        EXPECT_EQ(ika.fade[0], EdGetTime(hour) == ED_TIME_NIGHT ? expanded::kIkaLitSkin : 1.0f) << hour;
+    }
+    ika.frame = nullptr;
+    expanded::IkaLightsStep(ika); // not loaded yet
+}
+
 TEST(AddedFish, TheBaitsTheyLike) {
     ExpectLikes(fish::kManbo, {
                                   {ITEM_GOOEY_PEACH, 1.0f},
@@ -176,6 +223,13 @@ TEST(AddedFish, TheBaitsTheyLike) {
                                      {ITEM_EVY,         1.0f},
                                      {ITEM_PETITE_FISH, 0.5f},
                                      {ITEM_BOMB_NUTS,   0.2f}
+    });
+    ExpectLikes(fish::kIka, {
+                                {ITEM_PETITE_FISH, 1.0f},
+                                {ITEM_EVY,         0.5f},
+                                {ITEM_GOOEY_PEACH, 0.5f},
+                                {ITEM_BOMB_NUTS,   0.5f},
+                                {ITEM_CHEESE,      0.5f}
     });
     std::map<int, float> pupfish{
         {ITEM_CHEESE, 0.5f}
@@ -281,4 +335,9 @@ TEST(AddedFish, TheFlapFlapSwimsAtTheUsualPaceWhenSummoned) {
 TEST(AddedFish, ThePupfishSwimsAtHalfThePaceWhenSummoned) {
     EXPECT_EQ(expanded::FishSwimPace(fish::kPupfish), 0.5f);
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kPupfish, 5.0f), 150.0f / expanded::kFishPointsPerTime, 1e-4f);
+}
+
+TEST(AddedFish, TheIkaSwimsAtTheUsualPaceWhenSummoned) {
+    EXPECT_EQ(expanded::FishSwimPace(fish::kIka), 1.0f);
+    EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kIka, 14.0f), 60.0f / expanded::kFishPointsPerTime, 1e-4f);
 }

@@ -42,7 +42,7 @@ void FishStep();
 
 // The fish held up at Brownboo and Yellow Drops glow, and at Yellow Drops the dark shapes in the water too: added to each
 // one's ambient (0-255 units, red, green and blue alike) as it is drawn (CharacterLight).
-inline constexpr float kBrownbooGlow = 40.0f, kYellowDropsGlow = 75.0f;
+inline constexpr float kBrownbooGlow = 40.0f, kYellowDropsGlow = 40.0f;
 
 void FishSpotLight(const dc::game::CCharacter &character, float *ambient);
 
