@@ -27,11 +27,11 @@ constexpr std::array<float, fish::kKindCount> OnlyLikedBy(std::initializer_list<
     return liked;
 }
 
-// The Fruit of Eden, which only the Baron Garayan goes for, and Cheese, which only the Opah and the Pupfish do, and not
+// The Fruit of Eden, which only the Baron Garayan goes for, and Cheese, which only the Opah, the Pupfish and the Ika do, and not
 // fully; noticed from 25, as most baits.
 constexpr std::array kExtraBaits = {
-    ExtraBait{{ITEM_FRUIT_OF_EDEN, 25.0f}, OnlyLikedBy({fish::kBaronGarayan},         1.0f)},
-    ExtraBait{{ITEM_CHEESE, 25.0f},        OnlyLikedBy({fish::kOpah, fish::kPupfish}, 0.5f)},
+    ExtraBait{{ITEM_FRUIT_OF_EDEN, 25.0f}, OnlyLikedBy({fish::kBaronGarayan},                     1.0f)},
+    ExtraBait{{ITEM_CHEESE, 25.0f},        OnlyLikedBy({fish::kOpah, fish::kPupfish, fish::kIka}, 0.5f)},
 };
 
 static_assert(kFirstExtraBait == std::tuple_size_v<decltype(esa_info)>);

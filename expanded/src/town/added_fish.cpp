@@ -64,6 +64,16 @@ constexpr AddedFish kAddedFishes[] = {
      "Pupfish",
      kPupfishFile,
      {17.15f, 2.0f, 5.0f, 50, 150, {0.5f, 1.0f, 1.0f, 0.5f, 0.5f, 0.5f, 0.0f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f}}  },
+    // The Petite Fish; half as well the Evy, the Gooey Peach, the Bomb Nuts and Cheese.
+    {fish::kIka,
+     kYellowDropsSpot,
+     kAnyTime,
+     kInSpotsList,
+     kIkaNameMessage,
+     "expanded.fish.ika",
+     "Ika",
+     kIkaFile,
+     {19.32f, 8.0f, 14.0f, 30, 60, {0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}}  },
 };
 
 const AddedFish *Added(int kind) {
@@ -95,7 +105,7 @@ int AddedFishKind(int spot, int kind, int time) {
         return kind;
     }
     for (const AddedFish &fish : kAddedFishes) {
-        if (spot == fish.spot && (fish.time == kAnyTime || time == fish.time) && ModRoll(fish.one_in) == 0) {
+        if (fish.one_in != kInSpotsList && spot == fish.spot && (fish.time == kAnyTime || time == fish.time) && ModRoll(fish.one_in) == 0) {
             LogEvent("added_fish", std::format("\"kind\":{},\"instead_of\":{}", fish.kind, kind));
             return fish.kind;
         }

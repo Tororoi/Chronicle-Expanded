@@ -14,6 +14,7 @@
 #include "expanded/town/fish_kinds.hpp"
 #include "expanded/town/fish_steering.hpp"
 #include "expanded/town/fishing.hpp"
+#include "expanded/town/ika_lights.hpp"
 #include "expanded/weapons/ruby/fairys_ring.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "expanded/weapons/toan/mardan.hpp"
@@ -522,7 +523,7 @@ TEST_F(FishSteering, FishHeldUpGlowAtBrownbooAndYellowDropsAndTheShapesInTheWate
         expanded::FishSpotLight(character, ambient);
         return std::vector<float>(ambient, ambient + 4);
     };
-    const std::vector<float> plain = {10.0f, 20.0f, 30.0f, 128.0f}, glowing = {85.0f, 95.0f, 105.0f, 128.0f},
+    const std::vector<float> plain = {10.0f, 20.0f, 30.0f, 128.0f}, glowing = {50.0f, 60.0f, 70.0f, 128.0f},
                              fainter = {50.0f, 60.0f, 70.0f, 128.0f};
     for (int spot = 0; spot <= expanded::kYellowDropsSpot; spot++) {
         expanded::FishSpotLoaded(spot);
@@ -534,6 +535,9 @@ TEST_F(FishSteering, FishHeldUpGlowAtBrownbooAndYellowDropsAndTheShapesInTheWate
         }
         EXPECT_EQ(light(player_), plain) << spot;
     }
+    // An Ika with its lights on takes that share of it: 20.
+    fish_[0].angle_model.fade[0] = expanded::kIkaLitSkin;
+    EXPECT_NEAR(light(fish_[0].angle_model)[0], 30.0f, 1e-4f);
     Fish = nullptr; // the spot left
     EXPECT_EQ(light(fish_[0].model), plain);
 }

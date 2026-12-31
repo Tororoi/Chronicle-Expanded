@@ -30,6 +30,7 @@
 #include "expanded/town/baits.hpp"
 #include "expanded/town/fish_kinds.hpp"
 #include "expanded/town/fish_steering.hpp"
+#include "expanded/town/ika_lights.hpp"
 #include "expanded/town/queens_canal.hpp"
 #include "expanded/weapons/toan/mardan.hpp"
 #include "expanded/weapons/toan/tsukikage.hpp"
@@ -271,6 +272,11 @@ int FishingSpotNow() {
 
 void FishStep() {
     FishSteeringStep();
+    for (int i = 0; Fish != nullptr && i < kFishSlots; i++) {
+        if (Fish[i].fish_kind == fish::kIka) {
+            IkaLightsStep(Fish[i].angle_model);
+        }
+    }
 }
 
 void FishSpotLight(const CCharacter &character, float *ambient) {
@@ -281,7 +287,7 @@ void FishSpotLight(const CCharacter &character, float *ambient) {
     if (std::ranges::any_of(std::span(Fish, kFishSlots),
                             [&](const CFish &fish) { return &character == &fish.angle_model || (shapes && &character == &fish.model); })) {
         for (int c = 0; c < 3; c++) {
-            ambient[c] += shapes ? kYellowDropsGlow : kBrownbooGlow;
+            ambient[c] += (shapes ? kYellowDropsGlow : kBrownbooGlow) * character.fade[0];
         }
     }
 }

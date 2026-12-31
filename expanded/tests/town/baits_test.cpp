@@ -27,7 +27,7 @@ using expanded::test::TestSave;
 constexpr int kFruitOfEden = 13, kCheese = 14; // their esa_type
 
 bool LikesCheese(int kind) {
-    return kind == expanded::fish::kOpah || kind == expanded::fish::kPupfish;
+    return kind == expanded::fish::kOpah || kind == expanded::fish::kPupfish || kind == expanded::fish::kIka;
 }
 
 // A fishing spot's six fish, out of debug mode (where every fish notices the bait from anywhere), the bait's model on
@@ -149,7 +149,7 @@ TEST_F(Baits, ABaitAFishTookIsSpent) {
     EXPECT_FALSE(InBag(ITEM_FRUIT_OF_EDEN));
 }
 
-TEST_F(Baits, OnlyTheBaronGarayanLikesTheFruitOfEdenAndOnlyTheOpahAndThePupfishCheese) {
+TEST_F(Baits, OnlyTheBaronGarayanLikesTheFruitOfEdenAndOnlyTheOpahThePupfishAndTheIkaCheese) {
     for (int kind = 0; kind < expanded::fish::kKindCount; kind++) {
         const FishInfo &info = *GetFishInfo(kind);
         EXPECT_FLOAT_EQ(expanded::BaitAffinity(info, kFruitOfEden), kind == expanded::fish::kBaronGarayan ? 1.0f : 0.0f) << kind;
@@ -173,10 +173,11 @@ TEST_F(Baits, NoBaitPastThemIsLiked) {
     EXPECT_FLOAT_EQ(expanded::BaitAffinity(copy, kFruitOfEden), 0.0f);
 }
 
-TEST_F(Baits, TheBaronGarayanTakesTheFruitOfEdenAndTheOpahAndThePupfishTheCheese) {
+TEST_F(Baits, TheBaronGarayanTakesTheFruitOfEdenAndTheOpahThePupfishAndTheIkaTheCheese) {
     EXPECT_GT(Takes(AtTheHook(0, expanded::fish::kBaronGarayan, kFruitOfEden)), 0);
     EXPECT_GT(Takes(AtTheHook(0, expanded::fish::kOpah, kCheese)), 0);
     EXPECT_GT(Takes(AtTheHook(0, expanded::fish::kPupfish, kCheese)), 0);
+    EXPECT_GT(Takes(AtTheHook(0, expanded::fish::kIka, kCheese)), 0);
     for (int kind = 0; kind < expanded::fish::kKindCount; kind++) {
         if (kind != expanded::fish::kBaronGarayan) {
             EXPECT_EQ(Takes(AtTheHook(1, kind, kFruitOfEden)), 0) << kind;
