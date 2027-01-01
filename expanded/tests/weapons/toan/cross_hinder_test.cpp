@@ -70,7 +70,7 @@ TEST(CrossHinder, SuperSteveCarriesSanctifier) {
 
 TEST(CrossHinder, HolyReachDoublesTheLockOnRangeDownTheLine) {
     expanded::test::TestFloor floor;
-    for (int weapon : {ITEM_WEAPON_CROSS_HINDER, ITEM_WEAPON_BIG_BANG, ITEM_WEAPON_SWORD_OF_ZEUS}) {
+    for (int weapon : {ITEM_WEAPON_CROSS_HINDER, ITEM_WEAPON_BIG_BANG, ITEM_WEAPON_SWORD_OF_ZEUS, ITEM_WEAPON_LAST_JUDGEMENT, ITEM_WEAPON_INFERNO}) {
         expanded::test::Wielding sword(weapon);
         EXPECT_FLOAT_EQ(expanded::PlayerLockOnRange(1.2f), 2.4f) << weapon;
         expanded::test::Wielding steve(ITEM_WEAPON_SUPER_STEVE, weapon);

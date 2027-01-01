@@ -12,10 +12,12 @@
 #include "cloth.hpp"
 #include "collisiondata.hpp"
 #include "dun/gameloop.hpp"
+#include "expanded/dungeon/dungeon_hooks.hpp"
 #include "expanded/enemies/monsters.hpp"
 #include "expanded/weapons/goro/inferno.hpp"
 #include "expanded/weapons/goro/inferno/cape_flap.hpp"
 #include "expanded/weapons/goro/inferno/rising_flame.hpp"
+#include "expanded/weapons/goro/last_judgement.hpp"
 #include "expanded/weapons/goro/satans_ax.hpp"
 #include "expanded/weapons/hit_marks.hpp"
 #include "itemdata.hpp"
@@ -51,6 +53,7 @@ protected:
     void TearDown() override {
         expanded::UnderworldReset();
         expanded::BurningAuraReset();
+        expanded::CondemnationReset();
         NowColData = saved_hits_;
         CharaMain.SetPosition(saved_pos_[0], saved_pos_[1], saved_pos_[2]);
         CharaMain.motion_type.state.time = saved_time_;
@@ -86,14 +89,14 @@ protected:
         }
     }
 
-    // The aura's hits planted so far, their damage.
+    // The aura's hits planted so far, the life each takes off the monster.
     std::vector<int> Burns() {
         std::vector<int> burns;
         for (int i = 0; i < kHitRecordsHere; i++) {
             const COLLISION_HIT &hit = NowColData->hit[i];
             if (NowColData->active[i] != 0 && (hit.weapon_flags & expanded::kBlastMark) != 0) {
                 EXPECT_NE(hit.flags & expanded::kFireElementBit, 0);
-                burns.push_back(hit.damage);
+                burns.push_back(expanded::MonsterHitAmount(floor_.unit(), 0, hit, hit.damage));
             }
         }
         return burns;
@@ -142,34 +145,42 @@ TEST_F(BurningAuraWithSatansAx, OnlyTheInfernoIsFireproof) {
     EXPECT_FALSE(expanded::InfernoFireproof(Hit(expanded::kFireElementBit)));
 }
 
-TEST_F(BurningAura, EachSecondBurnsAPercentMoreThanTheLast) {
+TEST_F(BurningAura, EachSecondBurnsOnePercentOfTheMonstersMostLife) {
     Place(50.0f);
+    MONSTOR &live = floor_.unit().monster[0];
+    live.max_hp = 1000;
+    live.hp = 400;
     Acting(13); // the hold counts too
     Steps(expanded::kBurningAuraFrames - 1);
     EXPECT_TRUE(Burns().empty());
     Steps(1);
-    EXPECT_EQ(Burns(), std::vector<int>{3}); // 1% of 300
-    *hits_ = CCollisionData{};
+    EXPECT_EQ(Burns(), std::vector<int>{10});
     Acting(14);
-    Steps(expanded::kBurningAuraFrames);
-    EXPECT_EQ(Burns(), std::vector<int>{6}); // 2%
-    *hits_ = CCollisionData{};
-    Steps(expanded::kBurningAuraFrames);
-    EXPECT_EQ(Burns(), std::vector<int>{9}); // 3%: 6% in all over three seconds
-    EXPECT_EQ(expanded::BurningAuraSeconds(), 3);
+    for (int second = 0; second < 2; second++) { // no more as it goes on
+        *hits_ = CCollisionData{};
+        Steps(expanded::kBurningAuraFrames);
+        EXPECT_EQ(Burns(), std::vector<int>{10});
+    }
 }
 
-TEST_F(BurningAura, ItStartsOverWithTheNextPull) {
+TEST_F(BurningAura, ABurnRoundsUpAndCondemnationAddsNothingToIt) {
     Place(50.0f);
-    Acting(14);
-    Steps(2 * expanded::kBurningAuraFrames);
-    Acting(0);
-    Steps(1);
-    EXPECT_EQ(expanded::BurningAuraSeconds(), 0);
-    *hits_ = CCollisionData{};
+    floor_.unit().monster[0].max_hp = 150;
+    COLLISION_HIT struck = Hit(0);
+    struck.kind = 2;
+    struck.owner = 200;
+    struck.monster_no = -1;
+    expanded::CondemnationPlayerHit(false, struck); // it has dealt him 50
     Acting(14);
     Steps(expanded::kBurningAuraFrames);
-    EXPECT_EQ(Burns(), std::vector<int>{3});
+    EXPECT_EQ(Burns(), std::vector<int>{2});
+}
+
+TEST_F(BurningAura, AMonsterImmuneToTheBurnTakesNone) {
+    Place(50.0f);
+    COLLISION_HIT burn = Hit(expanded::kFireElementBit);
+    burn.weapon_flags = expanded::kBurnMark;
+    EXPECT_EQ(expanded::MonsterHitAmount(floor_.unit(), 0, burn, 0), 0);
 }
 
 TEST_F(BurningAura, AMonsterThePullDoesNotDrawIsNotBurned) {

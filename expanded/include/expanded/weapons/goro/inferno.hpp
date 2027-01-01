@@ -15,9 +15,9 @@ namespace expanded {
 // Fireproof: a monster's fire hit (its fire element bit) passes him by.
 //
 // "Burning Aura": once each second the pull has been on (his charge held, then the smash until it lands), every monster
-// it is drawing takes a fire hit of kBurningAuraStep of his weapon's attack for each second so far (1% at the first, 2%
-// at the second, 3% at the third: 6% over three seconds), through any guard and throwing nothing; one immune to fire
-// takes none of it. A monster it draws from farther than kBurningAuraBrave is afraid: one whose kind backs off (as from
+// it is drawing takes a fire hit of kBurningAuraPercent of its most life, whatever his attack, its defense or what it
+// is owed (Condemnation's: last_judgement.hpp), through any guard and throwing nothing; one immune to fire takes none of
+// it. A monster it draws from farther than kBurningAuraBrave is afraid: one whose kind backs off (as from
 // the Serpent Sword's snake: serpent_sword.hpp) backs off, and a kind with none goes on as ever; within
 // kBurningAuraBrave it is itself again, and comes at him. The floor's fog reddens toward kBurningAuraFog as the pull
 // goes on and thickens (its near and far pulled in to kBurningAuraFogPull of their own), the background past the
@@ -30,7 +30,7 @@ namespace expanded {
 // Blare's blast goes off where his smash lands, its shockwave reaching farther (inferno/smash_blast.hpp). Times are
 // game frames.
 inline constexpr int   kBurningAuraFrames = 60;
-inline constexpr float kBurningAuraStep = 0.01f;
+inline constexpr int   kBurningAuraPercent = 1;
 inline constexpr float kBurningAuraBrave = 30.0f;
 inline constexpr float kBurningAuraFog[3] = {220.0f, 40.0f, 20.0f};
 inline constexpr int   kBurningAuraFogFrames = 180;
@@ -61,16 +61,17 @@ bool SatansAxFlame();
 
 // One dungeon step: the pull's time counted, the aura's hits planted on the second, the fog reddened or faded.
 void BurningAuraStep();
-// The seconds the pull has been on, and how red the fog is (0 to 1).
-int   BurningAuraSeconds();
+// How red the fog is (0 to 1).
 float BurningAuraRed();
 // How strong the shimmer is (0 to 1).
 float BurningAuraHaze();
 
-// Hooks: whether a monster's hit passes him by (BtCheckDamageProc); whether a monster is afraid this step
+// Hooks: whether a monster's hit passes him by (BtCheckDamageProc); the life a hit is about to take off a monster
+// (CheckDmg), the aura's its share of the monster's most life; whether a monster is afraid this step
 // (SnakeCharmerMonsterStep); the light, fog and background the floor hands the renderer, reddened in place (DunMainDraw);
 // the shimmer, with the dungeon's other rasters; the flame around him (inferno/rising_flame.hpp), with the dungeon's effects.
 bool InfernoFireproof(const COLLISION_HIT &hit);
+int  BurningAuraAmount(const CMonstorUnit &unit, int monster, const COLLISION_HIT &hit, int amount);
 bool BurningAuraFeared(CMonstorUnit &unit, int monster);
 void BurningAuraLight(float *ambient, float (*colours)[4]);
 void BurningAuraFog(float *fog_rate, unsigned char *fog_colour);

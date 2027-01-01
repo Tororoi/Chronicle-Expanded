@@ -44,6 +44,7 @@
 #include "expanded/weapons/goro/inferno.hpp"
 #include "expanded/weapons/goro/inferno/fire_shot.hpp"
 #include "expanded/weapons/goro/inferno/smash_blast.hpp"
+#include "expanded/weapons/goro/last_judgement.hpp"
 #include "expanded/weapons/goro/midas_curse.hpp"
 #include "expanded/weapons/goro/midas_touch.hpp"
 #include "expanded/weapons/goro/satans_ax.hpp"
@@ -170,6 +171,7 @@ void DungeonStatusReady() {
     ColdStorageVisitBegins();
     ShootingStarsVisitBegins();
     PumpedUpReset();
+    CondemnationReset();
 }
 
 void DungeonFrameBegins() {
@@ -249,6 +251,7 @@ void PlayerHitReacted(bool blocked, const COLLISION_HIT &hit) {
     ColossusHitTaken(hit);
     LambGuardBlocked(blocked, hit);
     RoughCounterBlocked(blocked, hit);
+    CondemnationPlayerHit(blocked, hit);
 }
 
 void DungeonMonstersCleared(bool drop_stars) {
@@ -362,6 +365,7 @@ void FloorChestsPlaced(CDungeonMap &map, bool back_floor) {
 
 void DungeonFloorBuilt() {
     CarriedMapsAct();
+    CondemnationReset();
 }
 
 void DungeonItemThrown() {
@@ -567,7 +571,7 @@ int MonsterHitAmount(const CMonstorUnit &unit, int monster, const COLLISION_HIT 
     if (AllyUnit(unit)) {
         return amount;
     }
-    return SnakeSlayerAmount(unit, monster, hit, amount);
+    return BurningAuraAmount(unit, monster, hit, CondemnationAmount(unit, monster, hit, SnakeSlayerAmount(unit, monster, hit, amount)));
 }
 
 void MonsterDamaged(CMonstorUnit &unit, int monster, const COLLISION_HIT &hit, int amount) {

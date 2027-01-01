@@ -16,6 +16,7 @@
 #include "expanded/weapons/goro/inferno/smash_blast.hpp"
 #include "expanded/weapons/goro/satans_ax.hpp"
 #include "expanded/weapons/goro/satans_ax/underworld_shot.hpp"
+#include "expanded/weapons/hit_marks.hpp"
 #include "expanded/weapons/player_state.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "expanded/weapons/ungaga/mirage/heat_haze.hpp"
@@ -52,7 +53,7 @@ bool Centre(float *at) {
     return true;
 }
 
-void Burn(int seconds) {
+void Burn() {
     if (NowMonstorUnit == nullptr) {
         return;
     }
@@ -67,14 +68,14 @@ void Burn(int seconds) {
         return;
     }
     BlastOptions options;
-    options.damage = kBurningAuraStep * static_cast<float>(seconds);
     options.reach = 2.0f * kUnderworldReach / kBlastFalloff[0].reach; // every monster it draws, and more
     options.kick = 0.0f;
     options.spared = spared;
     options.element = WEAPON_ELEMENT_FIRE;
     options.flat = true;
     options.rumble = false;
-    PlantBlast(*NowMonstorUnit, at, NowWeaponHave->attack, options);
+    options.mark = kBurnMark;
+    PlantBlast(*NowMonstorUnit, at, 1, options); // what it takes, BurningAuraAmount says
 }
 
 // A colour moved red of the way to the fog's red.
@@ -152,12 +153,8 @@ void BurningAuraStep() {
         mirage::HazeStep();
     }
     if (++pulled_frames % kBurningAuraFrames == 0) {
-        Burn(pulled_frames / kBurningAuraFrames);
+        Burn();
     }
-}
-
-int BurningAuraSeconds() {
-    return pulled_frames / kBurningAuraFrames;
 }
 
 float BurningAuraRed() {
@@ -170,6 +167,13 @@ float BurningAuraHaze() {
 
 bool InfernoFireproof(const COLLISION_HIT &hit) {
     return InfernoBurning() && (hit.flags & kFireElementBit) != 0;
+}
+
+int BurningAuraAmount(const CMonstorUnit &unit, int monster, const COLLISION_HIT &hit, int amount) {
+    if ((hit.weapon_flags & kBurnMark) == 0 || amount <= 0) {
+        return amount;
+    }
+    return std::max(1, (unit.monster[monster].max_hp * kBurningAuraPercent + 99) / 100); // rounded up, as the game's hits
 }
 
 bool BurningAuraFeared(CMonstorUnit &unit, int monster) {
