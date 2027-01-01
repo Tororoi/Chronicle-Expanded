@@ -57,9 +57,14 @@ void PlantAlongBlade(const float *hit_pos, float scale) {
 }
 
 void ScaleSwordInHand(float scale) {
-    if (MainWeapon.frame != nullptr) {
-        MainWeapon.SetScale(scale, scale, scale);
+    if (MainWeapon.frame == nullptr) {
+        return;
     }
+    MainWeapon.SetScale(scale, scale, scale);
+    // The hand holds the point the model's root stands off from (the Gaia Hammer's is up its shaft): the root goes out
+    // with the size, so the grip stays in the hand.
+    const float *root = MainWeapon.frame->local[3];
+    MainWeapon.SetPosition(root[0] * (scale - 1.0f), root[1] * (scale - 1.0f), root[2] * (scale - 1.0f));
 }
 
 } // namespace expanded

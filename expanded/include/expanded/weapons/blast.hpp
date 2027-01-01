@@ -91,6 +91,9 @@ bool BlastHit(const COLLISION_HIT &hit);
 // Whether hit is a blast's planted on another monster than monster (MonsterHitRefused): each monster in reach takes
 // its own, once, not a neighbour's too where theirs overlap.
 bool BlastAimedElsewhere(int monster, const COLLISION_HIT &hit);
+// The record found on a monster's hurt sphere (MonsterHitFound), or, where that one is aimed at a neighbour, the next on
+// the sphere that is not, or -1: a neighbour's hit lying over the monster does not hide its own.
+int BlastHitFound(const CMonstorUnit &unit, int monster, int sphere, int hit);
 
 // Whether a hit is an unguardable blast of Ungaga's, which wears no weapon HP as it lands: what set it off bills its own
 // (Hercules' Wrath's Air Strike).

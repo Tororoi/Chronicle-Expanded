@@ -205,6 +205,22 @@ bool BlastAimedElsewhere(int monster, const COLLISION_HIT &hit) {
     return same && record.monster != monster;
 }
 
+int BlastHitFound(const CMonstorUnit &unit, int monster, int sphere, int hit) {
+    const MONSTOR_EFFECT_STATE &body = unit.effect[monster];
+    float                       at[4] = {body.position[sphere][0], body.position[sphere][1], body.position[sphere][2], 1.0f};
+    int                         passed[kHitRecords];
+    int                         count = 0;
+    while (hit != -1 && BlastAimedElsewhere(monster, NowColData->hit[hit])) {
+        NowColData->active[hit] = 0; // out of the search, and back after it
+        passed[count++] = hit;
+        hit = NowColData->FindMonsterHit(at, body.radius[sphere]);
+    }
+    for (int i = 0; i < count; i++) {
+        NowColData->active[passed[i]] = 1;
+    }
+    return hit;
+}
+
 bool BlastHit(const COLLISION_HIT &hit) {
     return (hit.weapon_flags & kBlastMark) != 0;
 }

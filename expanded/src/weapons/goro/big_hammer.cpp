@@ -9,7 +9,7 @@
 #include "expanded/enemies/enemy_events.hpp"
 #include "expanded/weapons/blade_scale.hpp"
 #include "expanded/weapons/charge.hpp"
-#include "expanded/weapons/goro/inferno.hpp"
+#include "expanded/weapons/goro/smash_impact.hpp"
 #include "expanded/weapons/player_state.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "itemdata.hpp"
@@ -104,7 +104,7 @@ void BigHammerImpact(CSHOT_EFFECT &effect, int slot) {
     if (!BigHammerWielded() || slot < 0 || slot >= static_cast<int>(std::size(effect.chara))) {
         return;
     }
-    if (!InfernoWielded()) { // the Inferno's own impact is hidden behind its blast, which takes the size instead
+    if (!SmashImpactHidden(effect, slot)) { // what it is hidden behind takes the size instead
         effect.chara[slot].SetScale(scale, scale, scale);
     }
     impact = &effect;

@@ -109,7 +109,6 @@ bool SatansAxFlame() {
 }
 
 void BurningAuraStep() {
-    SmashBlastStep();
     if (!MonstersStepping()) {
         return;
     }

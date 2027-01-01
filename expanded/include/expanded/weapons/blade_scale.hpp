@@ -7,7 +7,7 @@ namespace expanded {
 // hit point and every whole multiple of it short of the tip, so the grown blade still hits all the stock one covers.
 void PlantAlongBlade(const float *hit_pos, float scale);
 
-// The sword in Toan's hand (MainWeapon) at scale times its size.
+// The weapon in hand (MainWeapon) at scale times its size, about where the hand grips it.
 void ScaleSwordInHand(float scale);
 
 } // namespace expanded

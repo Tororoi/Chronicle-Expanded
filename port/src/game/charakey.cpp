@@ -26,6 +26,7 @@
 #include "weaponeffect.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/weapons/goro/gaia_hammer.hpp"
 #include "expanded/weapons/goro/inferno.hpp"
 #include "expanded/weapons/goro/inferno/smash_blast.hpp"
 #include "expanded/weapons/goro/big_hammer.hpp"
@@ -1030,6 +1031,9 @@ void GoroKey_Play() {
         NowColData->Set(hit_pos, damage, 1, radius, 0.0f, 2, 2, 0, 0);
 
         basic_damage(1, 2);
+#ifdef CHRONICLE_EXPANDED
+        expanded::GaiaOverhead(hit_pos, chara_pos, time);
+#endif
     }
 
     if (time >= 482.0f && time < 482.4f) {
@@ -1037,6 +1041,7 @@ void GoroKey_Play() {
         const int impact = NowMainEffect->Set(hit_pos, shot_vector, 2, -1, 0, nullptr, -1);
         expanded::ColossusImpact(*NowMainEffect, impact);
         expanded::InfernoImpact(*NowMainEffect, impact, hit_pos);
+        expanded::GaiaImpact(*NowMainEffect, impact, hit_pos);
         expanded::BigHammerImpact(*NowMainEffect, impact);
 #else
         NowMainEffect->Set(hit_pos, shot_vector, 2, -1, 0, nullptr, -1);
@@ -1054,12 +1059,18 @@ void GoroKey_Play() {
         BtActStatus.camera_shake = 8.0f;
         BtActStatus.camera_shake_decay = 0.1f;
         BtActStatus.camera_shake_frames = 30;
+#ifdef CHRONICLE_EXPANDED
+        expanded::GaiaSmashFelt();
+#endif
     }
 
     if (time >= 103.0f && time < 103.4f) {
         BtActStatus.camera_shake = 2.0f;
         BtActStatus.camera_shake_decay = 0.01f;
         BtActStatus.camera_shake_frames = 20;
+#ifdef CHRONICLE_EXPANDED
+        expanded::GaiaSwing(hit_pos, damage);
+#endif
     }
 
     if (time >= 98.0f && time < 98.3f) {
