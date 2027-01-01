@@ -53,7 +53,7 @@ protected:
     void TearDown() override {
         expanded::UnderworldReset();
         expanded::BurningAuraReset();
-        expanded::ReckoningReset();
+        expanded::CondemnationReset();
         NowColData = saved_hits_;
         CharaMain.SetPosition(saved_pos_[0], saved_pos_[1], saved_pos_[2]);
         CharaMain.motion_type.state.time = saved_time_;
@@ -163,14 +163,14 @@ TEST_F(BurningAura, EachSecondBurnsOnePercentOfTheMonstersMostLife) {
     }
 }
 
-TEST_F(BurningAura, ABurnRoundsUpAndReckoningAddsNothingToIt) {
+TEST_F(BurningAura, ABurnRoundsUpAndCondemnationAddsNothingToIt) {
     Place(50.0f);
     floor_.unit().monster[0].max_hp = 150;
     COLLISION_HIT struck = Hit(0);
     struck.kind = 2;
     struck.owner = 200;
     struck.monster_no = -1;
-    expanded::ReckoningPlayerHit(false, struck); // it has dealt him 50
+    expanded::CondemnationPlayerHit(false, struck); // it has dealt him 50
     Acting(14);
     Steps(expanded::kBurningAuraFrames);
     EXPECT_EQ(Burns(), std::vector<int>{2});

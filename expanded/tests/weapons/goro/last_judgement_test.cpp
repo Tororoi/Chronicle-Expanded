@@ -12,9 +12,9 @@ using expanded::Monster;
 namespace {
 
 // Two Mummies in slots 0 and 1, an Enhanced one in 2 and a Werewolf in 3, Goro in play.
-class Reckoning : public testing::Test {
+class Condemnation : public testing::Test {
 protected:
-    Reckoning() {
+    Condemnation() {
         floor.SetUpModel(0, Monster::MUMMY);
         floor.SetUpModel(1, Monster::MUMMY_ENHANCED);
         floor.SetUpModel(2, Monster::WEREWOLF);
@@ -27,7 +27,7 @@ protected:
         floor.status().defense[CHARA_GORO] = 50;
     }
 
-    ~Reckoning() override { expanded::ReckoningReset(); }
+    ~Condemnation() override { expanded::CondemnationReset(); }
 
     // A monster's own attack (or its shot) reaching the player.
     void Struck(int monster, int damage, bool blocked = false, bool shot = false, int flags = 0) {
@@ -37,7 +37,7 @@ protected:
         hit.flags = flags;
         hit.owner = shot ? -1 : 200 + monster * 5;
         hit.monster_no = shot ? monster : -1;
-        expanded::ReckoningPlayerHit(blocked, hit);
+        expanded::CondemnationPlayerHit(blocked, hit);
     }
 
     // What a hit of the player's weapon takes off a monster.
@@ -54,7 +54,7 @@ protected:
 
 } // namespace
 
-TEST_F(Reckoning, AddsWhatItsKindDealtBeforeDefense) {
+TEST_F(Condemnation, AddsWhatItsKindDealtBeforeDefense) {
     expanded::test::Wielding hammer(ITEM_WEAPON_LAST_JUDGEMENT);
     EXPECT_EQ(Hit(0, 30), 30);
     Struck(0, 80); // 30 past his 50 defense
@@ -67,20 +67,20 @@ TEST_F(Reckoning, AddsWhatItsKindDealtBeforeDefense) {
     EXPECT_EQ(Hit(0, 30), 145);
 }
 
-TEST_F(Reckoning, BlockedHitsAndOnesNoMonsterDealtDoNotCount) {
+TEST_F(Condemnation, BlockedHitsAndOnesNoMonsterDealtDoNotCount) {
     expanded::test::Wielding hammer(ITEM_WEAPON_LAST_JUDGEMENT);
     Struck(0, 80, true);
     Struck(-1, 80, false, true); // a trap
     EXPECT_EQ(Hit(0, 30), 30);
 }
 
-TEST_F(Reckoning, AHitThatHalvesLifeCountsTheHalf) {
+TEST_F(Condemnation, AHitThatHalvesLifeCountsTheHalf) {
     expanded::test::Wielding hammer(ITEM_WEAPON_LAST_JUDGEMENT);
     Struck(0, 10, false, false, 0x80000);
     EXPECT_EQ(Hit(0, 30), 130);
 }
 
-TEST_F(Reckoning, OnlyTheHammersHitsThatHurtDoMore) {
+TEST_F(Condemnation, OnlyTheHammersHitsThatHurtDoMore) {
     {
         expanded::test::Wielding other(ITEM_WEAPON_GAIA_HAMMER);
         Struck(0, 80); // counts whatever he holds
@@ -92,21 +92,21 @@ TEST_F(Reckoning, OnlyTheHammersHitsThatHurtDoMore) {
     EXPECT_EQ(Hit(0, 30, false), 30); // a thrown item
 }
 
-TEST_F(Reckoning, TheInfernoInheritsIt) {
+TEST_F(Condemnation, TheInfernoInheritsIt) {
     expanded::test::Wielding inferno(ITEM_WEAPON_INFERNO);
     Struck(0, 80);
     EXPECT_EQ(Hit(0, 30), 110);
     EXPECT_TRUE(expanded::StaysDown(floor.unit(), 0));
 }
 
-TEST_F(Reckoning, StartsAgainOnEachFloor) {
+TEST_F(Condemnation, StartsAgainOnEachFloor) {
     expanded::test::Wielding hammer(ITEM_WEAPON_LAST_JUDGEMENT);
     Struck(0, 80);
     floor.SetUpModel(0, Monster::MUMMY);
     EXPECT_EQ(Hit(0, 30), 30);
 }
 
-TEST_F(Reckoning, SuperSteveAddsWhatXiaoWasDealt) {
+TEST_F(Condemnation, SuperSteveAddsWhatXiaoWasDealt) {
     expanded::test::Wielding steve(ITEM_WEAPON_SUPER_STEVE, ITEM_WEAPON_LAST_JUDGEMENT);
     Struck(0, 80); // Goro's
     floor.status().cur_chara = CHARA_XIAO;
@@ -115,7 +115,7 @@ TEST_F(Reckoning, SuperSteveAddsWhatXiaoWasDealt) {
     EXPECT_EQ(Hit(0, 30), 55);
 }
 
-TEST_F(Reckoning, KeepsUndeadDownWithoutSanctifiersDamageAndAbs) {
+TEST_F(Condemnation, KeepsUndeadDownWithoutSanctifiersDamageAndAbs) {
     expanded::test::Wielding hammer(ITEM_WEAPON_LAST_JUDGEMENT);
     EXPECT_TRUE(expanded::StaysDown(floor.unit(), 0));
     EXPECT_FALSE(expanded::StaysDown(floor.unit(), 3));

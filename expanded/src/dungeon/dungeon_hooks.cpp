@@ -250,7 +250,7 @@ void PlayerHitReacted(bool blocked, const COLLISION_HIT &hit) {
     ColossusHitTaken(hit);
     LambGuardBlocked(blocked, hit);
     RoughCounterBlocked(blocked, hit);
-    ReckoningPlayerHit(blocked, hit);
+    CondemnationPlayerHit(blocked, hit);
 }
 
 void DungeonMonstersCleared(bool drop_stars) {
@@ -569,7 +569,7 @@ int MonsterHitAmount(const CMonstorUnit &unit, int monster, const COLLISION_HIT 
     if (AllyUnit(unit)) {
         return amount;
     }
-    return BurningAuraAmount(unit, monster, hit, ReckoningAmount(unit, monster, hit, SnakeSlayerAmount(unit, monster, hit, amount)));
+    return BurningAuraAmount(unit, monster, hit, CondemnationAmount(unit, monster, hit, SnakeSlayerAmount(unit, monster, hit, amount)));
 }
 
 void MonsterDamaged(CMonstorUnit &unit, int monster, const COLLISION_HIT &hit, int amount) {

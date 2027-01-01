@@ -16,7 +16,7 @@ namespace expanded {
 //
 // "Burning Aura": once each second the pull has been on (his charge held, then the smash until it lands), every monster
 // it is drawing takes a fire hit of kBurningAuraPercent of its most life, whatever his attack, its defense or what it
-// is owed (Reckoning's: last_judgement.hpp), through any guard and throwing nothing; one immune to fire takes none of
+// is owed (Condemnation's: last_judgement.hpp), through any guard and throwing nothing; one immune to fire takes none of
 // it. A monster it draws from farther than kBurningAuraBrave is afraid: one whose kind backs off (as from
 // the Serpent Sword's snake: serpent_sword.hpp) backs off, and a kind with none goes on as ever; within
 // kBurningAuraBrave it is itself again, and comes at him. The floor's fog reddens toward kBurningAuraFog as the pull
