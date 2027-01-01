@@ -75,7 +75,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 168, 111}, // Den
     {255, 207, 161}, // Heela
     {255, 235, 223}, // Baron Garayan
-    {219, 234, 255}, // Manbo
+    {241, 241, 255}, // Manbo
     {255, 80,  64 }, // Opah
     {255, 175, 123}, // Flap Flap
     {106, 169, 255}, // Pupfish
