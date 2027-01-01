@@ -541,7 +541,7 @@ Blessing Gun → Skunk ★
   - Its favourite bait is the Throbbing Cherry. It also takes Cheese, but not as often. It takes no other bait.
   - The Mardan swords can call it with Fish Summon after you catch one. It swims at 1.5 times the usual speed.
 - New fish: the Flap Flap, a brown cownose ray with long wings, a thin tail and a smile on its belly.
-  - It lives at East Harbor, at all times of day. It comes as often as each of the other 5 normal fish there.
+  - It lives at East Harbor, at all times of day. It comes as often as each of the other 6 normal fish there.
   - It is usually near 80 cm long. It can be from 40 cm to 140 cm, and gives 10 to 50 fishing points.
   - Its favourite bait is the Evy. It also takes the Petite Fish, but not as often, and sometimes the Bomb Nuts. It takes no other bait.
   - Sam can ask for it in his fishing quests.
@@ -557,6 +557,12 @@ Blessing Gun → Skunk ★
   - It is usually near 80 cm long. It can be from 40 cm to 140 cm, and gives 15 to 60 fishing points.
   - Its favourite bait is the Petite Fish. It also takes the Evy, the Gooey Peach, the Bomb Nuts and Cheese, but not as often. It takes no other bait.
   - The Mardan swords can call it with Fish Summon after you catch one. At night, its lights are on there too.
+- New fish: the Tuna, a bluefin tuna with a dark blue back and a yellow stripe. It is the living fish of Goro's Frozen Tuna.
+  - It lives at East Harbor, at all times of day. It comes as often as each of the other 6 normal fish there.
+  - It is usually near 120 cm long. It can be from 60 cm to 250 cm, and gives 25 to 100 fishing points.
+  - Its favourite baits are the Petite Fish and the Throbbing Cherry. It also takes the Evy, but not often. It takes no other bait.
+  - Sam can ask for it in his fishing quests.
+  - The Mardan swords can call it with Fish Summon after you catch one. It swims at 2 times the usual speed.
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
 - Queens is a fishing spot. A sign on the north bank of the canal opens the fishing menu. The fish are 6 Bobos at a time, and the bridges, pipes and walls keep them in the canal.
 - Fish do not go through thin walls when they swim south.
