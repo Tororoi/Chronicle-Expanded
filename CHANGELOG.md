@@ -530,7 +530,7 @@ Blessing Gun → Skunk ★
   - In the morning and at dusk, Dens and Heelas are 30% each.
 - The fishing prize exchange has the Flamingo for 1000 FP, not the Matador.
 - At East Harbor, a cast from the sign stays in the water. Before, it landed just past the edge of the fishing area, and Toan reeled it in immediately.
-- New fish: the Manbo, an ocean sunfish with tall fins and a spotted grey back.
+- New fish: the Manbo, an ocean sunfish with tall fins, a dark back and a pale belly.
   - It lives at East Harbor, and only comes in the afternoon. Each fish there then has a 1 in 20 chance to be a Manbo.
   - It is usually near 100 cm long, the same as the Baron Garayan. It can be from 50 cm to 300 cm, and gives 25 to 100 fishing points.
   - Its favourite bait is the Gooey Peach. It also takes the Evy, but not often. It takes no other bait.
