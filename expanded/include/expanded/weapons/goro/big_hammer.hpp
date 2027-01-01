@@ -10,9 +10,9 @@ struct COLLISION_HIT;
 namespace expanded {
 
 // Steel Hammer's Big Hammer, and the hammers it builds up into (Plate Hammer, Magical Hammer, Gaia Hammer, Last
-// Judgement and the Inferno: kBigHammers): while Goro holds the guard with one in hand the hammer grows, evenly, to its full size
-// (the hammer's tier's, kBigHammers) over kBigHammerGrowFrames; let go before it is full and it shrinks back at
-// the same rate (over as long as it grew). Full (the game's charge-complete flash on the party as it gets there), it
+// Judgement and the Inferno: kBigHammers): while Goro holds the guard with one in hand the hammer grows, evenly, to its
+// full size (the hammer's tier's, kBigHammers) over kBigHammerGrowFrames; let go before it is full and it shrinks back
+// at the same rate (over as long as it grew). Full (the game's charge-complete flash on the party as it gets there), it
 // keeps that size kBigHammerFullFrames, then shrinks back as it grew, and grows again only from a fresh hold of the
 // guard. Its size carries his swings' hits out with the hammer's head and widens them, his charge attack's ground
 // impact and that impact's reach with it, and his attack by as much. Super Steve's spheres lend none of it. Times are

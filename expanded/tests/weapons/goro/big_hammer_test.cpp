@@ -6,8 +6,11 @@
 #include "character.hpp"
 #include "collisiondata.hpp"
 #include "dun/gameloop.hpp"
+#include "expanded/weapons/blade_scale.hpp"
 #include "expanded/weapons/goro/big_hammer.hpp"
+#include "expanded/weapons/goro/smash_impact.hpp"
 #include "expanded/weapons/player_state.hpp"
+#include "framevu1.hpp"
 #include "itemdata.hpp"
 #include "shot_effect.hpp"
 #include "test_support.hpp"
@@ -143,6 +146,27 @@ TEST_F(BigHammer, ItsImpactIsItsSizeAndReachesAsFar) {
     EXPECT_FLOAT_EQ(other.radius, 15.0f);
 }
 
+TEST_F(BigHammerWithGaia, ItGrowsAboutHisGripThoughItsModelsRootIsUpTheShaft) {
+    CFrameVu1 root;
+    root.Initialize();
+    root.local[3][2] = 6.68f; // c06w08's: the hand holds the weapon frame's origin
+    CFrame *saved = MainWeapon.frame;
+    MainWeapon.frame = &root;
+    auto at_grip = [&] {
+        sceVu0FVECTOR grip = {0.0f, 0.0f, -6.68f, 1.0f}, world;
+        root.GetWorldPosition(world, grip);
+        return world[2];
+    };
+    EXPECT_NEAR(at_grip(), 0.0f, 1e-4f);
+    Guard(true, kGrow);
+    EXPECT_FLOAT_EQ(root.scale[2], 1.5f);
+    EXPECT_NEAR(at_grip(), 0.0f, 1e-4f);
+    Guard(true, 1);
+    expanded::ScaleSwordInHand(1.0f);
+    EXPECT_NEAR(at_grip(), 0.0f, 1e-4f);
+    MainWeapon.frame = saved;
+}
+
 TEST_F(BigHammerWithAnother, AHammerOutsideTheLineDoesNotGrow) {
     Guard(true, kGrow);
     EXPECT_FLOAT_EQ(expanded::BigHammerScale(), 1.0f);
@@ -159,7 +183,7 @@ TEST_F(BigHammerWithInferno, ItsHiddenImpactStaysHiddenButReachesItsSizeAsFar) {
     Guard(true, kGrow);
     auto effect = std::make_unique<CSHOT_EFFECT>();
     effect->active[2] = 1;
-    effect->chara[2].SetScale(0.0f, 0.0f, 0.0f); // the Inferno's impact, behind its blast
+    expanded::HideSmashImpact(*effect, 2, 20.0f); // the Inferno's impact, behind its blast
     expanded::BigHammerImpact(*effect, 2);
     EXPECT_FLOAT_EQ(effect->chara[2].scale[0], 0.0f);
     COLLISION_HIT hit{};

@@ -41,6 +41,7 @@
 #include "expanded/weapons/goro/big_hammer.hpp"
 #include "expanded/weapons/goro/channel_elements.hpp"
 #include "expanded/weapons/goro/frozen_tuna.hpp"
+#include "expanded/weapons/goro/gaia_hammer.hpp"
 #include "expanded/weapons/goro/inferno.hpp"
 #include "expanded/weapons/goro/inferno/fire_shot.hpp"
 #include "expanded/weapons/goro/inferno/smash_blast.hpp"
@@ -51,6 +52,7 @@
 #include "expanded/weapons/goro/satans_ax/underworld_shot.hpp"
 #include "expanded/weapons/goro/satans_ax/underworld_sparks.hpp"
 #include "expanded/weapons/goro/satans_ax/underworld_tint.hpp"
+#include "expanded/weapons/goro/smash_impact.hpp"
 #include "expanded/weapons/goro/tall_hammer.hpp"
 #include "expanded/weapons/goro/turtle_shell.hpp"
 #include "expanded/weapons/heal.hpp"
@@ -286,6 +288,8 @@ void DungeonMonstersTick() {
     BloodPriceStep();
     GreatswordStep();
     BigHammerStep();
+    SmashImpactStep();
+    TremorStep();
     MidasStep();
     TyphoonStep();
     HerosCourageStep();
@@ -505,8 +509,9 @@ void ShotEffectHitSet(CSHOT_EFFECT &effect, int slot, COLLISION_HIT &hit) {
     DragonShotHit(effect, slot, hit);
     angel_gear::NoteShotHit(effect, slot, hit);
     ColossusShotHitSet(effect, slot, hit);
-    InfernoImpactHit(effect, slot, hit);
+    SmashImpactHit(effect, slot, hit);
     BigHammerHitSet(effect, slot, hit);
+    TremorPulse(effect, slot, hit);
 }
 
 void PelletStepping(CSHOT &shots, int slot) {
@@ -531,6 +536,10 @@ bool TargetNameHidden() {
 
 bool RandomItemHidden(const CRandomItem &items, int slot) {
     return StarDropHidden(items, slot);
+}
+
+int MonsterHitFound(const CMonstorUnit &unit, int monster, int sphere, int hit) {
+    return AllyUnit(unit) ? hit : BlastHitFound(unit, monster, sphere, hit);
 }
 
 bool MonsterHitRefused(const CMonstorUnit &unit, int monster, const COLLISION_HIT &hit) {
@@ -597,7 +606,7 @@ std::optional<MonsterDamageResult> MonsterFriendlyHit(CMonstorUnit &unit, int sp
 }
 
 bool HitWearsWeapon(const COLLISION_HIT &hit) {
-    return !DesertBloomPrick(hit) && !ThornHit(hit) && !CurseOfBabelCatch(hit) && !UngagaBlastHit(hit) && !BigRockHit(hit) && !ColossusTrample(hit);
+    return !DesertBloomPrick(hit) && !ThornHit(hit) && !CurseOfBabelCatch(hit) && !UngagaBlastHit(hit) && !BigRockHit(hit) && !ColossusTrample(hit) && !TremorHit(hit);
 }
 
 bool MonsterPathBlockedBy(const CMonstorUnit &unit, int monster, int other) {

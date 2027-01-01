@@ -4,6 +4,7 @@ namespace expanded {
 
 // The bits Expanded marks a planted hit's weapon_flags with, one an effect, above the game's own (elements, ailments,
 // abilities: the weapon's 16 flag bits), so a hook can tell its hits apart.
+inline constexpr int kTremorMark = 0x00020000;         // the Gaia Hammer's "Tremor" shockwaves (gaia_hammer.hpp)
 inline constexpr int kBurnMark = 0x00040000;           // the Inferno's "Burning Aura" (inferno.hpp)
 inline constexpr int kThornMark = 0x00080000;          // the Thorn Armlet's "Thorn Guard" turning a hit (thorn_armlet.hpp)
 inline constexpr int kGuardBrokenMark = 0x00100000;    // set with kGuardRolledMark: the roll broke the guard

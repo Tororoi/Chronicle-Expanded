@@ -1319,6 +1319,9 @@ MonsterDamageResult CMonstorUnit::CheckDmg() {
 
             if (active) {
                 int hit = NowColData->FindMonsterHit(effect[current_monster].position[i], effect[current_monster].radius[i]);
+#ifdef CHRONICLE_EXPANDED
+                hit = expanded::MonsterHitFound(*this, current_monster, i, hit);
+#endif
                 int rejected = 0;
 
                 if (hit != -1) {
