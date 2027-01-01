@@ -123,6 +123,7 @@
 #include "expanded/weapons/xiao/firing_legs.hpp"
 #include "expanded/weapons/xiao/flame_gun.hpp"
 #include "expanded/weapons/xiao/flamingo.hpp"
+#include "expanded/weapons/xiao/gaia_shot.hpp"
 #include "expanded/weapons/xiao/hardshooter.hpp"
 #include "expanded/weapons/xiao/matador.hpp"
 #include "expanded/weapons/xiao/rapid_fire.hpp"
@@ -306,6 +307,7 @@ void DungeonMonstersTick() {
     TyphoonShotStep();
     ChargingBullStep();
     UnderworldShotStep();
+    GaiaShotStep();
     DragonShotStep();
     TornadoChargeStep();
     GuardianGraceStep();
@@ -474,6 +476,7 @@ void PelletFired(CSHOT &shots, int slot) {
     DoubleImpactFired(shots, slot);
     ChargingBullFired(shots, slot);
     UnderworldShotFired(shots, slot);
+    GaiaShotFired(shots, slot);
     DragonShotFired(shots, slot);
     TornadoShotFired(shots, slot);
     SpiritBeastFired(shots, slot);
@@ -495,6 +498,7 @@ void PelletEnded(CSHOT &shots, int slot, const float *point, bool struck) {
     ChargingBullEnded(shots, slot);
     FireShotEnded(shots, slot, point); // before its pull lets it go
     UnderworldShotEnded(shots, slot);
+    GaiaShotEnded(shots, slot, point, struck);
     AirStrikeEnded(shots, slot, point);
 }
 
@@ -516,6 +520,7 @@ void ShotEffectHitSet(CSHOT_EFFECT &effect, int slot, COLLISION_HIT &hit) {
 
 void PelletStepping(CSHOT &shots, int slot) {
     RicochetStep(shots, slot);
+    GaiaShotFlying(shots, slot);
 }
 
 bool PelletHidden(const CSHOT &shots, int slot) {
@@ -527,7 +532,7 @@ bool PelletPierces(const CSHOT &shots, int slot) {
 }
 
 bool PelletHurts(const CSHOT &shots, int slot) {
-    return !ZeusShotCallsBolt(shots, slot) && !BigBangShotBlasts(shots, slot);
+    return !ZeusShotCallsBolt(shots, slot) && !BigBangShotBlasts(shots, slot) && !GaiaShotBall(shots, slot);
 }
 
 bool TargetNameHidden() {

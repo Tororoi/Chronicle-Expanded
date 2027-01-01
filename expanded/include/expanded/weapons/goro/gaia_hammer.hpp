@@ -16,7 +16,8 @@ namespace expanded {
 // as the Baselard throws (kHeavyKickBack), and wears the hammer no further. The burst's rings run out to kTremorRing
 // from its middle at its own size; it is drawn at the size that ends them at its shockwave's reach. The hammer's grown
 // size (big_hammer.hpp) goes on both. Each landing shakes the camera more than its own does (TremorShake) and is felt
-// as a light rumble. The burst is the visual alone. Super Steve's sphere lends none of it.
+// as a light rumble. The burst is the visual alone. Super Steve's sphere
+// lobs the smash's shockwave from Xiao's slingshot (xiao/gaia_shot.hpp).
 inline constexpr float kTremorReach = 20.0f;
 inline constexpr float kTremorSwingReach = 15.0f;
 inline constexpr float kTremorRing = 17.2f;
@@ -39,7 +40,7 @@ inline constexpr TremorShake kTremorSwingShake = {4.0f, 0.15f, 25};  // the game
 
 bool GaiaHammerWielded();
 
-// The burst's description (registered for the Gaia Hammer: shot_effects.hpp).
+// The burst's description (registered for the Gaia Hammer and its sphere: shot_effects.hpp).
 BT_SHOT_EFFECT *TremorEffect();
 
 // Hooks (GoroKey_Play): his charge attack's impact set in slot of effect at at; then, the game's shake set, that
@@ -53,6 +54,9 @@ void GaiaSwing(const float *at, int damage);
 // Hook: a shot effect planting its hit (ShotEffectHitSet, its reach settled): a pulse of his impact's spread to every
 // monster it reaches.
 void TremorPulse(const CSHOT_EFFECT &effect, int slot, COLLISION_HIT &hit);
+
+// The smash's landing at at, whoever makes it: the burst, its shake and rumble, and one pulse of damage out to reach.
+void TremorAt(const float *at, float reach, int damage);
 
 // Whether a hit is a Tremor shockwave's, which wears no weapon HP (HitWearsWeapon).
 bool TremorHit(const COLLISION_HIT &hit);
