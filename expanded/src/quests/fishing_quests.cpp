@@ -139,21 +139,22 @@ constexpr FishName kFishNames[] = {
     {fish::kDen,           {.key = "expanded.quest.fish.den", .english = "Dens"}                     },
     {fish::kHeela,         {.key = "expanded.quest.fish.heela", .english = "Heelas"}                 },
     {fish::kFlapFlap,      {.key = "expanded.quest.fish.flap_flap", .english = "Flap Flaps"}         },
+    {fish::kTuna,          {.key = "expanded.quest.fish.tuna", .english = "Tuna"}                    },
     {fish::kPupfish,       {.key = "expanded.quest.fish.pupfish", .english = "Pupfish"}              },
 };
 
-// The kinds a count quest picks from, waters by waters (the game's pools, with Expanded's changes: PoolFish, the Flap Flap and the Pupfish).
+// The kinds a count quest picks from, waters by waters (the game's pools, with Expanded's changes: PoolFish, the Flap Flap, the Tuna and the Pupfish).
 struct Pool {
     FishPlace          place;
-    std::array<int, 6> fish; // kNone past the last
+    std::array<int, 7> fish; // kNone past the last
 };
 
 constexpr Pool kPools[] = {
-    {FishPlace::NORUNE,      {fish::kNiler, fish::kGummy, fish::kNonky, fish::kGobbler, kNone, kNone}                             },
-    {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone, kNone}                     },
-    {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan, kNone}      },
-    {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama, fish::kFlapFlap}            },
-    {FishPlace::OASIS,       {fish::kDen, fish::kHeela, fish::kGobbler, fish::kPupfish, fish::kMardanGarayan, fish::kBaronGarayan}},
+    {FishPlace::NORUNE,      {fish::kNiler, fish::kGummy, fish::kNonky, fish::kGobbler, kNone, kNone, kNone}                             },
+    {FishPlace::PEANUT_POND, {fish::kBakuBaku, fish::kGobbler, fish::kTarton, fish::kUmadakara, kNone, kNone, kNone}                     },
+    {FishPlace::WATERFALL,   {fish::kBakuBaku, fish::kNonky, fish::kNiler, fish::kMardanGarayan, fish::kBaronGarayan, kNone, kNone}      },
+    {FishPlace::EAST_HARBOR, {fish::kBobo, fish::kKaiji, fish::kGobbler, fish::kBon, fish::kHamahama, fish::kFlapFlap, fish::kTuna}      },
+    {FishPlace::OASIS,       {fish::kDen, fish::kHeela, fish::kGobbler, fish::kPupfish, fish::kMardanGarayan, fish::kBaronGarayan, kNone}},
 };
 
 bool Garayan(int kind) {

@@ -80,6 +80,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 175, 123}, // Flap Flap
     {106, 169, 255}, // Pupfish
     {255, 212, 189}, // Ika
+    {105, 132, 255}, // Tuna
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
@@ -112,6 +113,7 @@ constexpr FishBody kBodies[fish::kKindCount] = {
     {0.45f,  4.2f,  1.1f}, // Flap Flap
     {0.48f,  4.3f,  2.4f}, // Pupfish
     {0.03f,  2.5f,  1.3f}, // Ika
+    {-0.10f, 4.1f,  2.3f}, // Tuna
 };
 
 // One fish called up.
@@ -485,6 +487,7 @@ float FishSummonMultiplier(int fish_kind, float size) {
 float FishSwimPace(int fish_kind) {
     switch (fish_kind) {
         case fish::kKaiji:
+        case fish::kTuna:
             return 2.0f;
         case fish::kHamahama:
         case fish::kHeela:

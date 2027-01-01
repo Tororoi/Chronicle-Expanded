@@ -44,11 +44,11 @@ constexpr AddedFish kAddedFishes[] = {
      "Opah",
      kOpahFile,
      {17.7f, 10.0f, 20.0f, 40, 80, {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}  },
-    // One in six, which leaves the harbor's other five a sixth each; the Evy, half as well the Petite Fish, a little the Bomb Nuts.
+    // One in seven, as each of the harbor's everyday fish (the Tuna's one in six of the rest is a seventh too); the Evy, half as well the Petite Fish, a little the Bomb Nuts.
     {fish::kFlapFlap,
      kEastHarbor,
      kAnyTime,
-     6,
+     7,
      kFlapFlapNameMessage,
      "expanded.fish.flap_flap",
      "Flap Flap",
@@ -74,6 +74,16 @@ constexpr AddedFish kAddedFishes[] = {
      "Ika",
      kIkaFile,
      {19.32f, 8.0f, 14.0f, 30, 60, {0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}}  },
+    // After the Flap Flap's one in seven, one in six of what is left: a seventh. The Petite Fish and the Throbbing Cherry; a little the Evy.
+    {fish::kTuna,
+     kEastHarbor,
+     kAnyTime,
+     6,
+     kTunaNameMessage,
+     "expanded.fish.tuna",
+     "Tuna",
+     kTunaFile,
+     {18.0f, 12.0f, 25.0f, 50, 100, {0.2f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}} },
 };
 
 const AddedFish *Added(int kind) {
