@@ -112,6 +112,7 @@ int PlantBlast(CMonstorUnit &unit, const float *point, int attack, const BlastOp
                 monster, {record.pos[0], record.pos[1], record.pos[2]}
             };
         }
+        record.weapon_flags |= options.mark;
         if (!options.guardable) {
             record.weapon_flags |= kBlastMark;
         }

@@ -46,6 +46,7 @@ struct BlastOptions {
     bool  flat = false;      // every monster in reach takes the outermost step's share, however near
     float throw_to = 0.0f;   // each monster thrown out to this far from the blast, instead of kBlastKick
     bool  rumble = true;     // felt as the knockdown rumble
+    int   mark = 0;          // a mark of its own on each hit (hit_marks.hpp)
 };
 
 // A throw_to throw: from a monster's distance to the blast, the speed that carries it to the edge (decay as

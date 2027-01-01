@@ -10,7 +10,8 @@ namespace expanded {
 // Cross Hinder "Sanctifier": with the Cross Hinder in hand, or Super Steve carrying its SynthSphere, the weapon's hits
 // on undead deal kSanctifierDamage times their damage, an undead it kills gives kSanctifierAbs times its ABS, and an
 // undead that would get back up after a kill stays down. The wielder also locks on from kHolyReach times as far, as
-// they do with the blades the Cross Hinder builds into (Big Bang, the Sword of Zeus).
+// they do with the blades the Cross Hinder builds into (Big Bang, the Sword of Zeus) and with the Last Judgement and the Inferno,
+// which also keep undead down (last_judgement.hpp).
 inline constexpr float kSanctifierDamage = 2.0f;
 inline constexpr int   kSanctifierAbs = 2;
 inline constexpr float kHolyReach = 2.0f;
