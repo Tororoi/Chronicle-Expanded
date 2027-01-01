@@ -99,10 +99,12 @@ TEST_F(Condemnation, TheInfernoInheritsIt) {
     EXPECT_TRUE(expanded::StaysDown(floor.unit(), 0));
 }
 
-TEST_F(Condemnation, StartsAgainOnEachFloor) {
+TEST_F(Condemnation, StartsAgainOnEachFloorItsBackFloorTheSame) {
     expanded::test::Wielding hammer(ITEM_WEAPON_LAST_JUDGEMENT);
     Struck(0, 80);
-    floor.SetUpModel(0, Monster::MUMMY);
+    floor.SetUpModel(0, Monster::MUMMY); // the monsters load again, through the back floor's door
+    EXPECT_EQ(Hit(0, 30), 110);
+    expanded::DungeonFloorBuilt();
     EXPECT_EQ(Hit(0, 30), 30);
 }
 

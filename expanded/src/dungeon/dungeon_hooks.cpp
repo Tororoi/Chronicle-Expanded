@@ -171,6 +171,7 @@ void DungeonStatusReady() {
     ColdStorageVisitBegins();
     ShootingStarsVisitBegins();
     PumpedUpReset();
+    CondemnationReset();
 }
 
 void DungeonFrameBegins() {
@@ -364,6 +365,7 @@ void FloorChestsPlaced(CDungeonMap &map, bool back_floor) {
 
 void DungeonFloorBuilt() {
     CarriedMapsAct();
+    CondemnationReset();
 }
 
 void DungeonItemThrown() {

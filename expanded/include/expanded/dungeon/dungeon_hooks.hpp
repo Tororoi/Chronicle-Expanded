@@ -26,9 +26,10 @@ namespace expanded {
 // A summoned ally (enemies/ally_unit.hpp) is stepped, drawn and hit by the same CMonstorUnit code on a unit of its own,
 // so its monster comes through the monster hooks too: they pass it by, but for what the ally does itself.
 //
-// A floor's state is reset one of two ways: in an enemy floor listener (AddEnemyFloorListener, enemy_events.hpp), as the
+// A floor's state is reset in one of these ways: in an enemy floor listener (AddEnemyFloorListener, enemy_events.hpp), as the
 // next floor's kinds start being set up, for anything kept per floor; and, for what must also stop as the floor is left
-// (effects drawn, sounds playing, lights), in DungeonMonstersCleared too.
+// (effects drawn, sounds playing, lights), in DungeonMonstersCleared too. What a floor shares with its back floor is
+// reset in DungeonFloorBuilt: the kinds are set up again each way through the back floor's door.
 
 // The dungeon's step after the monsters' shot effects stepped (DunMoveChara), unit the floor's.
 void DungeonShotsStep(CMonstorUnit &unit);

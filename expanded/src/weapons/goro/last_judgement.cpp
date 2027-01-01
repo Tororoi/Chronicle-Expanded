@@ -6,7 +6,6 @@
 
 #include "collisiondata.hpp"
 #include "dun/gameloop.hpp"
-#include "expanded/enemies/enemy_events.hpp"
 #include "expanded/status/confuse_state.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "itemdata.hpp"
@@ -19,10 +18,8 @@ namespace {
 
 constexpr int kHalvesLife = 0x80000; // COLLISION_HIT::flags: the hit takes half the player's most life
 
-// What each party member was dealt on this floor, by the name of the monsters that dealt it.
+// What each party member was dealt on this floor and its back floor, by the name of the monsters that dealt it.
 std::array<std::map<int, int>, std::size(decltype(CUserStatus::max_hp){})> owed;
-
-[[maybe_unused]] const bool kListening = (AddEnemyFloorListener(CondemnationReset), true);
 
 } // namespace
 
