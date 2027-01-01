@@ -41,7 +41,8 @@ BT_SHOT_EFFECT tremor = {"g_wave1", 0, 0, {}, {}, -1, 0, 0, 3, 0, {0, -1, -1, -1
 // clang-format on
 
 [[maybe_unused]] const bool kRegistered =
-    (RegisterWeaponShotEffect(ITEM_WEAPON_GAIA_HAMMER, WeaponShotForm::Weapon, &tremor, kTremors), true);
+    (RegisterWeaponShotEffect(ITEM_WEAPON_GAIA_HAMMER, WeaponShotForm::Weapon, &tremor, kTremors),
+     RegisterWeaponShotEffect(ITEM_WEAPON_GAIA_HAMMER, WeaponShotForm::Sphere, &tremor, kTremors), true);
 
 // The burst at at, its rings out to reach times the hammer's size; false when it is not loaded or has no room.
 bool Burst(const float *at, float reach) {
@@ -154,6 +155,12 @@ void TremorPulse(const CSHOT_EFFECT &effect, int slot, COLLISION_HIT &hit) {
     COLLISION_HIT pulse = hit;
     NowColData->active[index] = 0; // the one hit, met by the first monster alone
     Quake(landed, pulse.radius, pulse.damage);
+}
+
+void TremorAt(const float *at, float reach, int damage) {
+    Burst(at, reach);
+    Felt(kTremorSmashShake);
+    Quake(at, reach * BigHammerScale(), damage);
 }
 
 void TremorStep() {

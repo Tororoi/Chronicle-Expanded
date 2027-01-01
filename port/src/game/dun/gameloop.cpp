@@ -4704,7 +4704,11 @@ void BattleActionPlay_Jinn(CCharacter *chara, int aimed) {
 
                 if (hand != nullptr) {
                     hand->GetWorldPosition(world, offset);
+#ifdef CHRONICLE_EXPANDED
+                    setShotVector(vector, 5.0f, viewAngleH__2, viewAngleV__2); // as fast as out of first person
+#else
                     setShotVector(vector, 3.5f, viewAngleH__2, viewAngleV__2);
+#endif
 
                     SpawnShot(world, vector, damage);
 
