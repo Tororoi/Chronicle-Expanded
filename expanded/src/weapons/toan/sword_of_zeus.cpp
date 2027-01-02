@@ -168,7 +168,7 @@ bool ZeusActive() {
     return WeaponActive(ITEM_WEAPON_SWORD_OF_ZEUS);
 }
 
-bool BoltAt(const float *point, int still, bool bill, Thunder thunder, int spared) {
+bool BoltAt(const float *point, int still, bool bill, Thunder thunder, MonsterSet spared) {
     int index = ShotEffectIndex(&lightning_shot);
     if (index < 0 || NowMonstorUnit == nullptr || NowWeaponHave == nullptr) {
         return false;
@@ -230,15 +230,15 @@ int BoltVolley(const float *origin) {
     near.resize(std::min<std::size_t>(near.size(), kBoltCount));
     // Each takes its own bolt in full: a bolt leaves the volley's other targets alone (one hit lands on a monster at a
     // time, so a neighbour's outer step would otherwise take its own bolt's place).
-    int targets = 0;
+    MonsterSet targets = 0;
     for (auto [distance, monster] : near) {
-        targets |= 1 << monster;
+        targets |= MonsterBit(monster);
     }
     int struck = 0;
     for (auto [distance, monster] : near) {
         sceVu0FVECTOR at;
         NowMonstorUnit->chara[monster][0].GetPosition(at);
-        if (!BoltAt(at, monster, false, struck == 0 ? Thunder::kVolley : Thunder::kNone, targets & ~(1 << monster))) {
+        if (!BoltAt(at, monster, false, struck == 0 ? Thunder::kVolley : Thunder::kNone, targets & ~MonsterBit(monster))) {
             break;
         }
         struck++;

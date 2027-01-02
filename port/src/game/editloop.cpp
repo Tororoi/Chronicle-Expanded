@@ -99,6 +99,7 @@
 #include "expanded/town/fishing_fight.hpp"
 #include "expanded/town/queens_canal.hpp"
 #include "expanded/town/sea.hpp"
+#include "expanded/town/shrine_chest.hpp"
 #endif
 
 namespace dc::game {
@@ -2986,6 +2987,9 @@ void EdDrawSysCursor(ED_EVENT_POINT *points, int count) {
 
     EdEventPointDraw(points, count, NowTime);
     EdDrawOpenItemBox();
+#ifdef CHRONICLE_EXPANDED
+    expanded::ShrineChestDraw();
+#endif
 }
 
 float draw_day_cnt;
@@ -4694,6 +4698,16 @@ int LoadTexture() {
         map_blocks[image_count].mipmap = false;
         TexManager.LoadTextureBlock(-1, map_blocks.get(), read_buffer);
     }
+
+#ifdef CHRONICLE_EXPANDED
+    // The Dark Shrine's own chest, once the pictures it is drawn with are in.
+    if (u_int *chest = expanded::ShrineChestModel(); chest != nullptr) {
+        for (CFrameVu1 **box : {&TreasureCursor, &TreasureCursorOpen}) {
+            *box = LoadMDSFile(chest, &EtcDataBuffer, 0, nullptr, nullptr);
+            (*box)->SetAttr(box_attr, 1, 0x44);
+        }
+    }
+#endif
 
     TexManager.buffer_size = TexManager.buffer_used;
     DataBuffer__2.Alloc(static_cast<int>(TexManager.buffer + TexManager.buffer_size - buffer) + 16);

@@ -362,7 +362,7 @@ void Walk() {
 // a chest stays).
 void Place(const Stage &stage) {
     CMonstorUnit &unit = *NowMonstorUnit;
-    unsigned      placed = 0;
+    MonsterSet    placed = 0;
     int           n = 0;
     for (int m = 0; m < static_cast<int>(std::size(unit.monster)) && n < stage.place; m++) {
         const MONSTOR &monster = unit.monster[m];
@@ -379,11 +379,11 @@ void Place(const Stage &stage) {
         if (stage.life >= 0) {
             unit.monster[m].hp = std::min(stage.life, static_cast<int>(unit.monster[m].max_hp));
         }
-        placed |= 1u << m;
+        placed |= MonsterBit(m);
         n++;
     }
     for (int m = 0; m < static_cast<int>(std::size(unit.monster)); m++) {
-        if (unit.monster[m].state != -1 && unit.monster[m].revealed == -1 && (placed >> m & 1u) == 0) {
+        if (unit.monster[m].state != -1 && unit.monster[m].revealed == -1 && (placed & MonsterBit(m)) == 0) {
             unit.chara[m][0].SetPosition(CharaMain.pos[0] + kAway, CharaMain.pos[1], CharaMain.pos[2] + kAway);
         }
     }

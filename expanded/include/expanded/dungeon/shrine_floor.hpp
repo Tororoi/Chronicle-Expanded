@@ -19,6 +19,10 @@ bool IsShrineFloor(int dungeon, int floor);
 // any of theirs. For a dungeon about to be entered: a list just made and one from a save made before are alike.
 void ShrineAtlasMoved(dc::game::CUserStatus &status);
 
+// Whether the shrine's miniboss is beaten, kept in the save as a flag of the shrine's map.
+bool ShrineBeaten();
+void SetShrineBeaten();
+
 // The card a map's loading shows: the shrine's is the opening's (mt301); any other map's its own.
 int AreaCard(int map);
 

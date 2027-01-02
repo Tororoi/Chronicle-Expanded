@@ -7,6 +7,7 @@
 #include "dataalloc.hpp"
 #include "hit_machingun_effect.hpp"
 #include "hitmark.hpp"
+#include "monstorunit.hpp"
 #include "runscript.hpp"
 #include "textureanime.hpp"
 
@@ -1144,7 +1145,6 @@ struct GAME_ENV {
     CCamera *camera; /**< Camera that the editor draws through. */
 };
 
-
 /**
  * State of the dungeon game loop that DunMoveChara (dun/movechara.cpp) shares, defined in
  * dun/gameloop.cpp.
@@ -1163,7 +1163,7 @@ extern ENEMY_LIFE_GAGE EnemyLifeGage;
 extern GAME_ENV        GameEnv;
 extern CRandomItem     MainRandomItem;
 extern s32             MonstorNameOff;
-extern CDataAlloc2<1>  MonstorScriptBuffer[16];
+extern CDataAlloc2<1>  MonstorScriptBuffer[BT_MONSTOR_MAX];
 extern CHitPointMark   MyHitPointMark[16];
 extern CCharacter      NewChangeFx;
 extern s32             NewChangeFxFlag;

@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <optional>
+#include <string>
 
 #include "expanded/data/dark_shrine.hpp"
 #include "expanded/data/dark_shrine_models.hpp"
@@ -88,7 +89,7 @@ TEST(DarkShrine, FloorEighteenLeavesForTheShrine) {
     const std::size_t known = kBase + stb::kFunctionHeader;
     const auto        jump = Cell(is, known);
     ASSERT_EQ(jump[0], stb::kJump);
-    std::size_t step = kBase + jump[1];
+    const std::size_t step = kBase + jump[1];
     EXPECT_EQ(Cell(is, step)[0], stb::kLoad);
     EXPECT_EQ(Cell(is, step + stb::kCell)[2], static_cast<std::uint32_t>(expanded::kShrineFloor));
     EXPECT_EQ(Cell(is, step + 2 * stb::kCell)[1], stb::kEqual);
@@ -98,10 +99,30 @@ TEST(DarkShrine, FloorEighteenLeavesForTheShrine) {
     const auto back = Cell(is, kBase + other[1]);
     EXPECT_EQ(back[0], stb::kJump);
     EXPECT_EQ(kBase + back[1], known + stb::kCell);
-    // The way out's map: 15 and a second number, MapNo counted from 1.
-    EXPECT_EQ(Cell(is, step + (4 + 6) * stb::kCell)[2] + Cell(is, step + (4 + 7) * stb::kCell)[2], static_cast<std::uint32_t>(expanded::kShrineMap + 1));
+    // With the miniboss unbeaten, the floor's own room; else the way out, its map 15 and a second number, MapNo from 1.
+    EXPECT_EQ(Cell(is, step + 4 * stb::kCell)[2], expanded::kShrineBeatenCommand);
+    const auto beaten = Cell(is, step + 8 * stb::kCell);
+    ASSERT_EQ(beaten[0], stb::kJumpTrue);
+    EXPECT_EQ(Cell(is, step + 9 * stb::kCell)[0], stb::kCall);
+    EXPECT_NE(expanded::ToText(is).find(expanded::kShrineFloorMap), std::string::npos);
+    const std::size_t out = kBase + beaten[1];
+    EXPECT_EQ(Cell(is, out + 6 * stb::kCell)[2] + Cell(is, out + 7 * stb::kCell)[2], static_cast<std::uint32_t>(expanded::kShrineMap + 1));
     // Floor 25's own is as it was.
     EXPECT_TRUE(std::equal(was.begin() + static_cast<std::ptrdiff_t>(known + stb::kCell), was.end(), is.begin() + static_cast<std::ptrdiff_t>(known + stb::kCell)));
+}
+
+TEST(DarkShrine, TheHordeBeatenLeavesForTheShrine) {
+    const Bytes script = expanded::WithShrineFloor(Gallery());
+    const auto  won = stb::Label(script, static_cast<std::uint32_t>(expanded::kShrineWonLabel));
+    ASSERT_TRUE(won.has_value());
+    bool marked = false, left = false;
+    for (std::size_t at = *won + stb::kFunctionHeader; at + stb::kCell <= script.size() && Cell(script, at)[0] != stb::kReturn; at += stb::kCell) {
+        const auto cell = Cell(script, at);
+        marked = marked || (cell[0] == stb::kPushConst && cell[2] == expanded::kShrineWonCommand);
+        left = left || (cell[0] == stb::kPushConst && cell[2] == static_cast<std::uint32_t>(expanded::kShrineMap + 1));
+    }
+    EXPECT_TRUE(marked);
+    EXPECT_TRUE(left);
 }
 
 TEST(DarkShrine, AnotherScriptIsRefused) {
@@ -112,7 +133,7 @@ TEST(DarkShrine, AnotherScriptIsRefused) {
 
 TEST(DarkShrine, ItsScriptHasEveryLabelItsEventsRun) {
     const Bytes script = expanded::ShrineScript(Gallery());
-    for (int label : {128, expanded::kShrineSignLabel, expanded::kShrineExitLabel, 133, 134}) {
+    for (int label : {128, expanded::kShrineSignLabel, expanded::kShrineExitLabel, expanded::kShrineChestLabel, 133, 134}) {
         EXPECT_TRUE(stb::Label(script, static_cast<std::uint32_t>(label)).has_value()) << label;
     }
     EXPECT_FALSE(stb::Label(script, 100).has_value());

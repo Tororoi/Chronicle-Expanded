@@ -57,14 +57,14 @@ void Burn() {
     if (NowMonstorUnit == nullptr) {
         return;
     }
-    int spared = 0;
+    MonsterSet spared = 0;
     for (int monster = 0; monster < kFloorMonsters; monster++) {
         if (!UnderworldPulling(monster)) {
-            spared |= 1 << monster;
+            spared |= MonsterBit(monster);
         }
     }
     float at[4];
-    if (spared == (1 << kFloorMonsters) - 1 || !Centre(at)) {
+    if (spared == MonsterBit(kFloorMonsters) - 1 || !Centre(at)) {
         return;
     }
     BlastOptions options;

@@ -43,6 +43,9 @@ inline constexpr const char *kLadderFrame = "hasigo", *kLongHand = "chousin", *k
 Bytes Room(const Sources &sources);
 Model Scaffold(const Sources &sources);
 Model FloorExit(const Sources &sources);
+// The castle's small chest, its lid a frame of its own on its hinge, which the town opens; and the picture of every chest.
+Bytes                        Chest(const Sources &sources);
+inline constexpr const char *kChestPicture = "d01t05";
 
 // The ground a player meets; and the camera's: without the rails over the drops, the urn and what stands at it.
 struct Ground {

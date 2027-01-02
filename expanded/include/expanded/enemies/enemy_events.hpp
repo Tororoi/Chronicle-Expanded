@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include "expanded/enemies/monsters.hpp"
 
 namespace dc::game {
@@ -10,8 +12,16 @@ namespace expanded {
 
 // A floor's model slots (each a kind set up) and monster slots, and a monster's hurt spheres.
 inline constexpr int kModelSlots = 9;
-inline constexpr int kFloorMonsters = 16;
+inline constexpr int kFloorMonsters = 40; // BT_MONSTOR_MAX
 inline constexpr int kMonsterSpheres = 16;
+
+// A set of a floor's monsters, a bit each.
+using MonsterSet = std::uint64_t;
+static_assert(kFloorMonsters <= 64);
+
+inline constexpr MonsterSet MonsterBit(int monster) {
+    return MonsterSet{1} << monster;
+}
 
 // The MonstorTable kind set up in a model slot of the floor, or -1.
 int ModelKind(int model_slot);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "expanded/enemies/enemy_events.hpp"
+
 namespace dc::game {
 class CCameraFollow;
 class CCharacter;
@@ -50,7 +52,7 @@ enum class Thunder {
 
 // A bolt at point (still: the monster it strikes, which takes it where it stands, or -1), billed unless not, with
 // its thunder; leaving the spared monsters alone (one bit each). False when the lightning is not loaded on this floor.
-bool BoltAt(const float *point, int still = -1, bool bill = true, Thunder thunder = Thunder::kFirst, int spared = 0);
+bool BoltAt(const float *point, int still = -1, bool bill = true, Thunder thunder = Thunder::kFirst, MonsterSet spared = 0);
 // A bolt on a live monster, at its feet.
 bool BoltOn(int monster, bool bill = true, Thunder thunder = Thunder::kFirst);
 // A volley from origin: how many bolts came down.

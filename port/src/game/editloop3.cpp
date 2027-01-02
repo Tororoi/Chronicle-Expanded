@@ -70,9 +70,11 @@
 #include "visualvu1.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/data/dark_shrine.hpp"
 #include "expanded/debug/stage.hpp"
 #include "expanded/town/ally.hpp"
 #include "expanded/town/fishing.hpp"
+#include "expanded/town/shrine_chest.hpp"
 #include "expanded/weapons/goro/tall_hammer.hpp"
 #endif
 
@@ -3704,6 +3706,12 @@ int _WORLD_MAP(RS_STACKDATA *stack, int /*argument_count*/) {
 }
 
 #ifdef CHRONICLE_EXPANDED
+/** Steps the opening of the Dark Shrine's chest (expanded/town/shrine_chest.hpp); 1 once it is over. */
+int _SHRINE_CHEST(RS_STACKDATA *stack, int /*argument_count*/) {
+    SetStack(stack, expanded::ShrineChestStep());
+    return 1;
+}
+
 /** Script variable the exit window writes its answer to. */
 RS_STACKDATA *escape_result = nullptr;
 
@@ -8460,6 +8468,7 @@ ED_EVENT_EXTERNAL_FUNCTION ext_func_info[] = {
     {_GET_LANG_CODE,            1002},
 #ifdef CHRONICLE_EXPANDED
     {_OPEN_ESCAPE_WINDOW,       1070},
+    {_SHRINE_CHEST,             expanded::kShrineChestCommand},
 #endif
     {nullptr,                   -1  },
 };

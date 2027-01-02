@@ -12,7 +12,7 @@ namespace expanded {
 // stands (CMonstorUnit::CheckViewLevel), out of reach of every hit, pull and burn until a nearer one falls; Expanded
 // lets every monster close enough to be seen take part (a boss floor's already do). Groups come at the player all at
 // once.
-inline constexpr int kMonstersInPlay = 16;
+inline constexpr int kMonstersInPlay = 40;
 
 // A monster's step lists the polygons it moves against: the floor's near it, then the bodies of the others taking part
 // near it, kMonsterPolys at most (the buffer it is given: CMonstorUnit::Step). With every monster in view taking part

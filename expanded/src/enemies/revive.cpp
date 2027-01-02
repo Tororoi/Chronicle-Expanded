@@ -1,5 +1,6 @@
 #include "expanded/enemies/revive.hpp"
 
+#include <array>
 #include <cstring>
 #include <initializer_list>
 #include <vector>
@@ -80,7 +81,11 @@ struct Reviving {
 Reviving reviving[kFloorMonsters];
 
 // The roll a kill decided for a death script's revival: -1 none, 0 stays down, 1 revives.
-int forced_roll[kFloorMonsters] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+std::array<int, kFloorMonsters> forced_roll = [] {
+    std::array<int, kFloorMonsters> undecided{};
+    undecided.fill(-1);
+    return undecided;
+}();
 
 std::vector<StaysDownRule> &Rules() {
     static std::vector<StaysDownRule> rules;

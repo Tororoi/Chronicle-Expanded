@@ -139,7 +139,7 @@ protected:
     // Whether each species has at most one miniboss.
     bool OnePerSpecies() {
         std::set<int> slots;
-        for (int monster = 0; monster < 16; monster++) {
+        for (int monster = 0; monster < expanded::kFloorMonsters; monster++) {
             if (unit->monster[monster].state != -1 && expanded::IsMiniboss(monster) &&
                 !slots.insert(unit->monster[monster].base_model).second) {
                 return false;
@@ -150,7 +150,7 @@ protected:
 
     int Minibosses() {
         int count = 0;
-        for (int monster = 0; monster < 16; monster++) {
+        for (int monster = 0; monster < expanded::kFloorMonsters; monster++) {
             count += unit->monster[monster].state != -1 && expanded::IsMiniboss(monster);
         }
         return count;

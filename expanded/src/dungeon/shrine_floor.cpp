@@ -6,6 +6,7 @@
 
 #include "expanded/dungeon/shrine_floor.hpp"
 #include "localize/localize.hpp"
+#include "savedata.hpp"
 #include "userstatus.hpp"
 
 namespace expanded {
@@ -42,6 +43,20 @@ void ShrineAtlasMoved(CUserStatus &status) {
             break;
         }
     }
+}
+
+namespace {
+
+constexpr int kBeatenFlag = 3; // the town's script has 1 and 2
+
+} // namespace
+
+bool ShrineBeaten() {
+    return SaveData->GetMapFlag(kShrineMap, kBeatenFlag) != 0;
+}
+
+void SetShrineBeaten() {
+    SaveData->SetMapFlag(kShrineMap, kBeatenFlag, 1);
 }
 
 int AreaCard(int map) {

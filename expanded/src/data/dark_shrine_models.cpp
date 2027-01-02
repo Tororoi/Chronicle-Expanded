@@ -705,6 +705,20 @@ Model FloorExit(const Sources &sources) {
     });
 }
 
+Bytes Chest(const Sources &sources) {
+    constexpr Vec3 kHinge = {0.0, 3.0, -3.0};
+    auto           mesh = [&](const char *piece) {
+        std::span<const unsigned char> mds = GalleryPiece(sources.gallery, piece);
+        const std::vector<MdsFrame>    frames = ReadMdsSkeleton(mds);
+        if (frames.empty() || frames[0].mesh == 0) {
+            Bad(std::format("the Gallery of Time's {} is not as it was", piece));
+        }
+        return MdtAt(mds, static_cast<std::size_t>(frames[0].mesh));
+    };
+    return LayOutMds(sources.room, {FrameRecord(0, "null", -1), FrameRecord(1, "base", 0), FrameRecord(2, "top", 0, kIdentity, kHinge)},
+                     {std::nullopt, mesh("iboxs_0.mds"), mesh("iboxs_t.mds")});
+}
+
 Bytes Room(const Sources &sources) {
     // The gallery's back wall, its frame obj27__n: 200 wide and 150 high at z -500; the mouth cut in it, hidden behind the
     // exit's front; its stones where they were.

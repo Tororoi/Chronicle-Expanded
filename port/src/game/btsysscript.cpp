@@ -46,6 +46,8 @@
 
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/dungeon/door_keys.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
+#include "expanded/enemies/shrine_horde.hpp"
 #include "expanded/weapons/goro/tall_hammer.hpp"
 #endif
 
@@ -587,6 +589,30 @@ int _OPEN_ESCAPE_WINDOW(RS_STACKDATA *stack, int /*argument_count*/) {
     return 1;
 }
 
+#ifdef CHRONICLE_EXPANDED
+/** Gives whether the Dark Shrine's miniboss is beaten (expanded/dungeon/shrine_floor.hpp). */
+int _SHRINE_BEATEN(RS_STACKDATA *stack, int /*argument_count*/) {
+    SetStack(stack, expanded::ShrineBeaten() ? 1 : 0);
+    return 1;
+}
+#endif
+
+#ifdef CHRONICLE_EXPANDED
+/** The Dark Shrine's horde is beaten (expanded/dungeon/shrine_floor.hpp). */
+int _SHRINE_WON(RS_STACKDATA * /*stack*/, int /*argument_count*/) {
+    expanded::SetShrineBeaten();
+    return 1;
+}
+#endif
+
+#ifdef CHRONICLE_EXPANDED
+/** Sets out the Dark Shrine's dancers (expanded/enemies/shrine_horde.hpp). */
+int _SHRINE_HORDE(RS_STACKDATA * /*stack*/, int /*argument_count*/) {
+    expanded::ShrineHordeSpawn();
+    return 1;
+}
+#endif
+
 int _GO_DUNGEON(RS_STACKDATA * /*stack*/, int /*argument_count*/) {
     BtEventInfo.request = BT_REQUEST_GO_DUNGEON;
     return 1;
@@ -1069,74 +1095,79 @@ struct BT_EVENT_EXTERNAL_FUNCTION {
 
 // Ended by an entry without a function.
 constexpr auto ext_func_info = std::to_array<BT_EVENT_EXTERNAL_FUNCTION>({
-    {.function = _GET_FLOOR_LEVEL,         .operation = 1010},
-    {.function = _SET_FLOOR_LEVEL,         .operation = 1011},
-    {.function = _GET_OLD_FLOOR_LEVEL,     .operation = 1012},
-    {.function = _GET_ACTION_MODE,         .operation = 1020},
-    {.function = _ITEM_USE_WINDOW,         .operation = 1021},
-    {.function = _CHECK_EVENT_FLG,         .operation = 1023},
-    {.function = _SET_EVENT_FLG,           .operation = 1024},
-    {.function = _GET_OBJHDL,              .operation = 1030},
-    {.function = _SET_OBJHDL_POS,          .operation = 1031},
-    {.function = _SET_OBJHDL_ROT,          .operation = 1032},
-    {.function = _SET_OBJHDL_DRAW_FLAG,    .operation = 1033},
-    {.function = _GET_OBJHDL_POS,          .operation = 1034},
-    {.function = _GET_OBJHDL_ROT,          .operation = 1035},
-    {.function = _SET_URA_DUNGEON,         .operation = 1036},
-    {.function = _GET_EVENT_POS,           .operation = 1040},
-    {.function = _GET_EVENT_ROT,           .operation = 1041},
-    {.function = _OPEN_ENTRANCE_WINDOW,    .operation = 1022},
-    {.function = _OPEN_ESCAPE_WINDOW,      .operation = 1070},
-    {.function = _GO_DUNGEON,              .operation = 1050},
-    {.function = _SET_DUNGEON_MAP,         .operation = 1051},
-    {.function = _LOAD_DUNGEON_MAP2,       .operation = 1052},
-    {.function = _LOAD_MONSTOR,            .operation = 1053},
-    {.function = _SET_RANDOM_MAP,          .operation = 1054},
-    {.function = _SET_EVENT_SW,            .operation = 1055},
-    {.function = _SET_MONSTOR_ID,          .operation = 1056},
-    {.function = _CHK_ATRA_HAVE,           .operation = 1057},
-    {.function = _SET_ATRA,                .operation = 1058},
-    {.function = _SET_IBOX,                .operation = 1059},
-    {.function = _GET_NOW_USER_ID,         .operation = 1060},
-    {.function = _RUN_SCRIPT_NO,           .operation = 1061},
-    {.function = _CLEAN_MONSTOR_SCRIPT_NO, .operation = 1066},
-    {.function = _GET_NPC_OBJHDL,          .operation = 1062},
-    {.function = _SET_MOTION_OBJHDL,       .operation = 1063},
-    {.function = _SET_NPC_ON_OFF,          .operation = 1094},
-    {.function = _GET_GATEKEY_NO,          .operation = 1064},
-    {.function = _USER_WEAPON_DRAW,        .operation = 1065},
-    {.function = _SET_MAIN_CHR2,           .operation = 1067},
-    {.function = _RESET_MAIN_CHR,          .operation = 1071},
-    {.function = _SET_LIMMIT_ZONE,         .operation = 1068},
-    {.function = _SET_DEAD_FLAG,           .operation = 1069},
-    {.function = _ALL_DRAW_FLAG,           .operation = 1072},
-    {.function = _SET_FLOOR_TITLE,         .operation = 1073},
-    {.function = _GET_RUBY_ELEMENT,        .operation = 1074},
-    {.function = _SET_RUBY_ELEMENT,        .operation = 1088},
-    {.function = _SET_FLOOR_TITLE_OFF,     .operation = 1076},
-    {.function = _INIT_BEE,                .operation = 1077},
-    {.function = _END_BEE,                 .operation = 1078},
-    {.function = _EASTKING_COMPLETE,       .operation = 1079},
-    {.function = _SET_RES_LIMMIT_ZONE,     .operation = 1080},
-    {.function = _GET_ITEM_TRAPID,         .operation = 1081},
-    {.function = _RESET_ITEM_TRAP,         .operation = 1082},
-    {.function = _BOM_SET,                 .operation = 1083},
-    {.function = _SET_STATUS_ERR,          .operation = 1084},
-    {.function = _CHECK_MARDAN,            .operation = 1086},
-    {.function = _NO_RESET_CHARA_NO,       .operation = 1087},
-    {.function = _CHECK_CHR_HELP,          .operation = 1089},
-    {.function = _HOLD_ITEM_EVENT,         .operation = 1090},
-    {.function = _STOP_BATTLE_BGM,         .operation = 1091},
-    {.function = _NO_STATUS_RECOVER,       .operation = 1092},
-    {.function = _SET_QUEST_DUNGEON,       .operation = 1093},
-    {.function = _GET_MAP_CODE,            .operation = 1095},
-    {.function = _SET_ACTIVE_ITEM_ICON,    .operation = 1096},
-    {.function = _GET_ITEM_UNIT_NO,        .operation = 1097},
-    {.function = _SET_IBOX_ANGLE,          .operation = 1098},
-    {.function = _SET_IBOX_FINISH,         .operation = 1099},
-    {.function = _GET_PIERO_ITEM,          .operation = 1100},
-    {.function = _CLEAR_DEAMON_SHAFT,      .operation = 1101},
-    {.function = nullptr,                  .operation = -1  },
+    {.function = _GET_FLOOR_LEVEL,         .operation = 1010                          },
+    {.function = _SET_FLOOR_LEVEL,         .operation = 1011                          },
+    {.function = _GET_OLD_FLOOR_LEVEL,     .operation = 1012                          },
+    {.function = _GET_ACTION_MODE,         .operation = 1020                          },
+    {.function = _ITEM_USE_WINDOW,         .operation = 1021                          },
+    {.function = _CHECK_EVENT_FLG,         .operation = 1023                          },
+    {.function = _SET_EVENT_FLG,           .operation = 1024                          },
+    {.function = _GET_OBJHDL,              .operation = 1030                          },
+    {.function = _SET_OBJHDL_POS,          .operation = 1031                          },
+    {.function = _SET_OBJHDL_ROT,          .operation = 1032                          },
+    {.function = _SET_OBJHDL_DRAW_FLAG,    .operation = 1033                          },
+    {.function = _GET_OBJHDL_POS,          .operation = 1034                          },
+    {.function = _GET_OBJHDL_ROT,          .operation = 1035                          },
+    {.function = _SET_URA_DUNGEON,         .operation = 1036                          },
+    {.function = _GET_EVENT_POS,           .operation = 1040                          },
+    {.function = _GET_EVENT_ROT,           .operation = 1041                          },
+    {.function = _OPEN_ENTRANCE_WINDOW,    .operation = 1022                          },
+    {.function = _OPEN_ESCAPE_WINDOW,      .operation = 1070                          },
+    {.function = _GO_DUNGEON,              .operation = 1050                          },
+    {.function = _SET_DUNGEON_MAP,         .operation = 1051                          },
+    {.function = _LOAD_DUNGEON_MAP2,       .operation = 1052                          },
+    {.function = _LOAD_MONSTOR,            .operation = 1053                          },
+    {.function = _SET_RANDOM_MAP,          .operation = 1054                          },
+    {.function = _SET_EVENT_SW,            .operation = 1055                          },
+    {.function = _SET_MONSTOR_ID,          .operation = 1056                          },
+    {.function = _CHK_ATRA_HAVE,           .operation = 1057                          },
+    {.function = _SET_ATRA,                .operation = 1058                          },
+    {.function = _SET_IBOX,                .operation = 1059                          },
+    {.function = _GET_NOW_USER_ID,         .operation = 1060                          },
+    {.function = _RUN_SCRIPT_NO,           .operation = 1061                          },
+    {.function = _CLEAN_MONSTOR_SCRIPT_NO, .operation = 1066                          },
+    {.function = _GET_NPC_OBJHDL,          .operation = 1062                          },
+    {.function = _SET_MOTION_OBJHDL,       .operation = 1063                          },
+    {.function = _SET_NPC_ON_OFF,          .operation = 1094                          },
+#ifdef CHRONICLE_EXPANDED
+    {.function = _SHRINE_BEATEN,           .operation = expanded::kShrineBeatenCommand},
+    {.function = _SHRINE_HORDE,            .operation = expanded::kShrineHordeCommand },
+    {.function = _SHRINE_WON,              .operation = expanded::kShrineWonCommand   },
+#endif
+    {.function = _GET_GATEKEY_NO,          .operation = 1064                          },
+    {.function = _USER_WEAPON_DRAW,        .operation = 1065                          },
+    {.function = _SET_MAIN_CHR2,           .operation = 1067                          },
+    {.function = _RESET_MAIN_CHR,          .operation = 1071                          },
+    {.function = _SET_LIMMIT_ZONE,         .operation = 1068                          },
+    {.function = _SET_DEAD_FLAG,           .operation = 1069                          },
+    {.function = _ALL_DRAW_FLAG,           .operation = 1072                          },
+    {.function = _SET_FLOOR_TITLE,         .operation = 1073                          },
+    {.function = _GET_RUBY_ELEMENT,        .operation = 1074                          },
+    {.function = _SET_RUBY_ELEMENT,        .operation = 1088                          },
+    {.function = _SET_FLOOR_TITLE_OFF,     .operation = 1076                          },
+    {.function = _INIT_BEE,                .operation = 1077                          },
+    {.function = _END_BEE,                 .operation = 1078                          },
+    {.function = _EASTKING_COMPLETE,       .operation = 1079                          },
+    {.function = _SET_RES_LIMMIT_ZONE,     .operation = 1080                          },
+    {.function = _GET_ITEM_TRAPID,         .operation = 1081                          },
+    {.function = _RESET_ITEM_TRAP,         .operation = 1082                          },
+    {.function = _BOM_SET,                 .operation = 1083                          },
+    {.function = _SET_STATUS_ERR,          .operation = 1084                          },
+    {.function = _CHECK_MARDAN,            .operation = 1086                          },
+    {.function = _NO_RESET_CHARA_NO,       .operation = 1087                          },
+    {.function = _CHECK_CHR_HELP,          .operation = 1089                          },
+    {.function = _HOLD_ITEM_EVENT,         .operation = 1090                          },
+    {.function = _STOP_BATTLE_BGM,         .operation = 1091                          },
+    {.function = _NO_STATUS_RECOVER,       .operation = 1092                          },
+    {.function = _SET_QUEST_DUNGEON,       .operation = 1093                          },
+    {.function = _GET_MAP_CODE,            .operation = 1095                          },
+    {.function = _SET_ACTIVE_ITEM_ICON,    .operation = 1096                          },
+    {.function = _GET_ITEM_UNIT_NO,        .operation = 1097                          },
+    {.function = _SET_IBOX_ANGLE,          .operation = 1098                          },
+    {.function = _SET_IBOX_FINISH,         .operation = 1099                          },
+    {.function = _GET_PIERO_ITEM,          .operation = 1100                          },
+    {.function = _CLEAR_DEAMON_SHAFT,      .operation = 1101                          },
+    {.function = nullptr,                  .operation = -1                            },
 });
 
 } // namespace
