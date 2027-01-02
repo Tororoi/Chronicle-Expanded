@@ -24,8 +24,8 @@ namespace {
 
 // A charged pellet in flight: the order it was let go in, and the monsters it has hit (a bit each).
 struct Flight {
-    int order = 0;
-    u32 struck = 0;
+    int        order = 0;
+    MonsterSet struck = 0;
 };
 
 ShotCharge          draw{kUnderworldShotFrames}; // the slingshot drawn and held
@@ -34,8 +34,8 @@ int                 fired = 0;
 int                 planted[kHitRecords] = {}; // the slot each marked hit record was planted by
 // A pellet's hits still in play once it has ended (it plants one the step it ends): the monsters it had hit, so they
 // take none of them again.
-bool left[kHitRecords] = {};
-u32  left_struck[kHitRecords] = {};
+bool       left[kHitRecords] = {};
+MonsterSet left_struck[kHitRecords] = {};
 
 [[maybe_unused]] const bool kListening = (AddEnemyFloorListener(UnderworldShotReset), true);
 
@@ -149,13 +149,13 @@ bool UnderworldShotRefused(int monster, const COLLISION_HIT &hit) {
     if ((hit.weapon_flags & kUnderworldShotMark) == 0 || record < 0 || record >= kHitRecords || monster < 0 || monster >= 32) {
         return false;
     }
-    Flight *flight = left[record] ? nullptr : flying.InSlot(planted[record]);
-    u32    *struck = flight != nullptr ? &flight->struck : left[record] ? &left_struck[record]
-                                                                        : nullptr;
+    Flight     *flight = left[record] ? nullptr : flying.InSlot(planted[record]);
+    MonsterSet *struck = flight != nullptr ? &flight->struck : left[record] ? &left_struck[record]
+                                                                            : nullptr;
     if (struck == nullptr) {
         return false;
     }
-    u32 bit = 1u << monster;
+    const MonsterSet bit = MonsterBit(monster);
     if ((*struck & bit) != 0) {
         return true;
     }
@@ -173,7 +173,7 @@ bool UnderworldShotStruck(int monster) {
             last = &flight;
         }
     });
-    return last != nullptr && (last->struck & (1u << monster)) != 0;
+    return last != nullptr && (last->struck & MonsterBit(monster)) != 0;
 }
 
 void UnderworldShotReset() {

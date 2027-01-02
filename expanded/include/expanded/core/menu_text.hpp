@@ -62,7 +62,7 @@ void SetInsertedName(int message_id, MenuTextProvider provider);
 
 // The names Expanded adds, past the disc's own.
 // town/added_fish: the fish's.
-inline constexpr int kManboNameMessage = 20000, kOpahNameMessage = 20001, kFlapFlapNameMessage = 20002, kPupfishNameMessage = 20003, kIkaNameMessage = 20004, kTunaNameMessage = 20005, kMoonRayNameMessage = 20006;
+inline constexpr int kManboNameMessage = 20000, kOpahNameMessage = 20001, kFlapFlapNameMessage = 20002, kPupfishNameMessage = 20003, kIkaNameMessage = 20004, kTunaNameMessage = 20005, kMoonRayNameMessage = 20006, kSkeletonGarayanNameMessage = 20007;
 
 // The system messages Expanded adds, one id each past the bank's own.
 inline constexpr int kAtlaSphereMessage = 1000;     // dungeon/atla_drops: a sphere found in an atla

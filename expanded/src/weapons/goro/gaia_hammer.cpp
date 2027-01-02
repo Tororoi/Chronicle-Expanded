@@ -85,7 +85,7 @@ void Quake(const float *at, float reach, int damage) {
     for (int monster = 0; monster < kFloorMonsters; monster++) {
         float distance = BodyDistance(*NowMonstorUnit, monster, at);
         if (distance < 0.0f || distance > reach) {
-            options.spared |= 1 << monster;
+            options.spared |= MonsterBit(monster);
         }
     }
     options.reach = reach / kBlastFalloff[0].reach;

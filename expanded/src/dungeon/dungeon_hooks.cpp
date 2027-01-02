@@ -12,10 +12,6 @@
 #include "expanded/dungeon/own_sounds.hpp"
 #include "expanded/dungeon/scene_light.hpp"
 #include "expanded/dungeon/shot_effects.hpp"
-#include "expanded/enemies/enemy_events.hpp"
-#include "expanded/quests/item_hunts.hpp"
-#include "expanded/quests/monster_slayer.hpp"
-#include "expanded/quests/yellow_drops.hpp"
 #include "expanded/enemies/ally_unit.hpp"
 #include "expanded/enemies/atla_gemron.hpp"
 #include "expanded/enemies/black_knight.hpp"
@@ -24,11 +20,16 @@
 #include "expanded/enemies/boss_record.hpp"
 #include "expanded/enemies/bosses.hpp"
 #include "expanded/enemies/crystal_gemron.hpp"
+#include "expanded/enemies/enemy_events.hpp"
 #include "expanded/enemies/ice_queen.hpp"
 #include "expanded/enemies/revive.hpp"
+#include "expanded/enemies/shrine_horde.hpp"
 #include "expanded/enemies/sounds.hpp"
 #include "expanded/enemies/species.hpp"
 #include "expanded/enemies/steve.hpp"
+#include "expanded/quests/item_hunts.hpp"
+#include "expanded/quests/monster_slayer.hpp"
+#include "expanded/quests/yellow_drops.hpp"
 #include "expanded/status/blind.hpp"
 #include "expanded/status/confuse.hpp"
 #include "expanded/status/freeze.hpp"
@@ -200,6 +201,7 @@ void DungeonMonstersDrawn() {
 
 void DungeonNpcsDrawn() {
     MirageCloneDraw();
+    ShrineCrowdDraw();
 }
 
 void DungeonEffectsDrawn() {

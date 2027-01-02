@@ -44,6 +44,7 @@
 #include "texture.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/data/dark_shrine.hpp"
 #include "expanded/debug/event_log.hpp"
 #include "expanded/quests/fishing_quests.hpp"
 #include "expanded/quests/sunfish.hpp"
@@ -52,6 +53,7 @@
 #include "expanded/town/fishing.hpp"
 #include "expanded/town/fishing_fight.hpp"
 #include "expanded/town/ladder.hpp"
+#include "expanded/town/shrine_chest.hpp"
 #include "expanded/weapons/osmond/blessing_gun.hpp"
 #endif
 namespace dc::game {
@@ -2053,7 +2055,14 @@ void EdMoveChara() {
                 int item = param->point->side;
                 int refused = EdCheckGetItem(item);
 
-                if (refused == 0) {
+#ifdef CHRONICLE_EXPANDED
+                // The Dark Shrine's opens as a dungeon's does, its scene a script's (expanded/town/shrine_chest.hpp).
+                if (refused == 0 && expanded::ShrineChestPressed(*param)) {
+                    EdSetMapFlag(param->point->completion_flag, 1);
+                    event_no = expanded::kShrineChestLabel;
+                } else
+#endif
+                    if (refused == 0) {
                     EdSetMapFlag(param->point->completion_flag, 1);
                     int attach = -1;
 

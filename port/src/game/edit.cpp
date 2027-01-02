@@ -59,6 +59,7 @@
 
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/town/camera.hpp"
+#include "expanded/town/shrine_exit.hpp"
 #endif
 
 namespace dc::game {
@@ -1995,6 +1996,11 @@ int EdInitModeFinish(CCamera *camera, CTexture *texture) {
         case ED_MENU_FISH_RANKING:
             InitFishRecordView(nullptr, texture_block.data(), 0);
             break;
+#ifdef CHRONICLE_EXPANDED
+        case ED_MENU_ESCAPE:
+            expanded::ShrineExitWindowOpen();
+            break;
+#endif
     }
 
     return ED_MODE_MENU;
@@ -2041,6 +2047,11 @@ int EdMenuMode() {
         case ED_MENU_FISH_RANKING:
             finished = FishRecordViewLoop();
             break;
+#ifdef CHRONICLE_EXPANDED
+        case ED_MENU_ESCAPE:
+            finished = expanded::ShrineExitWindowLoop();
+            break;
+#endif
     }
 
     return finished;

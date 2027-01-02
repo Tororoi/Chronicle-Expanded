@@ -63,7 +63,7 @@ struct BT_EVENT_EXTERNAL_FUNCTION {
 /**
  * Integers each monster's script pushes and pops, eight per monster.
  */
-std::array<std::array<int, 8>, 16> PUSH_INT_DATA;
+std::array<std::array<int, 8>, BT_MONSTOR_MAX> PUSH_INT_DATA;
 
 /**
  * Integers the monster scripts share, set and read by index.
@@ -1660,7 +1660,7 @@ int _SET_STATUS_CHANGE(RS_STACKDATA *stack, int /*argc*/) {
     int weight = GetStackInt(stack++);
     int monster_no = GetStackInt(stack);
 
-    if (monster_no < 0 || monster_no > 15) {
+    if (monster_no < 0 || monster_no >= BT_MONSTOR_MAX) {
         return 1;
     }
 
@@ -1680,7 +1680,7 @@ int _SET_TEX_ANIME_SW(RS_STACKDATA *stack, int /*argc*/) {
     int enable = GetStackInt(stack++);
     int monster_no = GetStackInt(stack);
 
-    if (monster_no < 0 || monster_no > 15) {
+    if (monster_no < 0 || monster_no >= BT_MONSTOR_MAX) {
         return 2;
     }
 
@@ -1730,7 +1730,7 @@ int _GET_NEAR_MONSTER(RS_STACKDATA *stack, int /*argc*/) {
 
     NowMonstorUnit->chara[monster_no][0].GetPosition(position);
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (i != monster_no && NowMonstorUnit->monster[i].state == 2) {
             NowMonstorUnit->chara[i][0].GetPosition(other_position);
             float distance = DistVector(position, other_position);

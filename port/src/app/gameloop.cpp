@@ -64,6 +64,7 @@
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/core/save.hpp"
 #include "expanded/debug/stage.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/town/fish_records.hpp"
 #endif
 
@@ -949,7 +950,11 @@ int RunGame([[maybe_unused]] int argc, [[maybe_unused]] char **argv) {
         LoadDrawEnv();
 
         if (mode != GAME_MODE_UNUSED_12 && StartEventNo < 0) {
+#ifdef CHRONICLE_EXPANDED
+            init_now_loading(expanded::AreaCard(MapNo));
+#else
             init_now_loading(MapNo);
+#endif
         }
         GameLoadTraceCheckpoint("loading_card_started");
         GamePad.StopVibration();

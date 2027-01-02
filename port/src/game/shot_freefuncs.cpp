@@ -43,8 +43,8 @@
 
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/dungeon/dungeon_hooks.hpp"
-#include "expanded/weapons/super_steve.hpp"
 #include "expanded/quests/yellow_drops.hpp"
+#include "expanded/weapons/super_steve.hpp"
 #include "expanded/weapons/toan/kitchen_knife.hpp"
 #include "expanded/weapons/toan/macho_sword.hpp"
 #endif
@@ -385,7 +385,7 @@ float SetBattleStyle(int map_no, int preserve_bgm) {
 
     sceVu0CopyVector(player, CharaMain.pos);
 
-    for (int monster_no = 0; monster_no < 16; monster_no++) {
+    for (int monster_no = 0; monster_no < BT_MONSTOR_MAX; monster_no++) {
         if (NowMonstorUnit->monster[monster_no].state == -1) {
             continue;
         }

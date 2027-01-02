@@ -85,6 +85,7 @@ public:
     void Store();
     void Add();
     void Subtract();
+    void Divide();
     void And();
     // Pops two values and pushes the test between them, the first pushed on its left.
     void Compare(std::uint32_t test);

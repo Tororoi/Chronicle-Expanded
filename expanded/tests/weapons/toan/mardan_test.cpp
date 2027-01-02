@@ -142,6 +142,7 @@ TEST_F(Mardan, TheSecondRollTakesTheEverydayAddedFishButNotTheRareOnes) {
         EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(expanded::fish::kMoonRay, 1)));
         EXPECT_EQ(expanded::FishKind(expanded::fish::kManbo, 1), expanded::fish::kManbo);
         EXPECT_EQ(expanded::FishKind(expanded::fish::kOpah, 1), expanded::fish::kOpah);
+        EXPECT_EQ(expanded::FishKind(expanded::fish::kSkeletonGarayan, 1), expanded::fish::kSkeletonGarayan);
     }
 }
 

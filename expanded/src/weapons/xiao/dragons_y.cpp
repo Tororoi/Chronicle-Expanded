@@ -9,6 +9,7 @@
 #include "dun/gameloop.hpp"
 #include "expanded/dungeon/collision_hits.hpp"
 #include "expanded/dungeon/shot_effects.hpp"
+#include "expanded/enemies/enemy_events.hpp"
 #include "expanded/weapons/charge.hpp"
 #include "expanded/weapons/hit_marks.hpp"
 #include "expanded/weapons/pellets.hpp"
@@ -48,7 +49,7 @@ void Build() {
 }
 
 constexpr int kEffectSlots = 8;
-u32           struck[kDragonShots][kEffectSlots] = {}; // the monsters each ball has hit, one bit each
+MonsterSet    struck[kDragonShots][kEffectSlots] = {}; // the monsters each ball has hit, one bit each
 int           planted[kHitRecords] = {};               // the ball (its shot and slot) each marked hit is from
 
 bool Ours(const BT_SHOT_EFFECT *shot) {
@@ -153,8 +154,8 @@ bool DragonShotRefused(int monster, const COLLISION_HIT &hit) {
     if ((hit.weapon_flags & kDragonShotMark) == 0 || record < 0 || record >= kHitRecords || monster < 0 || monster >= 32) {
         return false;
     }
-    u32 &hit_already = struck[planted[record] / kEffectSlots][planted[record] % kEffectSlots];
-    u32  bit = 1u << monster;
+    MonsterSet      &hit_already = struck[planted[record] / kEffectSlots][planted[record] % kEffectSlots];
+    const MonsterSet bit = MonsterBit(monster);
     if (hit_already & bit) {
         return true;
     }

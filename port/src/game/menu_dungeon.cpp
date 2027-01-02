@@ -46,13 +46,15 @@
 #include "savedata.hpp"
 #include "shot_freefuncs.hpp"
 #include "snd.hpp"
+#include "text/caption_text.hpp"
 #include "texture.hpp"
 #include "userstatus.hpp"
 #include "weaponelement.hpp"
 
 #ifdef CHRONICLE_EXPANDED
-#include "expanded/weapons/goro/channel_elements.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/weapons/attach_boost.hpp"
+#include "expanded/weapons/goro/channel_elements.hpp"
 #include "expanded/weapons/ruby/crystal_ring.hpp"
 #include "expanded/weapons/super_steve.hpp"
 #include "expanded/weapons/toan/buster_sword.hpp"
@@ -883,6 +885,12 @@ void DunEnterBoard(int x, int y, int alpha) {
             if (position < bottom) {
                 DrawMenu2DSprite(DunLogBoard, CRect_i_(draw_x, position, 0xDC, length), CRect_i_(0xFC, source, 0xDC, length), alpha);
             }
+#ifdef CHRONICLE_EXPANDED
+        } else if (expanded::IsShrineFloor(dungeon, i)) {
+            // Named as a boss floor is, in the board's lettering (menu_draw.cpp, DrawBoardName).
+            dc::text::caption::DrawBoardName(expanded::ShrineFloorName(), static_cast<float>(column_x + 0x82) + 3.7f, static_cast<float>(row_y + 6) + 4.17f, 0.95f, {},
+                                             static_cast<float>(top), static_cast<float>(bottom), alpha);
+#endif
         } else if (dungeon < 6) {
             int draw_x = column_x + 0x72;
             position = row_y;
@@ -925,7 +933,14 @@ void DunEnterBoard(int x, int y, int alpha) {
 
         int board_x = x + 0x16E;
 
-        if (row_y < bottom) {
+#ifdef CHRONICLE_EXPANDED
+        // No atla or dolls to count, as on a boss floor.
+        const bool counted = !expanded::IsShrineFloor(DEnterMenu.dungeon, floor);
+#else
+        const bool counted = true;
+#endif
+
+        if (row_y < bottom && counted) {
             DrawGetAtoraNumBoard(floor, board_x, row_y, top, bottom, alpha);
         }
 

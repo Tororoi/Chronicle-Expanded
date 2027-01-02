@@ -99,6 +99,7 @@
 #include "expanded/dungeon/magic_circles.hpp"
 #include "expanded/dungeon/reflection_cubes.hpp"
 #include "expanded/dungeon/scene_light.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/enemies/miniboss.hpp"
 #include "expanded/enemies/roster.hpp"
 #include "expanded/town/ally.hpp"
@@ -425,7 +426,7 @@ CActiveItemPack activeItem;
 namespace {
 
 /* How square on to the player each monster of the floor stands. */
-float MonstorPicupInner[36];
+float MonstorPicupInner[std::max(36, BT_MONSTOR_MAX)];
 
 } // namespace
 
@@ -511,7 +512,7 @@ CDataAlloc2<1> BtStartLogoBuffer(-1);
 CDataAlloc2<1> MonstorModelBuffer(-1);
 
 /* Script working memory, one block per monster on the floor. */
-CDataAlloc2<1> MonstorScriptBuffer[16];
+CDataAlloc2<1> MonstorScriptBuffer[BT_MONSTOR_MAX];
 
 /* The buffers the dungeon's item cache and battle scripts run out of. */
 CDataAlloc2<1> BtItemCashArea[6];
@@ -1477,7 +1478,7 @@ void GameInit() {
     MainMonstorUnit.model_count = 0;
     MainMonstorUnit.current_monster = 0;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         MainMonstorUnit.script[i] = &MonstorScriptBuffer[i];
     }
 
@@ -1789,6 +1790,9 @@ void GameInit() {
     if (UserStatus->floor_reached[dungeon] == -1) {
         BtAtraListMake(dungeon);
     }
+#ifdef CHRONICLE_EXPANDED
+    expanded::ShrineAtlasMoved(*UserStatus);
+#endif
 
     UserStatus->water_drain_disable = 0;
     UserStatus->step_disable = 0;
@@ -2205,9 +2209,9 @@ namespace {
 void DrawMonstorDetail() {
     CMonstorUnit *unit = NowMonstorUnit;
     float         detail = ConfigDetailDistance();
-    auto          dormant = std::make_unique<bool[]>(16);
+    auto          dormant = std::make_unique<bool[]>(BT_MONSTOR_MAX);
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         MONSTOR *monster = &unit->monster[i];
         dormant[i] = monster->state == 1 && monster->revealed != 0 && monster->player_distance < detail;
 
@@ -2218,7 +2222,7 @@ void DrawMonstorDetail() {
 
     unit->DrawMonstor();
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (dormant[i]) {
             unit->monster[i].state = 1;
         }
@@ -3445,7 +3449,7 @@ void BtLoadMonstor(int ura) {
     unit->model_count = 0;
     unit->current_monster = 0;
 
-    for (int slot = 0; slot < 16; slot++) {
+    for (int slot = 0; slot < BT_MONSTOR_MAX; slot++) {
         unit->script[slot] = &MonstorScriptBuffer[slot];
     }
 
@@ -4096,7 +4100,7 @@ int BtCheckDamageProc() {
                 monster = (owner - 200) / 5;
                 CMonstorUnit *unit = NowMonstorUnit;
 
-                if (monster >= 0 && monster < 16) {
+                if (monster >= 0 && monster < BT_MONSTOR_MAX) {
                     unit->monster[monster].last_hit_damage = damage;
                 }
 
@@ -5797,9 +5801,9 @@ int SetNearLockOnTarget(int from, int nearest_only) {
     CUserStatus  *status = UserStatus;
     sceVu0FVECTOR at;
     sceVu0FVECTOR towards;
-    sceVu0FVECTOR pos[16];
-    float         dist[16];
-    int           found[16];
+    sceVu0FVECTOR pos[BT_MONSTOR_MAX];
+    float         dist[BT_MONSTOR_MAX];
+    int           found[BT_MONSTOR_MAX];
     float         rate = CharaRangeRate(status);
 
     CharaFrame->GetRotation(at);
@@ -5807,7 +5811,7 @@ int SetNearLockOnTarget(int from, int nearest_only) {
     sceVu0FVECTOR forward = {0.0f, 0.0f, 1.0f, 1.0f};
     sceVu0FMATRIX unit;
     sceVu0FMATRIX turn;
-    int           order[16];
+    int           order[BT_MONSTOR_MAX];
     int           screen[4];
 
     sceVu0UnitMatrix(unit);
@@ -5823,7 +5827,7 @@ int SetNearLockOnTarget(int from, int nearest_only) {
         monster = -1;
     }
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         MonstorPicupInner[i] = 0.0f;
 
         CMonstorUnit *monsters = NowMonstorUnit;

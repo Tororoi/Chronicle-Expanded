@@ -25,6 +25,10 @@
 #include "mglib.hpp"
 #include "userstatus.hpp"
 
+#ifdef CHRONICLE_EXPANDED
+#include "expanded/dungeon/shrine_floor.hpp"
+#endif
+
 namespace dc::game {
 
 namespace {
@@ -1602,6 +1606,12 @@ int chkAtraFloor(int dungeon, int floor) {
     if (dungeon >= DUNGEON_DEMON_SHAFT) {
         return 0;
     }
+
+#ifdef CHRONICLE_EXPANDED
+    if (expanded::IsShrineFloor(dungeon, floor - 1)) {
+        return 0;
+    }
+#endif
 
     const int *floors = noEntryTbl[dungeon];
 

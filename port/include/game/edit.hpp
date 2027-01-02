@@ -46,6 +46,9 @@ enum EdMenuKind {
     ED_MENU_FISHING_EXCHANGE = 8,  /**< Fish point exchange. */
     ED_MENU_CHANGE_ESA       = 9,  /**< Bait selection. */
     ED_MENU_FISH_RANKING     = 10, /**< Fishing record. */
+#ifdef CHRONICLE_EXPANDED
+    ED_MENU_ESCAPE           = 11, /**< A dungeon floor's exit window (expanded/town/shrine_exit.hpp). */
+#endif
 };
 
 // clang-format on

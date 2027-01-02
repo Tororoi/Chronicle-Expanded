@@ -1,5 +1,6 @@
 #pragma once
 
+#include "expanded/enemies/enemy_events.hpp"
 #include "expanded/weapons/kick_back.hpp"
 
 namespace dc::game {
@@ -35,18 +36,18 @@ inline constexpr float kBlastCentred = 1.0f;
 inline constexpr int kBlastThrowFrames = static_cast<int>(kBlastKick.speed / kBlastKick.decay) + 1;
 
 struct BlastOptions {
-    float damage = 1.0f;     // of the steps
-    float reach = 1.0f;      // of the step reaches
-    float kick = 1.0f;       // of the throw's speed
-    int   except = -1;       // a monster the blast leaves alone …
-    int   spared = 0;        // … and these, one bit each
-    int   element = -1;      // the element the hit carries (WEAPON_ELEMENT_*), the weapon's own strength in it; -1 for none
-    int   still = -1;        // a monster that takes the hit where it stands
-    bool  guardable = false; // a monster's guard stops it, as any hit's
-    bool  flat = false;      // every monster in reach takes the outermost step's share, however near
-    float throw_to = 0.0f;   // each monster thrown out to this far from the blast, instead of kBlastKick
-    bool  rumble = true;     // felt as the knockdown rumble
-    int   mark = 0;          // a mark of its own on each hit (hit_marks.hpp)
+    float      damage = 1.0f;     // of the steps
+    float      reach = 1.0f;      // of the step reaches
+    float      kick = 1.0f;       // of the throw's speed
+    int        except = -1;       // a monster the blast leaves alone …
+    MonsterSet spared = 0;        // … and these
+    int        element = -1;      // the element the hit carries (WEAPON_ELEMENT_*), the weapon's own strength in it; -1 for none
+    int        still = -1;        // a monster that takes the hit where it stands
+    bool       guardable = false; // a monster's guard stops it, as any hit's
+    bool       flat = false;      // every monster in reach takes the outermost step's share, however near
+    float      throw_to = 0.0f;   // each monster thrown out to this far from the blast, instead of kBlastKick
+    bool       rumble = true;     // felt as the knockdown rumble
+    int        mark = 0;          // a mark of its own on each hit (hit_marks.hpp)
 };
 
 // A throw_to throw: from a monster's distance to the blast, the speed that carries it to the edge (decay as

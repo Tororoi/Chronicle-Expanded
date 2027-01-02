@@ -20,7 +20,7 @@ endforeach()
 
 # The models of the fish Expanded adds (expanded/data/added_fish_models.hpp), as one header; they count in the fingerprint too.
 set(added_fish_packs "")
-foreach(fish Manbo Opah FlapFlap Pupfish Ika Tuna MoonRay)
+foreach(fish Manbo Opah FlapFlap Pupfish Ika Tuna MoonRay SkeletonGarayan)
     string(TOLOWER ${fish} fish_file)
     set(FISH_PACK ${EXPANDED_DIR}/resources/${fish_file}.chr)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${FISH_PACK})

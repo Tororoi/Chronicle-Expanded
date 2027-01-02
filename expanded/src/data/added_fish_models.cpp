@@ -4,9 +4,12 @@
 #include <array>
 #include <cstddef>
 #include <span>
+#include <string_view>
+#include <vector>
 
 #include "expanded/data/added_fish_packs.hpp"
 #include "expanded/data/chr_pack.hpp"
+#include "expanded/data/fish_swims.hpp"
 #include "expanded/data/model_parts.hpp"
 
 namespace expanded {
@@ -41,6 +44,18 @@ struct Sheet {
 
     std::size_t PixelsAt() const { return tim + tim8::kPicture + Get16(bank, tim + tim8::kPicture + tim8::kHeaderSize); }
 };
+
+// A pack f31a on the Mardan Garayan's joints with the Mardan's swims.
+Bytes WithMardansSwims(std::span<const unsigned char> pack) {
+    const std::vector<fish_swim::Rig> &rigs = fish_swim::Rigs();
+    const auto                         mardan = std::ranges::find(rigs, std::string_view("f06a"), [](const fish_swim::Rig &rig) { return std::string_view(rig.code); });
+    if (mardan == rigs.end()) {
+        Bad("the Mardan Garayan has no swims");
+    }
+    fish_swim::Rig rig = *mardan;
+    rig.code = "f31a";
+    return BuildFishSwims(rig, pack);
+}
 
 } // namespace
 
@@ -81,7 +96,8 @@ std::vector<DataBuild> AddedFishBuilds() {
             DataBuild::FromSources("flap flap", kFlapFlapFile, {kHamahamaModel},
                                    [](const std::vector<Bytes> &disc) { return WithHamahamaEye(kFlapFlapPack, disc[0]); }),
             AsItIs("pupfish", kPupfishFile, kPupfishPack), AsItIs("ika", kIkaFile, kIkaPack), AsItIs("tuna", kTunaFile, kTunaPack),
-            AsItIs("moon ray", kMoonRayFile, kMoonRayPack)};
+            AsItIs("moon ray", kMoonRayFile, kMoonRayPack),
+            DataBuild::FromSources("skeleton garayan", kSkeletonGarayanFile, {}, [](const std::vector<Bytes> &) { return WithMardansSwims(kSkeletonGarayanPack); })};
 }
 
 } // namespace expanded

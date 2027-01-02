@@ -197,6 +197,38 @@ void StopAtCanal(const FishingCanal &canal) {
     }
 }
 
+// A cast's flying points, once over a pool, stopped at its edge: each drawn back to it, and its step with it.
+void StopAtPool(float radius) {
+    static std::array<bool, 24> over{};
+    if (chara_fishing != ED_FISHING_CASTING) {
+        if (chara_fishing != ED_FISHING_WAIT_BITE) {
+            over.fill(false);
+            cast.stopped = false;
+        }
+        return;
+    }
+    auto stop = [&](std::size_t slot, float *at, float *old) {
+        const float out = std::hypot(at[0], at[2]);
+        if (out <= radius) {
+            over[slot] = true;
+        } else if (over[slot]) {
+            at[0] = old[0] = at[0] * radius / out;
+            at[2] = old[2] = at[2] * radius / out;
+            Stopped("pool");
+        }
+    };
+    std::size_t slot = 0;
+    for (int i = kFloatPoint; i < 24; i++) {
+        stop(slot++, point[i], old_p[i]);
+    }
+    for (int i = 0; i < 4; i++) {
+        stop(slot++, ukip[i], ukiop[i]);
+    }
+    for (int i = 0; i < 3; i++) {
+        stop(slot++, hookp[i], hookop[i]);
+    }
+}
+
 // The spot _LOAD_FISHING_DATA last loaded, and the water it set; null for the game's own.
 const FishingSpot *fished = nullptr;
 int                spot_now = -1;
@@ -440,6 +472,9 @@ void FishLineStepped(const float *angler, float yaw) {
     }
     if (spot->canal != nullptr) {
         StopAtCanal(*spot->canal);
+    }
+    if (spot->pool > 0.0f) {
+        StopAtPool(spot->pool);
     }
     PayOut(*spot, angler, yaw);
 }

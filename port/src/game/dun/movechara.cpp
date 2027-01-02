@@ -1816,7 +1816,7 @@ void DunMoveChara() {
             unit->model_count = 0;
             unit->current_monster = 0;
 
-            for (int i = 0; i < 16; i++) {
+            for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                 unit->script[i] = &MonstorScriptBuffer[i];
             }
 
@@ -1838,7 +1838,7 @@ void DunMoveChara() {
                 unit_now->model_count = 0;
                 unit_now->current_monster = 0;
 
-                for (int i = 0; i < 16; i++) {
+                for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                     unit_now->script[i] = &MonstorScriptBuffer[i];
                 }
 
@@ -1863,7 +1863,7 @@ void DunMoveChara() {
                 MainMonstorUnit.model_count = 0;
                 MainMonstorUnit.current_monster = 0;
 
-                for (int i = 0; i < 16; i++) {
+                for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                     MainMonstorUnit.script[i] = &MonstorScriptBuffer[i];
                 }
 
@@ -2001,7 +2001,7 @@ void DunMoveChara() {
             unit->model_count = 0;
             unit->current_monster = 0;
 
-            for (int i = 0; i < 16; i++) {
+            for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                 unit->script[i] = &MonstorScriptBuffer[i];
             }
 
@@ -2021,7 +2021,7 @@ void DunMoveChara() {
             unit->model_count = 0;
             unit->current_monster = 0;
 
-            for (int i = 0; i < 16; i++) {
+            for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                 unit->script[i] = &MonstorScriptBuffer[i];
             }
 

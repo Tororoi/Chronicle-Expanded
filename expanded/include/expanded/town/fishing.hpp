@@ -22,7 +22,7 @@ inline constexpr int kPeanutPond = 1;
 inline constexpr int kMatatakiWaterfall = 2;
 inline constexpr int kEastHarbor = 3;
 inline constexpr int kMuskaLackaOasis = 4;
-inline constexpr int kBrownbooSpot = 5, kYellowDropsSpot = 7;
+inline constexpr int kBrownbooSpot = 5, kYellowDropsSpot = 7, kDarkShrineSpot = 9;
 
 // The bait Expanded names: its index in esa_info (CFish's food_kind).
 inline constexpr int kMellowBanana = 7;

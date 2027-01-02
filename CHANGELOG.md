@@ -108,6 +108,15 @@ In each section, the changes of this repository come first. The changes of the u
 
 ## Game mechanics
 
+- Floor 18 of the Gallery of Time is now the Dark Shrine, the room of the opening where the Dark Genie returns.
+  - On your first visit, the cult dances around the urn, as in the opening. Then its leader and one of her dancers attack Toan in a quick-time duel. If you miss a button, the duel starts again.
+  - After the duel, 35 Curse Dancers stand in a ring around the urn. They all attack at the same time. They drop no items.
+  - When you defeat them, the shrine is calm and has no monsters.
+  - The floor list and the card at the entrance show its name.
+  - Its music is the music of the same room in the opening.
+  - A chest next to the ladder always holds the Clock Hands, which open the way to floor 19. It opens as a dungeon chest does. The chest is full again at each visit.
+  - After the fight, you leave it as you leave any dungeon floor: through the clock, or with Leave Dungeon in the menu. You cannot save there.
+  - The Atla of this floor are now on floors 14 to 17.
 - A hit on a frozen player stops the freeze.
 - You can sell the Fruit of Eden or throw it away.
 
@@ -569,10 +578,16 @@ Blessing Gun → Skunk ★
   - It is usually near 80 cm long. It can be from 40 cm to 160 cm, and gives 20 to 80 fishing points.
   - Its favourite bait is Cheese. It also takes the Evy and the Prickly, but not as often. It takes the Petite Fish, but not often. It takes no other bait.
   - The Mardan swords can call it with Fish Summon after you catch one. It swims at 0.75 times the usual speed.
+- New fish: the Skeleton Garayan, the living bones of a Mardan Garayan.
+  - It lives only in the Dark Shrine. 3 of each 20 fish there are Skeleton Garayans. The other fish are Nilers.
+  - It is as long as a Mardan Garayan (50 cm to 160 cm) and gives half the fishing points (50 to 200).
+  - Its only bait is the Poisonous Apple.
+  - The Mardan swords can call it with Fish Summon after you catch one.
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
 - Queens is a fishing spot. A sign on the north bank of the canal opens the fishing menu. The fish are 6 Bobos at a time, and the bridges, pipes and walls keep them in the canal.
 - Fish do not go through thin walls when they swim south.
 - The character's shadow does not fall across a fish that they hold up.
+- The Dark Shrine is a fishing spot. Climb the ladder behind the urn and use the sign on the scaffold.
 - Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Moon Rays, Ikas, Negies and Bons. Walls keep them in the open water.
   - All fish at Yellow Drops glow, in the water and when you hold them up.
 - Brownboo is a fishing spot. A sign at the pond end of a boardwalk opens the fishing menu.

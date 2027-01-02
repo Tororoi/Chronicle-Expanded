@@ -759,7 +759,7 @@ int BtAtraGetShort_Loop(int map_no, int floor) {
                 bool dropped = expanded::AtlaDropTaken(index); // an Expanded drop: no part, nothing saved
                 int  atra_id = dropped ? -1 : status->atra_registry[map_no][NowDngMap->atra[index].atra_no].id;
 #else
-                int   atra_id = status->atra_registry[map_no][NowDngMap->atra[index].atra_no].id;
+                int atra_id = status->atra_registry[map_no][NowDngMap->atra[index].atra_no].id;
 #endif
                 BtAtraGetID = atra_id;
                 NowDngMap->atra[NowDngMap->events[BtAtraGetNo].index].used = 0;
@@ -1470,7 +1470,7 @@ int ItemThrowStep(float *position, float *velocity) {
     velocity[1] -= 0.12f;
     sceVu0Normalize(direction, velocity);
 
-    for (int unit_no = 0; unit_no < 16; unit_no++) {
+    for (int unit_no = 0; unit_no < BT_MONSTOR_MAX; unit_no++) {
         for (int i = 0; i < 16; i++) {
             if (NowMonstorUnit->effect[unit_no].timer[i] != 0 && DistVector(NowMonstorUnit->effect[unit_no].position[i], position) <= 1.5f + NowMonstorUnit->effect[unit_no].radius[i]) {
                 return 2;

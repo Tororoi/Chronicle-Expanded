@@ -60,7 +60,7 @@ public:
         frames = ReadMdsSkeleton(pack.Require(code + ".mds").Payload());
         mot = MotFile::FromRecord(pack.Require(code + ".mot"));
         ReadKeys(ToText(pack.Require(kCfg).Payload()));
-        auto mesh = std::ranges::find_if(frames, [](const MdsFrame &f) { return f.mesh != 0 && (f.name == "skin" || f.name == "obj9" || f.name == "obj12"); });
+        auto mesh = std::ranges::find_if(frames, [](const MdsFrame &f) { return f.mesh != 0 && (f.name.substr(0, f.name.find("__")) == "skin" || f.name == "obj9" || f.name == "obj12"); });
         if (mesh == frames.end() || mesh->parent < 0) {
             Bad(code + " has no skin");
         }

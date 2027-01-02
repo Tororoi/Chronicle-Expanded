@@ -51,8 +51,6 @@
 #include "expanded/enemies/enemy_events.hpp"
 #include "expanded/enemies/faster.hpp"
 #include "expanded/enemies/in_play.hpp"
-#include "expanded/weapons/goro/channel_elements.hpp"
-#include "expanded/weapons/goro/midas_touch.hpp"
 #include "expanded/enemies/miniboss.hpp"
 #include "expanded/enemies/revive.hpp"
 #include "expanded/enemies/roster.hpp"
@@ -60,6 +58,8 @@
 #include "expanded/enemies/species.hpp"
 #include "expanded/status/confuse.hpp"
 #include "expanded/status/poison.hpp"
+#include "expanded/weapons/goro/channel_elements.hpp"
+#include "expanded/weapons/goro/midas_touch.hpp"
 #include "expanded/weapons/toan/drain_seeker.hpp"
 #endif
 
@@ -483,7 +483,7 @@ void CMonstorUnit::DrawMapSymbol(float * /*offset*/) {
     CRect_i_      clip;
     CTexture     *texture = TexManager.GetTexture("itempack", -1);
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (monster[i].state != -1 && monster[i].revealed != 0) {
             bool draw = BtEquipMasuisyou != 0 || DebugStatus[3] != 0 || monster[i].state == 2;
 #ifdef CHRONICLE_EXPANDED
@@ -626,7 +626,7 @@ void CMonstorUnit::ArrangementPos(CDungeonMap *map, int count, int model_no, int
             if (map->CheckTreasureBox(position, 20.0f) != 0 && map->CheckAtra(position, 20.0f) != 0 && map->CheckTrapCircle(position, 20.0f) == nullptr) {
                 bool close = false;
 
-                for (int i = 0; i < 16; i++) {
+                for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                     if (monster[i].state != -1) {
                         CCharacter *character = &chara[i][0];
                         character->GetPosition(existing);
@@ -640,7 +640,7 @@ void CMonstorUnit::ArrangementPos(CDungeonMap *map, int count, int model_no, int
                 if (!close) {
                     int nearby = 0;
 
-                    for (int i = 0; i < 16; i++) {
+                    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
                         if (monster[i].state != -1) {
                             CCharacter *character = &chara[i][0];
                             character->GetPosition(existing);
@@ -804,7 +804,7 @@ void CMonstorUnit::DrawMonstor() {
     MGGetAmbient(ambient);
     TexManager.ReloadTexture(Vif1Packet, 42);
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (monster[i].state == 2 && monster[i].revealed != 0) {
             current_monster = i;
             CCharacter *character = &chara[i][0];
@@ -897,7 +897,7 @@ void CMonstorUnit::DrawMonstor() {
 void CMonstorUnit::DrawMonstorCursor() {
     sceVu0FVECTOR position;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (monster[i].view_held != 0) {
             CCharacter *character = &chara[i][0];
             character->GetPosition(position);
@@ -974,13 +974,13 @@ void CMonstorUnit::DrawShadowMonstor() {
     sceVu0FVECTOR light = {0.0f, 1.0f, 0.0f, 0.0f};
     const float   detail_distance = ConfigDetailDistance();
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         const MONSTOR &mon = monster[i];
 #ifdef CHRONICLE_EXPANDED
         const bool drawn = mon.state == 2 || (mon.state == 1 && mon.player_distance < detail_distance) ||
                            expanded::MidasSolid(*this, i); // a gold statue keeps its shadow
 #else
-        const bool     drawn = mon.state == 2 || (mon.state == 1 && mon.player_distance < detail_distance);
+        const bool drawn = mon.state == 2 || (mon.state == 1 && mon.player_distance < detail_distance);
 #endif
 
         if (!drawn || mon.shadow_visible == 0 || mon.revealed == 0) {
@@ -1005,16 +1005,16 @@ void CMonstorUnit::DrawShadowMonstor() {
 void CMonstorUnit::CheckViewLevel() {
     sceVu0FVECTOR player_position;
     sceVu0FVECTOR monster_position;
-    int           sorted[16];
-    int           active[16];
+    int           sorted[BT_MONSTOR_MAX];
+    int           active[BT_MONSTOR_MAX];
     sceVu0CopyVector(player_position, CharaMain.pos);
     int active_count = 0;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         active[i] = -1;
     }
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         sorted[i] = -1;
         monster[i].view_held = false;
 
@@ -1693,7 +1693,7 @@ MonsterDamageResult CMonstorUnit::CheckDmg() {
                         }
                     } else
 #endif
-                    if (element_flags != 0) {
+                        if (element_flags != 0) {
                         float old_damage = damage;
                         float bonus = 0;
 
@@ -1885,7 +1885,7 @@ void CMonstorUnit::MoveCheck(float *position, float *movement, int flat) {
     float upper = top[1];
     float lower = end[1];
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
 #ifdef CHRONICLE_EXPANDED
         // A gold statue stays as solid as the monster was.
         if ((monster[i].state == 2 || expanded::MidasSolid(*this, i)) && monster[i].revealed != 0) {
@@ -2064,7 +2064,7 @@ void CMonstorUnit::MoveChecMonster() {
     sceVu0CopyVector(flat_next, next_position);
     flat_next[1] = 1;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (monster[i].state == 2 && i != current_monster) {
             CCharacter *other = &chara[i][0];
             other->GetPosition(other_position);
@@ -2116,7 +2116,7 @@ void CMonstorUnit::Step(int pause) {
     }
 
     if (paused != 0) {
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < BT_MONSTOR_MAX; i++) {
             if (monster[i].state == 2) {
                 monster[i].requested_motion_flags &= ~4;
 
@@ -2157,7 +2157,7 @@ void CMonstorUnit::Step(int pause) {
 
     BtActStatus.monstor_target = -1;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (monster[i].state == 2) {
             current_monster = i;
 
@@ -2210,7 +2210,7 @@ void CMonstorUnit::Step(int pause) {
                 box.min[1] = position[1] - 80.0f;
                 box.min[2] = position[2] - 30.0f;
 
-                for (int j = 0; j < 16; j++) {
+                for (int j = 0; j < BT_MONSTOR_MAX; j++) {
 #ifdef CHRONICLE_EXPANDED
                     if (j != current_monster && monster[j].state == 2 && expanded::MonsterPathBlockedBy(*this, current_monster, j)) {
 #else
@@ -2577,7 +2577,7 @@ void CMonstorUnit::CleanViewMonstor(int back_floor) {
 #ifdef CHRONICLE_EXPANDED
     expanded::ReviveClear();
 #endif
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         monster[i].state = -1;
         monster[i].stop_timer = 0;
         monster[i].poison_timer = 0;
@@ -2750,7 +2750,7 @@ int CMonstorUnit::SetupBaseModel(int slot, int model_no, int texture_block, CDat
 int CMonstorUnit::SetupViewMonstor(int model_no, float *position, int event_flag) {
     current_monster = -1;
 
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BT_MONSTOR_MAX; i++) {
         if (monster[i].state == -1) {
             current_monster = i;
             break;

@@ -33,6 +33,7 @@
 #include "expanded/debug/enemy_roster.hpp"
 #include "expanded/debug/event_log.hpp"
 #include "expanded/dungeon/floor_grid.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/enemies/enemy_events.hpp"
 #include "expanded/town/ally.hpp"
 #include "expanded/town/baits.hpp"
@@ -80,6 +81,7 @@ constexpr int kFirstSubMap = 11;
 constexpr int kLastSubMap = 52;
 constexpr int kMapBrownboo = 14;
 constexpr int kMapEastHarbor = 19;
+constexpr int kMapDarkShrine = expanded::kShrineMap; // past the disc's own sub maps
 
 // The game's clock runs 0-12, two hours a unit from 10:00; EdGetTime's periods are morning 8.5-11.5, day 11.5-2.5,
 // evening 2.5-5.5 and night 5.5-8.5. A period by name starts half a unit in.
@@ -196,6 +198,7 @@ bool Town(std::string_view text, int &out) {
         {"yellow_drops", TOWN_YELLOW_DROPS},
         {"brownboo",     kMapBrownboo     },
         {"east_harbor",  kMapEastHarbor   },
+        {"dark_shrine",  kMapDarkShrine   },
     };
     for (const auto &[name, map_no] : kNames) {
         if (text == name) {
@@ -359,7 +362,7 @@ void Walk() {
 // a chest stays).
 void Place(const Stage &stage) {
     CMonstorUnit &unit = *NowMonstorUnit;
-    unsigned      placed = 0;
+    MonsterSet    placed = 0;
     int           n = 0;
     for (int m = 0; m < static_cast<int>(std::size(unit.monster)) && n < stage.place; m++) {
         const MONSTOR &monster = unit.monster[m];
@@ -376,11 +379,11 @@ void Place(const Stage &stage) {
         if (stage.life >= 0) {
             unit.monster[m].hp = std::min(stage.life, static_cast<int>(unit.monster[m].max_hp));
         }
-        placed |= 1u << m;
+        placed |= MonsterBit(m);
         n++;
     }
     for (int m = 0; m < static_cast<int>(std::size(unit.monster)); m++) {
-        if (unit.monster[m].state != -1 && unit.monster[m].revealed == -1 && (placed >> m & 1u) == 0) {
+        if (unit.monster[m].state != -1 && unit.monster[m].revealed == -1 && (placed & MonsterBit(m)) == 0) {
             unit.chara[m][0].SetPosition(CharaMain.pos[0] + kAway, CharaMain.pos[1], CharaMain.pos[2] + kAway);
         }
     }

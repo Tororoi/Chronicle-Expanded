@@ -8,6 +8,7 @@
 #include "expanded/data/added_fish_models.hpp"
 #include "expanded/data/boss_model.hpp"
 #include "expanded/data/colossus_pop.hpp"
+#include "expanded/data/dark_shrine.hpp"
 #include "expanded/data/data_build.hpp"
 #include "expanded/data/data_version.hpp"
 #include "expanded/data/fish_swims.hpp"
@@ -54,6 +55,7 @@ const DataKind kDataKinds[] = {
     {"fish swim", FishSwimBuilds},
     {"fish", AddedFishBuilds},
     {"queens canal", QueensCanalBuilds},
+    {"dark shrine", DarkShrineBuilds},
     {"weapon model", WolfSteveBuilds},
     {"weapon model", TallHammerSilverBuilds},
     {"effect", SteelHammerHeadBuilds},

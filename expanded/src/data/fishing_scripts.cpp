@@ -7,114 +7,19 @@
 #include <utility>
 #include <vector>
 
+#include "expanded/data/town_script.hpp"
+
 namespace expanded {
+
+using namespace town_script;
 
 namespace {
 
-// The town script commands the scripts call.
-enum : int {
-    kGetPadDown = 1,
-    kSetReturnCode = 3,
-    kSetWorldCoord = 7,
-    kInitialize = 8,
-    kDrawExclamationMark = 10,
-    kGotoFpChange = 24,
-    kGotoChangeEsa = 25,
-    kGotoFishRanking = 26,
-    kLoadSync = 34,
-    kClearVillagerBuff = 38,
-    kClearEventBuff = 39,
-    kActiveFileBuffer = 44,
-    kLoadItemFile = 49,
-    kLoadItem = 50,
-    kLoadVillager = 57,
-    kGetNpcPos = 131,
-    kSetNpcMotion = 133,
-    kSetNpcPos = 137,
-    kSetNpcRot = 138,
-    kGetNpcRot = 139,
-    kMesMake = 192,
-    kMesClose = 193,
-    kSetMesAutoset = 195,
-    kSetMesShippo = 196,
-    kSetMesPos = 197,
-    kSetMesDrawSpeed = 198,
-    kSetMesCursor = 199,
-    kResetCamera = 433,
-    kResetCameraAngle = 436,
-    kFadeIn = 500,
-    kFadeOut = 501,
-    kCheckFade = 502,
-    kSItemCheck = 707,
-    kGetApad = 903,
-    kSetFishingEsa = 994,
-    kExitFishing = 995,
-    kInitFish = 996,
-    kGotoFishing = 997,
-    kLoadFishingData = 998,
-    kLoadMainChara = 999,
-};
-
-// _GET_PADDOWN's bits (Cross after the game swaps it with Circle), and the fishing rod.
-constexpr int kPadCross = 0x20, kPadUp = 0x1000, kPadDown = 0x4000;
-constexpr int kFishingRod = 185;
-// The return code that keeps a fishing session running.
-constexpr int kKeepFishing = 11;
-// The message window the menus use: the town's event messages.
-constexpr int kWindow = 1;
-// The local a wait loop polls into.
-constexpr int kGate = 1;
+// The fishing rod; and the return code that keeps a fishing session running.
+constexpr int kFishingRod = 185, kKeepFishing = 11;
 
 constexpr const char *kFishingModel = "chara/c01d_turi.chr", *kFishingModelCfg = "c01d_turi.cfg";
 constexpr const char *kPlayerModel = "chara/c01d.chr", *kPlayerModelCfg = "info.cfg";
-
-void Command(stb::Writer &w, int command, std::initializer_list<int> arguments = {}) {
-    w.PushInt(command);
-    for (int argument : arguments) {
-        w.PushInt(argument);
-    }
-    w.Ext(static_cast<int>(arguments.size()) + 1);
-}
-
-void End(stb::Writer &w) {
-    w.PushInt(0);
-    w.Return();
-}
-
-void SetLocal(stb::Writer &w, int local, const std::function<void()> &push) {
-    w.PushAddress(local);
-    push();
-    w.Store();
-    w.Pop();
-}
-
-// while (poll(&gate) is busy) yield; _LOAD_SYNC is busy while non-zero, _CHECK_FADE until non-zero.
-void WaitFor(stb::Writer &w, int poll, bool done_when_set) {
-    w.UseLocals(kGate + 1);
-    int retry = w.Mark();
-    w.PushInt(poll);
-    w.PushAddress(kGate);
-    w.Ext(2);
-    w.PushLocal(kGate);
-    int done = w.MarkForward();
-    if (done_when_set) {
-        w.JumpTrue(done);
-    } else {
-        w.JumpFalse(done);
-    }
-    w.Yield();
-    w.Jump(retry);
-    w.Place(done);
-}
-
-// _SET_WORLD_COORD with no arguments: positions are the world's.
-void WorldCoordinates(stb::Writer &w) {
-    Command(w, kSetWorldCoord);
-}
-
-void CloseWindow(stb::Writer &w) {
-    Command(w, kMesClose, {kWindow});
-}
 
 // Message lines as a menu until Cross, the chosen line in sel. The window stays open (the no-rod line reuses it).
 void MenuBody(stb::Writer &w, const std::function<void()> &push_message, const std::function<void()> &push_last, int sel, int pad, int ly,
@@ -216,37 +121,6 @@ void MenuBody(stb::Writer &w, const std::function<void()> &push_message, const s
     Command(w, kSetMesShippo, {kWindow, 1});
 }
 
-// sel = the menu's line for message's count lines, through the shared menu.
-void Menu(stb::Writer &w, int message, int count, int sel, std::size_t menu) {
-    w.UseLocals(sel + 1);
-    w.PushAddress(sel);
-    w.PushInt(message);
-    w.PushInt(count);
-    w.Call(menu);
-    w.Store();
-    w.Pop();
-}
-
-// A message in the open window, low as talk is, until Cross.
-void ShowMessage(stb::Writer &w, int message, int pad) {
-    w.UseLocals(pad + 1);
-    Command(w, kSetMesShippo, {kWindow, 0});
-    Command(w, kMesMake, {kWindow, message});
-    Command(w, kSetMesPos, {kWindow, 8});
-    Command(w, kSetMesAutoset, {kWindow, 0, 0, 0, 0});
-    Command(w, kSetMesPos, {kWindow, 0});
-    int loop = w.Mark();
-    w.Yield();
-    w.PushInt(kGetPadDown);
-    w.PushAddress(pad);
-    w.Ext(2);
-    w.PushLocal(pad);
-    w.PushInt(kPadCross);
-    w.And();
-    w.JumpFalse(loop);
-    CloseWindow(w);
-}
-
 void LoadModel(stb::Writer &w, const char *model, const char *cfg, int villager_arena) {
     w.PushInt(kLoadMainChara);
     w.PushString(model);
@@ -255,16 +129,17 @@ void LoadModel(stb::Writer &w, const char *model, const char *cfg, int villager_
     w.Ext(4);
 }
 
-void FloatCommand(stb::Writer &w, int command, int chara, std::initializer_list<float> values) {
-    w.PushInt(command);
-    w.PushInt(chara);
-    for (float value : values) {
-        w.PushFloat(value);
-    }
-    w.Ext(static_cast<int>(values.size()) + 2);
-}
-
 } // namespace
+
+void ChooseLine(stb::Writer &w, int message, int count, int sel, std::size_t menu) {
+    w.UseLocals(sel + 1);
+    w.PushAddress(sel);
+    w.PushInt(message);
+    w.PushInt(count);
+    w.Call(menu);
+    w.Store();
+    w.Pop();
+}
 
 stb::Writer FishingMenuScript() {
     constexpr int kMessage = 0, kCount = 1;
@@ -301,7 +176,7 @@ stb::Writer FishingEntryScript(const FishingSpot &spot, std::size_t menu) {
     w.JumpFalse(idle);
 
     Command(w, kSetNpcMotion, {-1, 0});
-    Menu(w, kFishingEntryMessage, 4, kChoice, menu);
+    ChooseLine(w, kFishingEntryMessage, 4, kChoice, menu);
     // Fish (0) goes on; Exchange FP (1) and Fishing log (2) open their menus; Quit (3) ends.
     int fish = w.MarkForward();
     w.PushLocal(kChoice);
@@ -378,7 +253,7 @@ stb::Writer FishingQuitScript(std::size_t menu) {
     w.Yield();
     w.Yield();
     Command(w, kSetNpcMotion, {-1, 0});
-    Menu(w, kFishingQuitMessage, 2, kChoice, menu);
+    ChooseLine(w, kFishingQuitMessage, 2, kChoice, menu);
     // Continue (0) keeps fishing; Quit (1) goes on.
     int quit = w.MarkForward();
     w.PushLocal(kChoice);

@@ -109,6 +109,10 @@ void Writer::Subtract() {
     Cell(kSubtract, 0, 0);
 }
 
+void Writer::Divide() {
+    Cell(kDivide, 0, 0);
+}
+
 void Writer::And() {
     Cell(kAnd, 0, 0);
 }

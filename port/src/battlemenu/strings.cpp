@@ -122,7 +122,7 @@ void GetBattleMenuHelpData(int index, int menu_mode, std::string &out_title, std
     if (index >= 0 && std::cmp_less(index, common_top_specs.size())) {
         spec = &common_top_specs[static_cast<std::size_t>(index)];
     } else if (index == 4) {
-        if (menu_mode == BATTLE_MENU_MODE_DUNGEON) {
+        if (menu_mode == BATTLE_MENU_MODE_DUNGEON || NowGetGameFlagForBtlMenu(BtlMenuMode) == MENU_MOVE_DUNGEON_ESCAPE) {
             // Leaving always works, by half the money, an Escape Powder or for nothing once the floor is clear.
             out_title = LocalizeText("battlemenu.leave_dungeon.title", "\"Leave Dungeon\"");
             out_desc = LocalizeText("battlemenu.escape.help", "Escape from the\ncurrent dungeon.");
