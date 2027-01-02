@@ -80,7 +80,8 @@ std::vector<DataBuild> AddedFishBuilds() {
     return {AsItIs("manbo", kManboFile, kManboPack), AsItIs("opah", kOpahFile, kOpahPack),
             DataBuild::FromSources("flap flap", kFlapFlapFile, {kHamahamaModel},
                                    [](const std::vector<Bytes> &disc) { return WithHamahamaEye(kFlapFlapPack, disc[0]); }),
-            AsItIs("pupfish", kPupfishFile, kPupfishPack), AsItIs("ika", kIkaFile, kIkaPack), AsItIs("tuna", kTunaFile, kTunaPack)};
+            AsItIs("pupfish", kPupfishFile, kPupfishPack), AsItIs("ika", kIkaFile, kIkaPack), AsItIs("tuna", kTunaFile, kTunaPack),
+            AsItIs("moon ray", kMoonRayFile, kMoonRayPack)};
 }
 
 } // namespace expanded

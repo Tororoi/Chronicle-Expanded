@@ -131,7 +131,7 @@ TEST_F(Mardan, TheSecondRollLeavesGarayansAndEmptySlots) {
     EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(3, 1)));
 }
 
-// The Flap Flap and the Tuna are two of East Harbor's everyday fish, the Pupfish one of the oasis's, the Ika one of Yellow Drops'; the Manbo and the Opah are finds of their own, which a Garayan does not take.
+// The Flap Flap and the Tuna are two of East Harbor's everyday fish, the Pupfish one of the oasis's, the Ika and the Moon Ray two of Yellow Drops'; the Manbo and the Opah are finds of their own, which a Garayan does not take.
 TEST_F(Mardan, TheSecondRollTakesTheEverydayAddedFishButNotTheRareOnes) {
     Own(ITEM_WEAPON_ARISE_MARDAN);
     for (int i = 0; i < 200; i++) {
@@ -139,6 +139,7 @@ TEST_F(Mardan, TheSecondRollTakesTheEverydayAddedFishButNotTheRareOnes) {
         EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(expanded::fish::kPupfish, 1)));
         EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(expanded::fish::kIka, 1)));
         EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(expanded::fish::kTuna, 1)));
+        EXPECT_TRUE(std::ranges::contains(expanded::fish::kGarayans, expanded::FishKind(expanded::fish::kMoonRay, 1)));
         EXPECT_EQ(expanded::FishKind(expanded::fish::kManbo, 1), expanded::fish::kManbo);
         EXPECT_EQ(expanded::FishKind(expanded::fish::kOpah, 1), expanded::fish::kOpah);
     }

@@ -83,7 +83,16 @@ constexpr AddedFish kAddedFishes[] = {
      "expanded.fish.tuna",
      "Tuna",
      kTunaFile,
-     {18.0f, 12.0f, 25.0f, 50, 100, {0.2f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}} },
+     {18.0f, 12.0f, 25.0f, 50, 100, {0.2f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}} }, // Cheese; half as well the Evy and the Prickly, a little the Petite Fish.
+    {fish::kMoonRay,
+     kYellowDropsSpot,
+     kAnyTime,
+     kInSpotsList,
+     kMoonRayNameMessage,
+     "expanded.fish.moon_ray",
+     "Moon Ray",
+     kMoonRayFile,
+     {18.35f, 8.0f, 16.0f, 40, 80, {0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f}}  },
 };
 
 const AddedFish *Added(int kind) {

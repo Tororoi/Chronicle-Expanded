@@ -101,6 +101,7 @@ TEST(AddedFish, EachComesAtItsSpotAndTimeAlone) {
         EXPECT_NEAR(Share(fish::kPupfish, kOasis, time), 0.10, 0.008) << time;
     }
     EXPECT_EQ(Loaded(fish::kIka, kYellowDrops, ED_TIME_DAY), 0); // in the spot's own list
+    EXPECT_EQ(Loaded(fish::kMoonRay, kYellowDrops, ED_TIME_DAY), 0);
     for (const expanded::AddedFish &added : expanded::AddedFishes()) {
         for (int spot = 0; spot <= 8; spot++) {
             for (int time : {ED_TIME_DAY, ED_TIME_EVENING, ED_TIME_NIGHT, ED_TIME_MORNING}) {
@@ -189,6 +190,31 @@ TEST(AddedFish, TheTunaIsAHundredAndTwentyToTwoHundredAndFiftyAndPaysFiftyToAHun
     EXPECT_EQ(FishPoints(*tuna, tuna->max_size), 100);
 }
 
+TEST(AddedFish, TheMoonRayIsEightyToAHundredAndSixtyAndPaysFortyToEighty) {
+    const FishInfo *ray = GetFishInfo(fish::kMoonRay);
+    ASSERT_NE(ray, nullptr);
+    EXPECT_EQ(ray->min_size, 8.0f); // tens of cm
+    EXPECT_EQ(ray->max_size, 16.0f);
+    EXPECT_EQ(FishPoints(*ray, ray->min_size), 40);
+    EXPECT_EQ(FishPoints(*ray, ray->max_size), 80);
+}
+
+// Its back is made as the liquid of Yellow Drops is, of two parts that take no light (the names' c): the spotted skin, and over it a
+// see-through film of one yellow, with a picture of its own.
+TEST(AddedFish, TheMoonRaysPackHasItsBackInTwoLayers) {
+    std::vector<expanded::DataBuild> builds = expanded::AddedFishBuilds();
+    const auto                       build = std::ranges::find(builds, std::string(expanded::kMoonRayFile), &expanded::DataBuild::target);
+    ASSERT_NE(build, builds.end());
+    const expanded::ChrPack pack = expanded::ChrPack::Parse(build->build([](std::string_view) { return expanded::Bytes{}; }));
+    const std::string       model = expanded::ToText(pack.Require("f29a.mds").Payload());
+    const std::string       cfg = expanded::ToText(pack.Require("info.cfg").Payload());
+    EXPECT_NE(model.find("back__cf"), std::string::npos);
+    EXPECT_NE(model.find("film__a01cfz"), std::string::npos);
+    EXPECT_FALSE(expanded::ImgBank::Parse(pack.Require("f29a.img").Payload()).Block("f29a_l").empty());
+    EXPECT_NE(cfg.find("ALLOC_DBUFF \"back\""), std::string::npos);
+    EXPECT_NE(cfg.find("ALLOC_DBUFF \"film\""), std::string::npos);
+}
+
 // Its lights are a part of their own, hidden as the pack loads (the name's v), added over the skin with a picture of their own.
 TEST(AddedFish, TheIkasPackHasItsLightsHidden) {
     std::vector<expanded::DataBuild> builds = expanded::AddedFishBuilds();
@@ -245,6 +271,12 @@ TEST(AddedFish, TheBaitsTheyLike) {
                                  {ITEM_PETITE_FISH,      1.0f},
                                  {ITEM_THROBBING_CHERRY, 1.0f},
                                  {ITEM_EVY,              0.2f}
+    });
+    ExpectLikes(fish::kMoonRay, {
+                                    {ITEM_CHEESE,      1.0f},
+                                    {ITEM_EVY,         0.5f},
+                                    {ITEM_PRICKLY,     0.5f},
+                                    {ITEM_PETITE_FISH, 0.2f}
     });
     std::map<int, float> pupfish{
         {ITEM_CHEESE, 0.5f}
@@ -360,4 +392,9 @@ TEST(AddedFish, TheIkaSwimsAtTheUsualPaceWhenSummoned) {
 TEST(AddedFish, TheTunaSwimsAtTwiceThePaceWhenSummoned) {
     EXPECT_EQ(expanded::FishSwimPace(fish::kTuna), 2.0f);
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kTuna, 25.0f), 100.0f / expanded::kFishPointsPerTime, 1e-4f);
+}
+
+TEST(AddedFish, TheMoonRaySwimsAtHalfThePaceWhenSummoned) {
+    EXPECT_EQ(expanded::FishSwimPace(fish::kMoonRay), 0.5f);
+    EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kMoonRay, 16.0f), 80.0f / expanded::kFishPointsPerTime, 1e-4f);
 }
