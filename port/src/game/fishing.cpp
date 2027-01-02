@@ -32,6 +32,7 @@
 #include "expanded/quests/fishing_quests.hpp"
 #include "expanded/town/added_fish.hpp"
 #include "expanded/town/baits.hpp"
+#include "expanded/town/fish_on_hook.hpp"
 #include "expanded/town/fishing.hpp"
 #include "expanded/town/fishing_fight.hpp"
 #include "expanded/weapons/ruby/fairys_ring.hpp"
@@ -679,6 +680,11 @@ void FishingDrawCaughtFish() {
     AngleFish->SetReference(HookFrame);
     sceVu0FVECTOR position = {0.0f, 0.0f, 0.0f, 0.0f};
     sceVu0FVECTOR rotation = {-1.57f, 1.57f, 0.0f, 0.0f};
+#ifdef CHRONICLE_EXPANDED
+    const auto [x, y] = expanded::FishOnHook(AngleFish->fish_kind, AngleFish->angle_model_scale);
+    position[0] = x;
+    position[1] = y;
+#endif
     AngleFish->SetPosition(position);
     AngleFish->SetRotation(rotation);
     AngleFish->Draw();

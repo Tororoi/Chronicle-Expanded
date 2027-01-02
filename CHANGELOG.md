@@ -94,6 +94,7 @@ In each section, the changes of this repository come first. The changes of the u
 ## Fixes
 
 - In first person, Xiao's pellets fly as fast as in third person. In the original game, they fly at 70% of that speed.
+- When a character holds up a caught fish, the hook is in the mouth of the fish. In the original game, the hook can come out through the head of a small or flat fish, such as the Gummy. This also applies to the Moon Ray, the Flap Flap and the Pupfish.
 
 ### From Chronicle
 
