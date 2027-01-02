@@ -109,8 +109,9 @@ In each section, the changes of this repository come first. The changes of the u
 ## Game mechanics
 
 - Floor 18 of the Gallery of Time is now the Dark Shrine, the room of the opening where the Dark Genie returns.
-  - Until you defeat them, 35 Curse Dancers stand in a ring around the urn, as in the opening. They all attack at the same time. They drop no items.
-  - After that, the shrine is calm and has no monsters.
+  - On your first visit, the cult dances around the urn, as in the opening. Then its leader and one of her dancers attack Toan in a quick-time duel. If you miss a button, the duel starts again.
+  - After the duel, 35 Curse Dancers stand in a ring around the urn. They all attack at the same time. They drop no items.
+  - When you defeat them, the shrine is calm and has no monsters.
   - The floor list and the card at the entrance show its name.
   - Its music is the music of the same room in the opening.
   - A chest next to the ladder always holds the Clock Hands, which open the way to floor 19. It opens as a dungeon chest does. The chest is full again at each visit.
