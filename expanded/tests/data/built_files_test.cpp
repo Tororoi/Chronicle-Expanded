@@ -80,7 +80,7 @@ constexpr Built kBuilt[] = {
     {"fish/f23a.chr",                  222560,  0xa83b836c61803fecULL},
     {"fish/f25a.chr",                  650768,  0x2a885f57441ce6f3ULL},
     {"fish/f26a.chr",                  180016,  0x4b12e236089512bdULL},
-    {"fish/f29a.chr",                  431888,  0xc0f8bc7357fccdd2ULL},
+    {"fish/f29a.chr",                  406016,  0x17914a26b09681d9ULL},
     {"fishing/e03.col",                25684,   0x88799f90c4c174bdULL},
     {"fishing/s04.col",                7404,    0xcb314e0a7bd3084eULL},
     {"fishing/s13.col",                2392,    0xe85b3ce26bce2af9ULL},
