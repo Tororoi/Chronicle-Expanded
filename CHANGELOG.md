@@ -563,11 +563,16 @@ Blessing Gun → Skunk ★
   - Its favourite baits are the Petite Fish and the Throbbing Cherry. It also takes the Evy, but not often. It takes no other bait.
   - Sam can ask for it in his fishing quests.
   - The Mardan swords can call it with Fish Summon after you catch one. It swims at 2 times the usual speed.
+- New fish: the Moon Ray, a round stingray with pale spots and a pale belly. Its back glows yellow at all times of day, like the liquid of Yellow Drops.
+  - It lives at Yellow Drops, at all times of day. It is one of the 4 normal fish there. Tartons no longer live there.
+  - It is usually near 80 cm long. It can be from 40 cm to 160 cm, and gives 20 to 80 fishing points.
+  - Its favourite bait is Cheese. It also takes the Evy and the Prickly, but not as often. It takes the Petite Fish, but not often. It takes no other bait.
+  - The Mardan swords can call it with Fish Summon after you catch one. It swims at half the usual speed.
 - At Matataki Waterfall and East Harbor, all fish turn toward you every 10 seconds. This keeps them in reach.
 - Queens is a fishing spot. A sign on the north bank of the canal opens the fishing menu. The fish are 6 Bobos at a time, and the bridges, pipes and walls keep them in the canal.
 - Fish do not go through thin walls when they swim south.
 - The character's shadow does not fall across a fish that they hold up.
-- Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Tartons, Ikas, Negies and Bons. Walls keep them in the open water.
+- Yellow Drops is a fishing spot. A sign on its west bank opens the fishing menu. The bank is now wider at the water, and the water is higher. The fish are Moon Rays, Ikas, Negies and Bons. Walls keep them in the open water.
   - All fish at Yellow Drops glow, in the water and when you hold them up.
 - Brownboo is a fishing spot. A sign at the pond end of a boardwalk opens the fishing menu.
   - The fish are Piccolys and Gummies, and sometimes a Garayan. They glow when you hold them up.
