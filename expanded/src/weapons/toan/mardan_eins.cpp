@@ -500,8 +500,9 @@ float FishSwimPace(int fish_kind) {
         case fish::kPiccoly:
         case fish::kTarton:
         case fish::kPupfish:
-        case fish::kMoonRay:
             return 0.5f;
+        case fish::kMoonRay:
+            return 0.75f;
         case fish::kManbo:
             return 0.1f;
         default:

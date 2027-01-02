@@ -394,7 +394,7 @@ TEST(AddedFish, TheTunaSwimsAtTwiceThePaceWhenSummoned) {
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kTuna, 25.0f), 100.0f / expanded::kFishPointsPerTime, 1e-4f);
 }
 
-TEST(AddedFish, TheMoonRaySwimsAtHalfThePaceWhenSummoned) {
-    EXPECT_EQ(expanded::FishSwimPace(fish::kMoonRay), 0.5f);
+TEST(AddedFish, TheMoonRaySwimsAtThreeQuartersOfThePaceWhenSummoned) {
+    EXPECT_EQ(expanded::FishSwimPace(fish::kMoonRay), 0.75f);
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kMoonRay, 16.0f), 80.0f / expanded::kFishPointsPerTime, 1e-4f);
 }
