@@ -564,7 +564,7 @@ Blessing Gun → Skunk ★
   - Its favourite baits are the Petite Fish and the Throbbing Cherry. It also takes the Evy, but not often. It takes no other bait.
   - Sam can ask for it in his fishing quests.
   - The Mardan swords can call it with Fish Summon after you catch one. It swims at 2 times the usual speed.
-- New fish: the Moon Ray, a round stingray with pale spots and a pale belly. Its back glows yellow at all times of day, like the liquid of Yellow Drops.
+- New fish: the Moon Ray, a round stingray with pale spots and a pale belly. Its back glows yellow at all times of day, like the liquid of Yellow Drops. A soft yellow light shows around its edges.
   - It lives at Yellow Drops, at all times of day. It is one of the 4 normal fish there. Tartons no longer live there.
   - It is usually near 80 cm long. It can be from 40 cm to 160 cm, and gives 20 to 80 fishing points.
   - Its favourite bait is Cheese. It also takes the Evy and the Prickly, but not as often. It takes the Petite Fish, but not often. It takes no other bait.
