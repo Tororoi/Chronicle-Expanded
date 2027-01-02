@@ -44,7 +44,7 @@ inline constexpr int kShrineFloor = 17; // counted from 0
 // The floor's own room, for its miniboss (dun/d06shrine.cfg and its pack), and the dungeon script's command that says
 // whether that is beaten: then the floor is the town.
 inline constexpr const char   *kShrineFloorMap = "d06shrine";
-inline constexpr std::uint32_t kShrineBeatenCommand = 1400, kShrineHordeCommand = 1401, kShrineWonCommand = 1403;
+inline constexpr std::uint32_t kShrineBeatenCommand = 1400, kShrineHordeCommand = 1401, kShrineWonCommand = 1403, kShrineCrowdCommand = 1404;
 // The town script's command that steps the chest's opening (town/shrine_chest.hpp).
 inline constexpr std::uint32_t kShrineChestCommand = 1402;
 Bytes                          WithShrineFloor(std::span<const unsigned char> gallery_script);

@@ -606,6 +606,14 @@ int _SHRINE_WON(RS_STACKDATA * /*stack*/, int /*argument_count*/) {
 #endif
 
 #ifdef CHRONICLE_EXPANDED
+/** Shows or hides the dancers of the Dark Shrine's scene (expanded/enemies/shrine_horde.hpp). */
+int _SHRINE_CROWD(RS_STACKDATA *stack, int /*argument_count*/) {
+    expanded::ShrineCrowdShow(GetStackInt(stack) != 0);
+    return 1;
+}
+#endif
+
+#ifdef CHRONICLE_EXPANDED
 /** Sets out the Dark Shrine's dancers (expanded/enemies/shrine_horde.hpp). */
 int _SHRINE_HORDE(RS_STACKDATA * /*stack*/, int /*argument_count*/) {
     expanded::ShrineHordeSpawn();
@@ -1132,6 +1140,7 @@ constexpr auto ext_func_info = std::to_array<BT_EVENT_EXTERNAL_FUNCTION>({
 #ifdef CHRONICLE_EXPANDED
     {.function = _SHRINE_BEATEN,           .operation = expanded::kShrineBeatenCommand},
     {.function = _SHRINE_HORDE,            .operation = expanded::kShrineHordeCommand },
+    {.function = _SHRINE_CROWD,            .operation = expanded::kShrineCrowdCommand },
     {.function = _SHRINE_WON,              .operation = expanded::kShrineWonCommand   },
 #endif
     {.function = _GET_GATEKEY_NO,          .operation = 1064                          },

@@ -8,7 +8,10 @@
 #include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/enemies/enemy_events.hpp"
 #include "expanded/enemies/roster.hpp"
+#include "mglib.hpp"
 #include "monstorunit.hpp"
+#include "npcharacter.hpp"
+#include "texture.hpp"
 
 namespace expanded {
 
@@ -34,7 +37,27 @@ void StageHorde(int dungeon, int floor) {
 
 [[maybe_unused]] const bool kStager = (AddFloorStager(StageHorde, true), true);
 
+bool crowd_shown = false;
+
 } // namespace
+
+void ShrineCrowdShow(bool shown) {
+    crowd_shown = shown;
+}
+
+void ShrineCrowdDraw() {
+    if (!crowd_shown || BtEventMode == 0 || NPCUnit[kCrowdCharacter].frame == nullptr) {
+        return;
+    }
+    CNPCharacter &dancer = NPCUnit[kCrowdCharacter];
+    TexManager.ReloadTexture(Vif1Packet, dancer.texture_block);
+    for (const auto &[x, z] : kRing) {
+        dancer.SetPosition(x, 0.0f, z);
+        dancer.SetRotation(0.0f, std::atan2(-x, -z), 0.0f);
+        MGDraw(dancer.frame);
+    }
+    dancer.SetPosition(0.0f, 0.0f, 0.0f);
+}
 
 void ShrineHordeSpawn() {
     BtLoadMonstor(0);

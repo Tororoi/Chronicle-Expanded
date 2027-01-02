@@ -22,6 +22,7 @@
 #include "expanded/data/fishing_spots.hpp"
 #include "expanded/data/mes.hpp"
 #include "expanded/data/model_parts.hpp"
+#include "expanded/data/shrine_duel.hpp"
 #include "expanded/data/stb.hpp"
 #include "expanded/data/town_scene.hpp"
 #include "expanded/data/town_script.hpp"
@@ -753,12 +754,14 @@ stb::Writer FloorRoom() {
     WaitFor(w, kLoadSndSync, false);
     Command(w, kPlayBgm, {0});
     WorldCoordinates(w);
-    FloatCommand(w, kSetNpcPos, -1, {0.0f, 0.0f, kArrivalZ});
+    DuelScene(w);
+    FloatCommand(w, kSetNpcPos, -1, {0.0f, 0.0f, kDuelZ});
     FloatCommand(w, kSetNpcRot, -1, {0.0f, std::numbers::pi_v<float>, 0.0f});
     Command(w, kSetNpcMotion, {-1, 0});
     w.PushInt(kResetCameraAngle);
     w.PushFloat(std::numbers::pi_v<float>);
     w.Ext(2);
+    Command(w, kFadeIn, {30});
     Command(w, kGoDungeon);
     w.Yield();
     End(w);
@@ -809,7 +812,7 @@ Bytes BuildChest(const std::vector<Bytes> &s) {
     }
     ImgBank lights{
         .magic = {'I', 'M', 'G', 0},
-          .entries = {}
+        .entries = {}
     };
     for (const char *name : {"itemt01", "iteme01", "iteme02"}) {
         lights.entries.emplace_back(name, PictureOf(s[kLightPictures], name));
@@ -948,6 +951,7 @@ std::vector<DataBuild> DarkShrineBuilds() {
     builds.push_back(DataBuild::FromSources("event script", folder + "event.stb", {"gedit/s51/event.stb"}, [](Files s) { return ShrineScript(s[0]); }));
     builds.push_back(DataBuild::FromSources("floor", std::string(kRebuiltDiscFolder) + "dun/script/d06/event.stb", {"dun/script/d06/event.stb"},
                                             [](Files s) { return WithShrineFloor(s[0]); }));
+    builds.push_back(DataBuild::FromSources("duel", std::format("{}{}{}", kRebuiltDiscFolder, kDuelFolder, kDuelPack), DuelSources(), BuildDuel));
     std::vector<std::string> floor_sources = kSceneSources;
     floor_sources.insert(floor_sources.end(), {"opdat/dungeon/dungeon.pim", "gedit/e04/img.pak", "dun/mpd_pack/d06boss.mpd"});
     builds.push_back(DataBuild::FromSources("floor room", std::format("{}dun/mpd_pack/{}.mpd", std::string(kRebuiltDiscFolder), kShrineFloorMap), floor_sources, BuildFloorPack));

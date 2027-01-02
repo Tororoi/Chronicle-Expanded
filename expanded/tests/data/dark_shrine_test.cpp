@@ -9,6 +9,7 @@
 #include "expanded/data/dark_shrine.hpp"
 #include "expanded/data/dark_shrine_models.hpp"
 #include "expanded/data/fishing_spots.hpp"
+#include "expanded/data/shrine_duel.hpp"
 #include "expanded/data/stb.hpp"
 
 namespace {
@@ -123,6 +124,14 @@ TEST(DarkShrine, TheHordeBeatenLeavesForTheShrine) {
     }
     EXPECT_TRUE(marked);
     EXPECT_TRUE(left);
+}
+
+TEST(DarkShrine, TheLeadersDuelComesBeforeTheHorde) {
+    const Bytes       script = expanded::WithShrineFloor(Gallery());
+    const std::string text = expanded::ToText(script);
+    for (const char *file : {expanded::kDuelPack, "leader.cfg", "dancer.cfg", "crowd.cfg", "ebat.img"}) {
+        EXPECT_NE(text.find(file), std::string::npos) << file;
+    }
 }
 
 TEST(DarkShrine, AnotherScriptIsRefused) {
