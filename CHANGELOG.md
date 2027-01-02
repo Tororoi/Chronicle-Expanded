@@ -108,11 +108,13 @@ In each section, the changes of this repository come first. The changes of the u
 
 ## Game mechanics
 
-- Floor 18 of the Gallery of Time is now the Dark Shrine, the room of the opening where the Dark Genie returns. There are no monsters on it.
+- Floor 18 of the Gallery of Time is now the Dark Shrine, the room of the opening where the Dark Genie returns.
+  - Until you defeat them, 35 Curse Dancers stand in a ring around the urn, as in the opening. They all attack at the same time. They drop no items.
+  - After that, the shrine is calm and has no monsters.
   - The floor list and the card at the entrance show its name.
   - Its music is the music of the same room in the opening.
-  - A chest near the exit always holds the Clock Hands, which open the way to floor 19. The chest is full again at each visit.
-  - You leave it as you leave any dungeon floor: through the clock, or with Leave Dungeon in the menu. You cannot save there.
+  - A chest next to the ladder always holds the Clock Hands, which open the way to floor 19. It opens as a dungeon chest does. The chest is full again at each visit.
+  - After the fight, you leave it as you leave any dungeon floor: through the clock, or with Leave Dungeon in the menu. You cannot save there.
   - The Atla of this floor are now on floors 14 to 17.
 - A hit on a frozen player stops the freeze.
 - You can sell the Fruit of Eden or throw it away.
