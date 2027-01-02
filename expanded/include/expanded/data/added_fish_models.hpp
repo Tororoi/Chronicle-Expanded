@@ -1,6 +1,6 @@
 #pragma once
 
-// The models of the fish Expanded adds (resources/manbo.chr, opah.chr, flapflap.chr, pupfish.chr, ika.chr and tuna.chr, made in Blender): each a fish pack of the
+// The models of the fish Expanded adds (resources/manbo.chr, opah.chr, flapflap.chr, pupfish.chr, ika.chr, tuna.chr and moonray.chr, made in Blender): each a fish pack of the
 // game's kind with the seven motions every angling model has (KEYs 0 to 6) and the three swims of fish_swims.hpp (7 to 9),
 // written to the data as it is, but for the Flap Flap's
 // eyes. Includes no game header, so dcdata can build with it.
@@ -20,6 +20,7 @@ inline constexpr const char *kFlapFlapFile = "expanded/fish/f21a.chr";
 inline constexpr const char *kPupfishFile = "expanded/fish/f23a.chr";
 inline constexpr const char *kIkaFile = "expanded/fish/f25a.chr";
 inline constexpr const char *kTunaFile = "expanded/fish/f26a.chr";
+inline constexpr const char *kMoonRayFile = "expanded/fish/f29a.chr";
 
 // The Flap Flap has the Hamahama's eyes (kHamahamaModel's sheet): its own sheet leaves the ball blank, out to the
 // brightest of its white ring, and the last kEyeColours of its colours free, and the disc's texels go in one for one,

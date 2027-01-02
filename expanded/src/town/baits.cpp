@@ -18,20 +18,25 @@ struct ExtraBait {
     std::array<float, fish::kKindCount> affinity; // by fish kind
 };
 
+struct Liking {
+    int   kind;
+    float affinity;
+};
+
 // Every kind's affinity 0 but these kinds'.
-constexpr std::array<float, fish::kKindCount> OnlyLikedBy(std::initializer_list<int> kinds, float affinity) {
+constexpr std::array<float, fish::kKindCount> OnlyLikedBy(std::initializer_list<Liking> likings) {
     std::array<float, fish::kKindCount> liked{};
-    for (int kind : kinds) {
-        liked[kind] = affinity;
+    for (const Liking &liking : likings) {
+        liked[liking.kind] = liking.affinity;
     }
     return liked;
 }
 
-// The Fruit of Eden, which only the Baron Garayan goes for, and Cheese, which only the Opah, the Pupfish and the Ika do, and not
-// fully; noticed from 25, as most baits.
+// The Fruit of Eden, which only the Baron Garayan goes for, and Cheese, the Moon Ray's favourite, which the Opah, the Pupfish and
+// the Ika like half as well and no other does; noticed from 25, as most baits.
 constexpr std::array kExtraBaits = {
-    ExtraBait{{ITEM_FRUIT_OF_EDEN, 25.0f}, OnlyLikedBy({fish::kBaronGarayan},                     1.0f)},
-    ExtraBait{{ITEM_CHEESE, 25.0f},        OnlyLikedBy({fish::kOpah, fish::kPupfish, fish::kIka}, 0.5f)},
+    ExtraBait{{ITEM_FRUIT_OF_EDEN, 25.0f}, OnlyLikedBy({{fish::kBaronGarayan, 1.0f}})                                                            },
+    ExtraBait{{ITEM_CHEESE, 25.0f},        OnlyLikedBy({{fish::kMoonRay, 1.0f}, {fish::kOpah, 0.5f}, {fish::kPupfish, 0.5f}, {fish::kIka, 0.5f}})},
 };
 
 static_assert(kFirstExtraBait == std::tuple_size_v<decltype(esa_info)>);

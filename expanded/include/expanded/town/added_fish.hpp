@@ -9,8 +9,10 @@ namespace expanded {
 
 // The fish Expanded adds to the game's, each at one spot: the Manbo, an ocean sunfish, at East Harbor on an afternoon; the
 // Opah, a moonfish, at Yellow Drops at night; the Flap Flap, a cownose ray, one of East Harbor's everyday fish, as
-// often as each of the other six; the Tuna, the living fish of the Frozen Tuna, another of them; the Pupfish, a small desert fish, one in ten at Muska Lacka's oasis; and the Ika, a firefly
-// squid, one of Yellow Drops' everyday fish, whose lights show at night (ika_lights.hpp). Each one's model is a pack of its own
+// often as each of the other six; the Tuna, the living fish of the Frozen Tuna, another of them; the Pupfish, a small desert fish, one in ten at Muska Lacka's oasis; the Ika, a firefly
+// squid, one of Yellow Drops' everyday fish, whose lights show at night (ika_lights.hpp); and the Moon Ray, a round stingray, another of
+// them, whose back always glows (its pack makes it as the liquid of Yellow Drops is made, the spotted skin and a see-through
+// yellow film over it, neither taking any light). Each one's model is a pack of its own
 // (data/added_fish_models.hpp) with the angling's motions and the swims of the Mardan swords' summon.
 inline constexpr int kAnyTime = -1;    // of day
 inline constexpr int kInSpotsList = 0; // the fish is in its spot's own list (FishingSpot::fish), not rolled for here
