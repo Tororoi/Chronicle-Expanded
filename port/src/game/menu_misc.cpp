@@ -51,6 +51,7 @@
 #ifdef CHRONICLE_EXPANDED
 #include "expanded/items/empty_sphere.hpp"
 #include "expanded/status/confuse.hpp"
+#include "expanded/town/shrine_exit.hpp"
 #include "expanded/weapons/abilities.hpp"
 #include "expanded/weapons/stats.hpp"
 #include "expanded/weapons/toan/lambs_sword.hpp"
@@ -119,6 +120,10 @@ int NowGetGameFlagForBtlMenu(int game_flag) {
         case MENU_MOVE_WORLD_MAP:
             if (EdInteriorFlag == 1) {
                 game_flag = MENU_MOVE_INTERIOR_OUT;
+#ifdef CHRONICLE_EXPANDED
+            } else if (expanded::InShrine()) {
+                game_flag = MENU_MOVE_DUNGEON_ESCAPE;
+#endif
             } else if (BtlMenuStatusPt->special_flag_238 == 0) {
                 if (SaveData->QuestDungeon(0, 0) == 0) {
                     game_flag = MENU_MOVE_LOCKED;

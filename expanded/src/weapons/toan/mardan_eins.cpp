@@ -82,6 +82,7 @@ constexpr std::array<std::uint8_t, 3> kGlows[fish::kKindCount] = {
     {255, 212, 189}, // Ika
     {105, 132, 255}, // Tuna
     {246, 255, 115}, // Moon Ray
+    {255, 225, 195}, // Skeleton Garayan
 };
 
 // Each kind's body from its mouth over its swims (8 is no fish), in its model's units: how far above it the middle of its
@@ -116,6 +117,7 @@ constexpr FishBody kBodies[fish::kKindCount] = {
     {0.03f,  2.5f,  1.3f}, // Ika
     {-0.10f, 4.1f,  2.3f}, // Tuna
     {0.27f,  2.4f,  0.9f}, // Moon Ray
+    {0.60f,  5.3f,  3.9f}, // Skeleton Garayan
 };
 
 // One fish called up.
@@ -482,7 +484,7 @@ float FishSummonMultiplier(int fish_kind, float size) {
     if (info == nullptr || size <= 0.0f) {
         return 0.0f;
     }
-    const bool rare = fish_kind == fish::kUmadakara || std::ranges::contains(fish::kGarayans, fish_kind);
+    const bool rare = fish_kind == fish::kUmadakara || fish_kind == fish::kSkeletonGarayan || std::ranges::contains(fish::kGarayans, fish_kind);
     return static_cast<float>(FishPoints(*info, size)) / (rare ? kRareFishPointsPerTime : kFishPointsPerTime);
 }
 

@@ -99,6 +99,7 @@
 #include "expanded/dungeon/magic_circles.hpp"
 #include "expanded/dungeon/reflection_cubes.hpp"
 #include "expanded/dungeon/scene_light.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/enemies/miniboss.hpp"
 #include "expanded/enemies/roster.hpp"
 #include "expanded/town/ally.hpp"
@@ -1789,6 +1790,9 @@ void GameInit() {
     if (UserStatus->floor_reached[dungeon] == -1) {
         BtAtraListMake(dungeon);
     }
+#ifdef CHRONICLE_EXPANDED
+    expanded::ShrineAtlasMoved(*UserStatus);
+#endif
 
     UserStatus->water_drain_disable = 0;
     UserStatus->step_disable = 0;

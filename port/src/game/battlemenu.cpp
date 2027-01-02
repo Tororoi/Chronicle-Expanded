@@ -48,7 +48,9 @@
 #include "weaponlevelup.hpp"
 
 #ifdef CHRONICLE_EXPANDED
+#include "expanded/data/dark_shrine.hpp"
 #include "expanded/town/ally.hpp"
+#include "expanded/town/shrine_exit.hpp"
 #endif
 
 #ifdef CHRONICLE_EXPANDED
@@ -56,9 +58,9 @@
 #include "expanded/dungeon/shot_effects.hpp"
 #include "expanded/items/empty_sphere.hpp"
 #include "expanded/status/confuse.hpp"
+#include "expanded/weapons/attach_boost.hpp"
 #include "expanded/weapons/goro/channel_elements.hpp"
 #include "expanded/weapons/goro/midas_curse.hpp"
-#include "expanded/weapons/attach_boost.hpp"
 #include "expanded/weapons/ruby/crystal_ring.hpp"
 #include "expanded/weapons/toan/buster_sword.hpp"
 #include "expanded/weapons/toan/chronicle_two.hpp"
@@ -276,6 +278,12 @@ WEAPON_HAVE *GetNowSelectWeapon() {
  */
 int EscapeDungeonMode() {
     int mode = ESCAPE_DNG_PAY;
+
+#ifdef CHRONICLE_EXPANDED
+    if (expanded::InShrine()) {
+        return ESCAPE_DNG_FREE;
+    }
+#endif
 
     if (BtlMenuStatusPt->SearchItemIndexNo(ITEM_ESCAPE_POWDER) >= 0) {
         mode = ESCAPE_DNG_POWDER;
@@ -7769,7 +7777,10 @@ int MenuMoveKey() {
 
                             switch (MenuMove.mode) {
                                 case MENU_MOVE_DUNGEON_ESCAPE:
-                                    NowMonstorUnit->GetMonstorNum();
+#ifdef CHRONICLE_EXPANDED
+                                    if (!expanded::InShrine())
+#endif
+                                        NowMonstorUnit->GetMonstorNum();
 
                                     switch (EscapeDungeonMode()) {
                                         case ESCAPE_DNG_POWDER:
@@ -7795,6 +7806,11 @@ int MenuMoveKey() {
                                     }
 
                                     MenuMapJumpMode = 1;
+#ifdef CHRONICLE_EXPANDED
+                                    if (expanded::InShrine()) {
+                                        MenuMapJumpMode = expanded::kCastleEntrance;
+                                    }
+#endif
                                     break;
                                 case MENU_MOVE_FIRST_DUNGEON:
                                     MenuMapJumpMode = 0xC8;

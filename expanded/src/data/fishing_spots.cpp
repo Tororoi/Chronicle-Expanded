@@ -1,11 +1,13 @@
 #include "expanded/data/fishing_spots.hpp"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <charconv>
 #include <format>
 #include <set>
 
+#include "expanded/data/dark_shrine.hpp"
 #include "expanded/data/fishing_collision.hpp"
 #include "expanded/data/fishing_scripts.hpp"
 #include "expanded/data/mes.hpp"
@@ -81,6 +83,13 @@ constexpr FishingCanal kQueensCasting = {
         {774.93f, 825.07f, -50.0f, -36.0f, 0.0f, 47.0f},
     }},
 };
+
+// The Dark Shrine's fish: 3 in 20 a Skeleton Garayan, the rest Nilers.
+std::vector<int> ShrineFish() {
+    std::vector<int> fish(20, fish::kNiler);
+    std::fill_n(fish.begin(), 3, fish::kSkeletonGarayan);
+    return fish;
+}
 
 const FishingSpot kSpots[] = {
     // Brownboo's pond from the boardwalk by the sign, 10 over the water: fished facing north across it, the fish 6
@@ -213,6 +222,32 @@ const FishingSpot kSpots[] = {
      .camera_height = 30.0f,
      .camera_top = 0.0f,
      .canal = nullptr},
+    // The Dark Shrine's urn, from the scaffold behind it, just over the liquid: fished facing the door across it.
+    {.code = kShrineCode,
+     .map_no = kShrineMap,
+     .area = 9,
+     .sign = {12, 86, -55},
+     .sign_yaw = 90,
+     .sign_collision = false,
+     .trigger = {0.0f, 0.0f, 0.0f},
+     .label = kShrineSignLabel,
+     .x1 = -36.0f,
+     .z1 = -36.0f,
+     .x2 = 36.0f,
+     .z2 = 36.0f,
+     .water = kShrineLiquid,
+     .ground = 60.0f,
+     .stance = {0.0f, kShrineDeck, -46.0f},
+     .facing = 0.0f,
+     .line = 1.0f,
+     .fish_depth = 8.0f,
+     .fish = ShrineFish(),
+     .rare_one_in = 0,
+     .collision = nullptr,
+     .edit_scene = nullptr,
+     .edit_cfg = nullptr,
+     .pool = 35.0f,
+     .own_town = true},
 };
 
 // The languages a town's messages come in: _1 to _6.
@@ -241,20 +276,12 @@ Bytes BuildSignPictures(Files s) {
     });
 }
 
-// Norune's catch message added to the town's talk.
 Bytes BuildTalk(Files s) {
-    return mes::Append(s[1], {
-                                 {kFishingCatchMessage, mes::Extract(s[0], kFishingCatchMessage)}
-    });
+    return WithFishingTalk(s[0], s[1]);
 }
 
-// Norune's fishing menus added to the town's event messages.
 Bytes BuildEventMessages(Files s) {
-    std::vector<std::pair<int, mes::Words>> menus;
-    for (int id : {kFishingEntryMessage, kFishingNoRodMessage, kFishingQuitMessage}) {
-        menus.emplace_back(id, mes::Extract(s[0], id));
-    }
-    return mes::Append(s[1], menus);
+    return WithFishingMenus(s[0], s[1]);
 }
 
 using Town = std::vector<const FishingSpot *>;
@@ -333,6 +360,20 @@ std::vector<const FishingSpot *> TownFishingSpots(int map_no) {
     return town;
 }
 
+Bytes WithFishingTalk(std::span<const unsigned char> norune, std::span<const unsigned char> town) {
+    return mes::Append(town, {
+                                 {kFishingCatchMessage, mes::Extract(norune, kFishingCatchMessage)}
+    });
+}
+
+Bytes WithFishingMenus(std::span<const unsigned char> norune, std::span<const unsigned char> town) {
+    std::vector<std::pair<int, mes::Words>> menus;
+    for (int id : {kFishingEntryMessage, kFishingNoRodMessage, kFishingQuitMessage}) {
+        menus.emplace_back(id, mes::Extract(norune, id));
+    }
+    return mes::Append(town, menus);
+}
+
 std::string FishingCollisionPath(const FishingSpot &spot) {
     return std::format("expanded/fishing/{}.col", spot.code);
 }
@@ -396,7 +437,7 @@ std::vector<DataBuild> FishingSpotBuilds() {
     std::vector<DataBuild> builds;
     builds.push_back(DataBuild::FromSources("sign picture", kFishingSignPictures, {kSignPictures, kLadderPictures}, BuildSignPictures));
     for (const FishingSpot &spot : kSpots) {
-        if (FishingSpotOfMap(spot.map_no) != &spot) {
+        if (spot.own_town || FishingSpotOfMap(spot.map_no) != &spot) {
             continue; // the town's first spot builds its files
         }
         Town                     town = TownFishingSpots(spot.map_no);

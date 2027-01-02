@@ -100,6 +100,11 @@ struct FishingSpot {
         float            radius = 0.0f;
         float            min_y = 0.0f;
     } floor_drop{};
+
+    // A round pool's radius about the world's middle, 0 for none: the float stops at its edge.
+    float pool = 0.0f;
+    // Its town's files are built elsewhere (dark_shrine.cpp); these builds leave them.
+    bool own_town = false;
 };
 
 // Where a spot drops high polys from what it gathers: FishingSpot::floor_drop round one of its parts.
@@ -130,6 +135,10 @@ std::vector<const FishingSpot *> TownFishingSpots(int map_no);
 // The built files: the sign's picture bank, and a spot's fishing collision (FishingCollisionFile's format).
 inline constexpr const char *kFishingSignPictures = "expanded/fishing/sign.img";
 std::string                  FishingCollisionPath(const FishingSpot &spot);
+
+// A town's messages with Norune's fishing ones added: its talk and its event messages, from Norune's and the town's.
+Bytes WithFishingTalk(std::span<const unsigned char> norune, std::span<const unsigned char> town);
+Bytes WithFishingMenus(std::span<const unsigned char> norune, std::span<const unsigned char> town);
 
 // A fishing collision file: 'DCFC', version 1, MapNo, the triangle count, then 9 floats a triangle; version 2 when the
 // spot drops polys, the zones' count and 4 floats a zone (x, z, radius, min_y) after them.

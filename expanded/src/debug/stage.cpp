@@ -33,6 +33,7 @@
 #include "expanded/debug/enemy_roster.hpp"
 #include "expanded/debug/event_log.hpp"
 #include "expanded/dungeon/floor_grid.hpp"
+#include "expanded/dungeon/shrine_floor.hpp"
 #include "expanded/enemies/enemy_events.hpp"
 #include "expanded/town/ally.hpp"
 #include "expanded/town/baits.hpp"
@@ -80,6 +81,7 @@ constexpr int kFirstSubMap = 11;
 constexpr int kLastSubMap = 52;
 constexpr int kMapBrownboo = 14;
 constexpr int kMapEastHarbor = 19;
+constexpr int kMapDarkShrine = expanded::kShrineMap; // past the disc's own sub maps
 
 // The game's clock runs 0-12, two hours a unit from 10:00; EdGetTime's periods are morning 8.5-11.5, day 11.5-2.5,
 // evening 2.5-5.5 and night 5.5-8.5. A period by name starts half a unit in.
@@ -196,6 +198,7 @@ bool Town(std::string_view text, int &out) {
         {"yellow_drops", TOWN_YELLOW_DROPS},
         {"brownboo",     kMapBrownboo     },
         {"east_harbor",  kMapEastHarbor   },
+        {"dark_shrine",  kMapDarkShrine   },
     };
     for (const auto &[name, map_no] : kNames) {
         if (text == name) {

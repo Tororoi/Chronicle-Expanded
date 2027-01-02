@@ -6,6 +6,10 @@
 #include "save/save_slots.hpp"
 #include "savedata.hpp"
 
+#ifdef CHRONICLE_EXPANDED
+#include "expanded/town/shrine_exit.hpp"
+#endif
+
 namespace dc::battlemenu {
 
 using namespace dc::game;
@@ -134,6 +138,11 @@ void BtlMenuMekeIconInfo(std::span<int, kTownRingIconCount> icons, int /*menu_mo
             case MENU_MOVE_INTERIOR_OUT:
                 icons[4] = 12;
                 break;
+#ifdef CHRONICLE_EXPANDED
+            case MENU_MOVE_DUNGEON_ESCAPE: // the Dark Shrine (expanded/town/shrine_exit.hpp), left as a dungeon is
+                icons[4] = custom_draw_table[BATTLE_MENU_MODE_DUNGEON][4];
+                break;
+#endif
             default:
                 icons[4] = 0;
                 break;
@@ -720,6 +729,12 @@ int PortBattleMenuSelect() {
                 InitMenuOption(OPTION_OPEN_GAME_MENU, MenuExtendReadBlock, buffer);
                 break;
             case BTLMENU_PAGE_SAVE:
+#ifdef CHRONICLE_EXPANDED
+                if (expanded::InShrine()) {
+                    ComMenuSePlay(MENU_SOUND_REFUSE);
+                    return 1;
+                }
+#endif
                 saveload_modal_active = true;
                 saveload_modal_choice = static_cast<int>(SaveLoadChoice::Save);
                 saveload_cursor.SnapTo((640 - 100) / 2.0f - 34.0f, (164 + 58 + 10) + 3.0f);

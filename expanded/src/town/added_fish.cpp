@@ -93,6 +93,16 @@ constexpr AddedFish kAddedFishes[] = {
      "Moon Ray",
      kMoonRayFile,
      {18.35f, 8.0f, 16.0f, 40, 80, {0.5f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f}}  },
+    // The Mardan Garayan's sizes, and its one bait, the Poisonous Apple; half its points.
+    {fish::kSkeletonGarayan,
+     kDarkShrineSpot,
+     kAnyTime,
+     kInSpotsList,
+     kSkeletonGarayanNameMessage,
+     "expanded.fish.skeleton_garayan",
+     "Skeleton Garayan",
+     kSkeletonGarayanFile,
+     {21.0f, 10.0f, 16.0f, 100, 200, {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}},
 };
 
 const AddedFish *Added(int kind) {

@@ -22,6 +22,9 @@ inline constexpr int kFishingEntryMessage = 20, kFishingNoRodMessage = 21, kFish
 
 // menu is the shared menu's header offset from the code base.
 stb::Writer FishingMenuScript();
+
+// sel = the line of a message of count lines chosen in the shared menu, its header menu from the code base.
+void        ChooseLine(stb::Writer &w, int message, int count, int sel, std::size_t menu);
 stb::Writer FishingEntryScript(const FishingSpot &spot, std::size_t menu);
 stb::Writer FishingQuitScript(std::size_t menu);
 stb::Writer FishingBaitScript();

@@ -394,6 +394,46 @@ TEST(AddedFish, TheTunaSwimsAtTwiceThePaceWhenSummoned) {
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kTuna, 25.0f), 100.0f / expanded::kFishPointsPerTime, 1e-4f);
 }
 
+TEST(AddedFish, TheSkeletonGarayanIsAMardanGarayanForHalfThePoints) {
+    const FishInfo *bones = GetFishInfo(fish::kSkeletonGarayan), *alive = GetFishInfo(fish::kMardanGarayan);
+    ASSERT_NE(bones, nullptr);
+    EXPECT_EQ(bones->min_size, alive->min_size);
+    EXPECT_EQ(bones->max_size, alive->max_size);
+    for (float size : {alive->min_size, alive->max_size}) {
+        EXPECT_EQ(FishPoints(*bones, size) * 2, FishPoints(*alive, size));
+    }
+    ExpectLikes(fish::kSkeletonGarayan, {
+                                            {ITEM_POISONOUS_APPLE, 1.0f}
+    });
+    EXPECT_EQ(expanded::FishSwimPace(fish::kSkeletonGarayan), expanded::FishSwimPace(fish::kMardanGarayan));
+}
+
+// Three in twenty of the Dark Shrine's fish, the rest Nilers.
+TEST(AddedFish, TheDarkShrinesFishAreNilersAndNowAndThenASkeletonGarayan) {
+    int bones = 0;
+    for (int roll = 0; roll < 100; roll++) {
+        const int kind = expanded::SpotFish(expanded::kDarkShrineSpot, roll, -1, 20);
+        EXPECT_TRUE(kind == fish::kNiler || kind == fish::kSkeletonGarayan) << roll;
+        bones += kind == fish::kSkeletonGarayan ? 1 : 0;
+    }
+    EXPECT_EQ(bones, 15);
+}
+
+// Its fins are cut out of their sheets by their picture's alpha (the skin's a40), and it has the Mardan's swims.
+TEST(AddedFish, TheSkeletonGarayansPackHasSeeThroughFinsAndTheMardansSwims) {
+    std::vector<expanded::DataBuild> builds = expanded::AddedFishBuilds();
+    const auto                       build = std::ranges::find(builds, std::string(expanded::kSkeletonGarayanFile), &expanded::DataBuild::target);
+    ASSERT_NE(build, builds.end());
+    const expanded::ChrPack pack = expanded::ChrPack::Parse(build->build([](std::string_view) { return expanded::Bytes{}; }));
+    EXPECT_NE(expanded::ToText(pack.Require("f31a.mds").Payload()).find("skin__a40"), std::string::npos);
+    const std::string cfg = expanded::ToText(pack.Require("info.cfg").Payload());
+    int               keys = 0;
+    for (std::size_t at = cfg.find("KEY\t"); at != std::string::npos; at = cfg.find("KEY\t", at + 1)) {
+        keys++;
+    }
+    EXPECT_EQ(keys, 7 + expanded::kFishSwims);
+}
+
 TEST(AddedFish, TheMoonRaySwimsAtThreeQuartersOfThePaceWhenSummoned) {
     EXPECT_EQ(expanded::FishSwimPace(fish::kMoonRay), 0.75f);
     EXPECT_NEAR(expanded::FishSummonMultiplier(fish::kMoonRay, 16.0f), 80.0f / expanded::kFishPointsPerTime, 1e-4f);

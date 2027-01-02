@@ -3703,6 +3703,23 @@ int _WORLD_MAP(RS_STACKDATA *stack, int /*argument_count*/) {
     return 1;
 }
 
+#ifdef CHRONICLE_EXPANDED
+/** Script variable the exit window writes its answer to. */
+RS_STACKDATA *escape_result = nullptr;
+
+/**
+ * Opens a dungeon floor's exit window in a town.
+ */
+int _OPEN_ESCAPE_WINDOW(RS_STACKDATA *stack, int /*argument_count*/) {
+    if (stack->type != RS_PTR) {
+        return 0;
+    }
+    escape_result = stack->p;
+    menu_mode = ED_MENU_ESCAPE;
+    return 1;
+}
+#endif
+
 int _SKIP(RS_STACKDATA *stack, int argument_count) {
     skip_enable = GetStackInt(stack);
     return 1;
@@ -8441,6 +8458,9 @@ ED_EVENT_EXTERNAL_FUNCTION ext_func_info[] = {
     {_SET_FISHING_ESA,          994 },
     {_GET_TV_MODE,              1001},
     {_GET_LANG_CODE,            1002},
+#ifdef CHRONICLE_EXPANDED
+    {_OPEN_ESCAPE_WINDOW,       1070},
+#endif
     {nullptr,                   -1  },
 };
 
@@ -8821,6 +8841,12 @@ int PortEdEventMenuMode() {
         world_map_result->i = MenuMapJumpMode + 1;
         world_map_result = nullptr;
     }
+#ifdef CHRONICLE_EXPANDED
+    if (done && menu_mode == ED_MENU_ESCAPE && escape_result != nullptr) {
+        escape_result->i = done;
+        escape_result = nullptr;
+    }
+#endif
     if (done && menu_mode == ED_MENU_CHANGE_ESA && p_use_item != nullptr) {
         // Before the script reads the choice: a bait its list lacks is put on it (fishing.hpp).
         ListBaitForScript(reinterpret_cast<RS_STACKDATA *>(p_use_item), EdGetUseItem());
